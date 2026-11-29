@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.51.0
+- New Dungeon Map page (World tab), from the new Untamed Dungeons module: the rooms of each dungeon drawn from the game's own minimap pictures, numbered bosses with their names, and the entrance. Zoom, move and "Follow me" work with buttons (controller) or the mouse.
+- Where you are: inside a dungeon an arrow shows your spot, found the way OneForAll 6.5 does it (the game's navigation arrow measures the distance to a few flight masters in turn). It only runs while one of Untamed's dungeon maps of your dungeon is on screen, pauses while the world map is open or you're in combat, and puts back whatever you had tracked. /ut dmap pos turns it off.
+- Small dungeon map window: opens by itself when you enter a dungeon (zoomed in, following you; drag its top bar to move it, the corner to size it). /ut dmap opens or closes it (also a key binding), /ut dmap auto stops it opening by itself. In Dire Maul, Scarlet Monastery and Blackrock Spire it switches to the wing you're in.
+- Blackfathom Deeps and the new Forever dungeons (The Drowned City, Blackmaw Hold, Alcaz Prison, The Shaper's Terrace, Krol'dok Stronghold) have no room map yet: their layouts are only in "All Rights Reserved" versions of Forever Simple World Map. Untamed will draw its own.
+
 ## v2.50.0
 - New Gear Plan page (Gear tab, first in the list), from the new Untamed Gear module. For every slot: what you wear, how close it is to the best you can get there (as a %), and the next upgrades with where each comes from (Raid, Dungeon, Quest, Vendor, Rep, Crafted, PvP, Drop). A total at the top shows how your whole set compares. Pick an item for its sources, map arrow and wishlist button.
 - Filters: everything but raids (the default), everything, dungeons, raids, on your own (quests, vendors, crafting, Auction House), reputation, PvP rewards; best only, top 3 or top 5; one slot or all.

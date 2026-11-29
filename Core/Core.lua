@@ -663,6 +663,8 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.RangeCommand then ns.RangeCommand(msg:match("^range%s*(.*)$")) end
   elseif msg == "meter" or msg:match("^meter ") then
     if ns.PetMeterCommand then ns.PetMeterCommand(msg:match("^meter%s*(.*)$")) end
+  elseif msg == "dmap" or msg:match("^dmap ") then
+    if ns.DungeonMapCommand then ns.DungeonMapCommand(msg:match("^dmap%s*(.*)$")) end
   elseif msg == "kit" then
     -- the Kit (Kit/, OneForAll inside Untamed): its window, or why it is idle
     local K = ns.Kit

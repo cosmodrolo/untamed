@@ -2,6 +2,7 @@ package-as: Untamed
 
 move-folders:
   Untamed/Untamed_Gear: Untamed_Gear
+  Untamed/Untamed_Dungeons: Untamed_Dungeons
 
 ignore:
   - tools

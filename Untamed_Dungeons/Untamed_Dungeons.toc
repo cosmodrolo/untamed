@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: |cffabd473Untamed|r Dungeons
+## Notes: Untamed's dungeon maps: rooms, bosses, the entrance and where you are. Loads when you open its page or enter a dungeon.
+## Author: Alejandro Angulo
+## Version: @project-version@
+## Dependencies: Untamed
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\Untamed\Media\Icon
+## Category: Hunter
+## X-License: GPL-3.0
+
+Data\Maps.lua
+Data\Anchors.lua
+Locator.lua
+MapView.lua
+Page.lua

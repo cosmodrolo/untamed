@@ -1,0 +1,306 @@
+-- A dungeon map drawn on Untamed's own frames: the game's own minimap pictures of the rooms, laid out with the map data
+-- in Data\Maps.lua, numbered boss pins, the entrance, and an arrow for you while the locator has your position.
+-- Drawing follows OneForAll's dungeon map (UI/DungeonMap.lua, GPL-3.0-or-later, by Smoergi), rewritten for Untamed.
+local ADDON, D = ...
+local ns = _G.UntamedNS
+local L, C = ns.L, ns.C
+local ROOT = "Interface\\AddOns\\" .. ADDON .. "\\Assets\\Maps\\"
+local TILE = 1600 / 3
+local MIN_ZOOM, MAX_ZOOM = 1, 8
+
+-- texture corners for a right-angle turn (SetTexCoord with 8 values)
+local TURNS = { [0] = { 0, 0, 0, 1, 1, 0, 1, 1 }, [1] = { 1, 0, 0, 0, 1, 1, 0, 1 }, [2] = { 1, 1, 1, 0, 0, 1, 0, 0 },
+  [3] = { 0, 1, 1, 1, 0, 0, 1, 0 } }
+local function QuarterTurn(angle)
+  local q = angle / (math.pi / 2)
+  local n = math.floor(q + 0.5)
+  if math.abs(q - n) * 90 > 0.5 then return nil end
+  return n % 4
+end
+
+-- the dungeons that have a map, by name; and the ones for an instance map ID
+function D.MapNames()
+  local list = {}
+  for name in pairs(D.MAPS) do list[#list + 1] = name end
+  table.sort(list)
+  return list
+end
+function D.NamesForInstance(id)
+  local list = {}
+  for name, m in pairs(D.MAPS) do if m.map == id then list[#list + 1] = name end end
+  table.sort(list)
+  return list
+end
+-- the wing you're in (Dire Maul, Scarlet Monastery, Blackrock Spire share one map): the one whose area holds u, v
+function D.WingAt(id, u, v)
+  for _, name in ipairs(D.NamesForInstance(id)) do
+    local b = D.MAPS[name].bounds
+    if u >= b[1] and u <= b[3] and v >= b[2] and v <= b[4] then return name end
+  end
+end
+
+function D.NewMapView(parent)
+  local f = CreateFrame("Frame", nil, parent)
+  local vp = CreateFrame("Frame", nil, f)
+  vp:SetAllPoints()
+  if vp.SetClipsChildren then vp:SetClipsChildren(true) end
+  local bg = vp:CreateTexture(nil, "BACKGROUND", nil, -8)
+  bg:SetAllPoints(); bg:SetColorTexture(0.015, 0.015, 0.02, 1)
+  local canvas = CreateFrame("Frame", nil, vp)
+  canvas:SetAllPoints()
+  local pinLayer = CreateFrame("Frame", nil, vp)
+  pinLayer:SetAllPoints()
+  pinLayer:SetFrameLevel((canvas:GetFrameLevel() or 1) + 5)
+  f.note = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  f.note:SetPoint("TOPLEFT", 10, -8)
+  f.note:SetPoint("RIGHT", f, "RIGHT", -10, 0)
+  f.note:SetJustifyH("LEFT")
+  f.note:SetTextColor(0.8, 0.76, 0.66)
+
+  local me = CreateFrame("Frame", nil, pinLayer)
+  me:SetSize(26, 26); me:SetFrameLevel(pinLayer:GetFrameLevel() + 20); me:Hide()
+  me.glow = me:CreateTexture(nil, "BACKGROUND")
+  me.glow:SetPoint("CENTER"); me.glow:SetSize(36, 36)
+  me.glow:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"); me.glow:SetVertexColor(0.2, 0.9, 1, 0.35)
+  me.arrow = me:CreateTexture(nil, "ARTWORK")
+  me.arrow:SetAllPoints(); me.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+
+  local tex, nTex, items, pins = {}, 0, {}, {}
+  local mask, map, data
+  local zoom, ox, oy, follow = 1, 0, 0, false
+  local pinScale = 1
+
+  local function BaseK()
+    local b = map.bounds
+    local w, h = vp:GetWidth() or 1, vp:GetHeight() or 1
+    if w < 10 or h < 10 then return 1 end
+    return math.min(w / (b[3] - b[1]), h / (b[4] - b[2])) * 0.94
+  end
+  local function ToScreen(u, v, k)
+    local b = map.bounds
+    return (u - (b[1] + b[3]) / 2) * k + ox, -(v - (b[2] + b[4]) / 2) * k + oy
+  end
+  local function PlaceMe()
+    if not (me.u and map) then return end
+    local k, w, h = BaseK() * zoom, vp:GetWidth() or 0, vp:GetHeight() or 0
+    local sx, sy = ToScreen(me.u, me.v, k)
+    me:SetScale(pinScale)
+    me:ClearAllPoints(); me:SetPoint("CENTER", vp, "TOPLEFT", (w / 2 + sx) / pinScale, (-h / 2 + sy) / pinScale)
+  end
+  local function Layout()
+    if not map then return end
+    local k, w, h = BaseK() * zoom, vp:GetWidth() or 0, vp:GetHeight() or 0
+    for _, it in ipairs(items) do
+      local x = it[1]
+      if it[6] and it[6] % 2 == 1 then x:SetSize(it[5] * k + 0.5, it[4] * k + 0.5) else x:SetSize(it[4] * k + 0.5, it[5] * k + 0.5) end
+      local sx, sy = ToScreen(it[2], it[3], k)
+      x:ClearAllPoints(); x:SetPoint("CENTER", vp, "TOPLEFT", w / 2 + sx, -h / 2 + sy)
+    end
+    -- pins grow and shrink with the window and the zoom; names only while they're big enough
+    pinScale = math.max(0.45, math.min(1, math.min(w, h) / 600 * math.sqrt(zoom)))
+    for _, p in ipairs(pins) do
+      if p:IsShown() then
+        local sx, sy = ToScreen(p.u, p.v, k)
+        p:SetScale(pinScale); p.label:SetShown(pinScale >= 0.7)
+        p:ClearAllPoints(); p:SetPoint("CENTER", vp, "TOPLEFT", (w / 2 + sx) / pinScale, (-h / 2 + sy) / pinScale)
+      end
+    end
+    PlaceMe()
+  end
+  f.Layout = Layout
+
+  local function NextTexture(image, layer, sub)
+    nTex = nTex + 1
+    local x = tex[nTex]
+    if not x then x = canvas:CreateTexture(nil, layer); tex[nTex] = x end
+    if mask and x.RemoveMaskTexture and x.untamedMasked then x:RemoveMaskTexture(mask); x.untamedMasked = nil end
+    if type(image) == "string" then x:SetTexture(ROOT .. image) else x:SetTexture(image) end
+    x:SetDrawLayer(layer, sub or 0); x:SetVertexColor(1, 1, 1, 1)
+    if x.SetRotation then x:SetRotation(0) end
+    x:SetTexCoord(0, 1, 0, 1)
+    x:Show()
+    return x
+  end
+  local function UseMask(x) if mask and x.AddMaskTexture then x:AddMaskTexture(mask); x.untamedMasked = true end end
+
+  local function Pin(i)
+    local p = pins[i]
+    if p then return p end
+    p = CreateFrame("Button", nil, pinLayer)
+    p:SetSize(24, 24)
+    p.disc = p:CreateTexture(nil, "BACKGROUND")
+    p.disc:SetAllPoints(); p.disc:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"); p.disc:SetVertexColor(0.08, 0.06, 0.03, 0.95)
+    p.ring = p:CreateTexture(nil, "BORDER")
+    p.ring:SetPoint("TOPLEFT", -5, 5); p.ring:SetPoint("BOTTOMRIGHT", 5, -5)
+    p.ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder"); p.ring:SetTexCoord(0, 0.6, 0, 0.6)
+    p.icon = p:CreateTexture(nil, "ARTWORK")
+    p.icon:SetAllPoints()
+    p.num = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    p.num:SetPoint("CENTER")
+    p.label = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.label:SetPoint("TOP", p, "BOTTOM", 0, -3)
+    p.label:SetShadowColor(0, 0, 0, 1); p.label:SetShadowOffset(1, -1)
+    local hl = p:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(); hl:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"); hl:SetVertexColor(1, 0.85, 0.4, 0.35)
+    p:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(self.title, 1, 0.82, 0)
+      if self.tip then GameTooltip:AddLine(self.tip, 1, 1, 1, true) end
+      GameTooltip:Show()
+    end)
+    p:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pins[i] = p
+    return p
+  end
+
+  function f:SetDungeon(name)
+    local m = name and D.MAPS[name]
+    f.name = m and name or nil
+    map = m
+    for _, x in ipairs(tex) do x:Hide() end
+    for _, p in ipairs(pins) do p:Hide() end
+    nTex, items = 0, {}
+    zoom, ox, oy = 1, 0, 0
+    if not m then f.note:SetText(L["No room map for this dungeon yet."]) return end
+    data = D.MAP_DATA[m.map] or {}
+    local part = m.part
+    local function InPart(u, v) return not part or (u >= part[1] and u <= part[3] and v >= part[2] and v <= part[4]) end
+    if data.mask then
+      mask = mask or (canvas.CreateMaskTexture and canvas:CreateMaskTexture())
+      if mask then
+        mask:SetTexture(ROOT .. m.map .. "_mask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        local r = data.mask
+        items[#items + 1] = { mask, (r[1] + r[3]) / 2, (r[2] + r[4]) / 2, r[3] - r[1], r[4] - r[2] }
+      end
+    end
+    local shade = (#(data.tiles or {}) > 0 and not data.ground) and 0.6 or 1
+    if data.mask and mask then
+      for cell, fid in pairs(data.terrain or {}) do
+        local row, col = math.floor(cell / 64), cell % 64
+        local x = NextTexture(fid, "BACKGROUND", 0)
+        x:SetVertexColor(shade, shade, shade, 1); UseMask(x)
+        items[#items + 1] = { x, (col + 0.5) * TILE, (row + 0.5) * TILE, TILE, TILE }
+      end
+      for _, a in ipairs(data.art or {}) do
+        local x = NextTexture(a[1], "BACKGROUND", 1); UseMask(x)
+        items[#items + 1] = { x, (a[2] + a[4]) / 2, (a[3] + a[5]) / 2, a[4] - a[2], a[5] - a[3] }
+      end
+    end
+    for _, t in ipairs(data.tiles or {}) do
+      if InPart(t[2], t[3]) then
+        local x = NextTexture(t[1], "ARTWORK", t[7] or 0)
+        local turn = QuarterTurn(t[6])
+        if turn then local c = TURNS[turn]; x:SetTexCoord(c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8])
+        elseif x.SetRotation then x:SetRotation(t[6]) end
+        items[#items + 1] = { x, t[2], t[3], t[4], t[5], turn or 0 }
+      end
+    end
+    local n = 0
+    for i, b in ipairs(m.bosses or {}) do
+      n = n + 1
+      local p = Pin(n)
+      p.u, p.v, p.title, p.tip = b[2], b[3], b[1], nil
+      p.icon:Hide(); p.disc:Show(); p.ring:Show(); p.num:Show(); p.num:SetText(i); p.label:SetText(b[1]); p:SetSize(24, 24)
+      p:Show()
+    end
+    if m.entrance then
+      n = n + 1
+      local p = Pin(n)
+      p.u, p.v, p.title, p.tip = m.entrance[1], m.entrance[2], L["Entrance"], nil
+      p.num:Hide(); p.label:SetText(""); p.disc:Hide(); p.ring:Hide(); p.icon:Show(); p:SetSize(34, 34)
+      if not (p.icon.SetAtlas and pcall(p.icon.SetAtlas, p.icon, "dungeon")) then p.icon:SetTexture("Interface\\Minimap\\POIIcons") end
+      p:Show()
+    end
+    f.note:SetText(#(m.bosses or {}) == 0 and L["Boss positions aren't known yet for this dungeon."] or "")
+    me:Hide(); me.u, me.v = nil, nil
+    Layout()
+    if f.OnMapChanged then f.OnMapChanged(name) end
+  end
+  function f:MapID() return map and map.map end
+
+  function f:Zoom(step)
+    if not map then return end
+    zoom = math.max(MIN_ZOOM, math.min(MAX_ZOOM, zoom * (step > 0 and 1.4 or 1 / 1.4)))
+    if zoom == MIN_ZOOM then ox, oy = 0, 0 end
+    if follow and me.u then f:CenterOnMe() else Layout() end
+  end
+  function f:Pan(dx, dy)
+    if not map then return end
+    local w, h = vp:GetWidth() or 0, vp:GetHeight() or 0
+    ox, oy = ox - dx * w * 0.25, oy + dy * h * 0.25
+    follow = false
+    Layout()
+  end
+  function f:Fit() zoom, ox, oy, follow = 1, 0, 0, false; Layout() end
+  function f:CenterOnMe()
+    if not (map and me.u) then return end
+    local b, k = map.bounds, BaseK() * zoom
+    ox, oy = -(me.u - (b[1] + b[3]) / 2) * k, (me.v - (b[2] + b[4]) / 2) * k
+    Layout()
+  end
+  function f:SetFollow(on) follow = on and true or false; if follow then f:CenterOnMe() end end
+  function f:Following() return follow end
+
+  -- drag with the mouse, wheel to zoom
+  vp:EnableMouse(true)
+  if vp.EnableMouseWheel then vp:EnableMouseWheel(true) end
+  vp:SetScript("OnMouseWheel", function(_, delta) f:Zoom(delta) end)
+  vp:SetScript("OnMouseDown", function(self)
+    local x, y = GetCursorPosition()
+    self.drag = { x, y, ox, oy, self:GetEffectiveScale() }
+  end)
+  vp:SetScript("OnMouseUp", function(self) self.drag = nil end)
+  vp:SetScript("OnUpdate", function(self)
+    local d = self.drag
+    if not d then return end
+    local x, y = GetCursorPosition()
+    ox, oy = d[3] + (x - d[1]) / d[5], d[4] + (y - d[2]) / d[5]
+    follow = false
+    Layout()
+  end)
+  vp:SetScript("OnSizeChanged", Layout)
+
+  -- your position: the locator runs while this view shows the dungeon you're in
+  local function OnFix(u, v, z)
+    if not map then return end
+    -- in a shared map (Dire Maul and the rest), switch to the wing you're in
+    if f.autoWing then
+      local wing = D.WingAt(map.map, u, v)
+      if wing and wing ~= f.name then f:SetDungeon(wing) end
+    end
+    local facing = D.Locator.Facing()
+    if not facing then
+      if not me.tu then me.tu, me.tv = u, v
+      elseif (u - me.tu) ^ 2 + (v - me.tv) ^ 2 >= 25 then
+        facing = math.atan2(-(u - me.tu), -(v - me.tv))
+        me.tu, me.tv = u, v
+      end
+    end
+    if facing then me.arrow:SetRotation(facing) end
+    me.u, me.v, me.at = u, v, GetTime()
+    me:Show(); me:SetAlpha(1)
+    if f.note:GetText() == L["Finding where you are ..."] then f.note:SetText("") end
+    if follow then f:CenterOnMe() else PlaceMe() end
+  end
+  function f:Locate()
+    local id = map and map.map
+    if f:IsVisible() and id and D.Locator.CanRun(id) and D.Locator.Start(f, id, OnFix) then
+      if not me:IsShown() then f.note:SetText(L["Finding where you are ..."]) end
+      return true
+    end
+    D.Locator.Stop(false, f)
+    me:Hide(); me.u, me.v, me.tu, me.tv = nil, nil, nil, nil
+    return false
+  end
+  f:HookScript("OnShow", function() f:Locate() end)
+  f:HookScript("OnHide", function() D.Locator.Stop(false, f); me:Hide(); me.u = nil end)
+  -- an old position dims after 3 seconds without a new one
+  local tick = 0
+  f:HookScript("OnUpdate", function(_, e)
+    tick = tick + e
+    if tick < 1 then return end
+    tick = 0
+    if me:IsShown() then me:SetAlpha(me.at and GetTime() - me.at > 3 and 0.45 or 1) end
+  end)
+  return f
+end
