@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.49.0
+- Untamed stands on its own. The window keeps the look you liked (banner, tab bar, side lists), but its tabs are now Untamed's sections: Today, Bestiary, My Pets, Hunter, Gear and World, each with its pages in the side list, plus Quality of Life and the settings gear. Untamed's own settings are under Today.
+- OneForAll's Armory, Dungeons & Raids, Professions, Talent Trees, Library Books, Hunter Pets and map extras are gone; Untamed's own Gear, Talents, Spells, Hunter Quests, Dungeons and Library Books pages are back, with their tooltips, alerts and map pins at their defaults. New Gear, Dungeons and Professions modules replace them step by step.
+- The info bar, Quality of Life extras, loot rolls and minimap tools stay (now Untamed's own code, no longer synced with OneForAll).
+- Modules that load on demand can add their own tab (ns.Shell.AddTab).
+
 ## v2.48.2
 - Kit: no more "A newer version (6.2.17) is available" at every login. The Kit's guild version check and "what's new" compared OneForAll's releases with Untamed's version; they now use the OneForAll release inside the Kit. The window's footer shows both (Untamed's, then OneForAll's).
 

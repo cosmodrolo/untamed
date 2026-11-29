@@ -1087,12 +1087,16 @@ local SECTION_OF = {
   books = { "world", 1 }, search = { "world", 2 },
   settings = { "settings", 1 },
 }
--- With the Kit on (Kit/, OneForAll inside Untamed), Untamed leaves to it what it does too: these pages go, and a
--- link to one opens the Kit's page instead (false: no Kit page to open). Settings of the features that go with
--- them are turned off and hidden (UI/Tabs.lua, Core/Core.lua).
-ns.KIT_PAGES = { gear = "armory", talents = "talents", books = "books", spells = false, quests = false, dungeons = false }
-ns.KIT_SETTINGS = { gearTooltip = true, gearAlerts = true, bagUp = true, questAdvice = true, lootCard = true, needAlert = true,
-  trainerReminder = true, talentGlow = true, talentPath = true, bookPins = true, bookAlerts = true }
+-- (2.45-2.48: pages the Kit's Armory, Talents and Books replaced. Since 2.49 those are gone from the Kit and
+-- Untamed's own pages are back; the tables stay empty for the code that asks.)
+ns.KIT_PAGES = {}
+ns.KIT_SETTINGS = {}
+-- the section a page lives in (the window's tabs, UI/Shell.lua)
+function ns.UI_SectionOf(key)
+  local s = key and SECTION_OF[key]
+  return s and s[1] or nil
+end
+function ns.UI_SectionList() return SECTIONS end
 function ns.KitTrims(key) return ns.Kit ~= nil and ns.KIT_PAGES[key] ~= nil end
 
 local sectionByKey = {}
@@ -1117,6 +1121,11 @@ local function SectionPages(secKey)
 end
 
 -- the sections and their pages, in order (the Kit's side list, UI/KitHost.lua)
+function ns.UI_SectionPages(secKey)
+  if secKey == "settings" then return tabs.settings and { tabs.settings } or {} end
+  return SectionPages(secKey)
+end
+function ns.UI_ActiveTab() return activeTab end
 function ns.UI_NavList()
   local out = {}
   for _, sec in ipairs(SECTIONS) do
@@ -1671,10 +1680,7 @@ function ns.UI_Show(key)
     if ns.KIT_PAGES[key] and ns.Kit.OpenPanel then ns.Kit:OpenPanel(ns.KIT_PAGES[key]) end
     return
   end
-  if ns.KitShow and ns.KitShow() then
-    if key and tabs[key] and frame then SelectTab(key) elseif key and tabs[key] then ns.pendingTab = key end
-    return
-  end
+  if ns.KitShow and ns.KitShow((key and tabs[key]) and key or nil) then return end
   if not frame then CreateMainFrame() end
   frame:Show()
   SelectTab((key and tabs[key]) and key or activeTab or (ns.db.openHome ~= false and "home") or "abilities")

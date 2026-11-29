@@ -34,7 +34,7 @@ if other then
   return
 end
 
-ns.Kit = { ASSET_ROOT = "Interface\\AddOns\\" .. ADDON .. "\\Kit\\Assets\\", DISPLAY_NAME = "Untamed Kit" }
+ns.Kit = { ASSET_ROOT = "Interface\\AddOns\\" .. ADDON .. "\\Kit\\Assets\\", DISPLAY_NAME = "Untamed" }
 local KIT_VERSION = "6.2.17" -- the OneForAll release in Kit/
 function ns.Kit.KitVersion() return KIT_VERSION end
 function ns.Kit.KitFooterVersion()

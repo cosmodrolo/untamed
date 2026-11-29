@@ -30,8 +30,7 @@ FLT.Pad = Pad
 
 local function Secret(v) return issecretvalue and issecretvalue(v) end
 local function Print(msg)
-  -- (inside Untamed the Kit calls itself "Untamed Kit": FLT.DISPLAY_NAME)
-  local who = FLT.DISPLAY_NAME == "Untamed Kit" and "Untamed Kit" or "OneForAll Pad"
+  local who = FLT.DISPLAY_NAME or "Untamed"
   DEFAULT_CHAT_FRAME:AddMessage("|cffffd100" .. who .. ":|r " .. msg)
 end
 local function DB()
