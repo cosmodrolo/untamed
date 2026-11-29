@@ -1112,6 +1112,47 @@ function ns.RegisterTab(key, title, build, refresh)
   tabs[key] = { key = key, title = title, build = build, refresh = refresh, meta = meta }
 end
 
+-- Pages that live in a module add-on (Untamed_Gear, Untamed_Dungeons, Untamed_Professions). Untamed lists them,
+-- and loads the module (LoadOnDemand) the first time you open one; the module hands over its page with
+-- ns.ProvidePage. A module that's missing or turned off leaves a note on the page, and the rest of Untamed runs on.
+ns.ModulePages = {}
+function ns.ProvidePage(key, build, refresh) ns.ModulePages[key] = { build = build, refresh = refresh } end
+function ns.RegisterModulePage(key, addon, title, sec, order, icon, sub)
+  TAB_META[key] = { icon = icon, sub = sub }
+  SECTION_OF[key] = { sec, order }
+  local function Build(panel)
+    local m = ns.ModulePages[key]
+    local why
+    if not m then
+      local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
+      local ok, loaded, reason = pcall(load, addon)
+      m = ns.ModulePages[key]
+      why = not ok and tostring(loaded) or reason
+    end
+    if not m then
+      local fs = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+      fs:SetPoint("TOPLEFT", 12, -12)
+      fs:SetPoint("RIGHT", panel, "RIGHT", -12, 0)
+      fs:SetJustifyH("LEFT")
+      fs:SetSpacing(4)
+      fs:SetText(string.format(L["This page comes with the %s add-on, which didn't load (%s). Turn it on in the AddOns list and /reload."],
+        C.GOLD .. addon .. "|r", tostring(why and _G["ADDON_" .. tostring(why)] or why or L["not installed"])))
+      return
+    end
+    panel.untamedModule = true
+    local ok, err = pcall(m.build, panel)
+    if not ok then ns.Print(string.format(L["%s couldn't build its page: %s"], addon, tostring(err))) end
+  end
+  local function Refresh(panel, ...)
+    local m = ns.ModulePages[key]
+    if m and m.refresh and panel and panel.untamedModule then
+      local ok, err = pcall(m.refresh, panel, ...)
+      if not ok and not panel.untamedErr then panel.untamedErr = true; ns.Print(string.format(L["%s couldn't fill its page: %s"], addon, tostring(err))) end
+    end
+  end
+  ns.RegisterTab(key, title, Build, Refresh)
+end
+
 -- the pages of a section, in order
 local function SectionPages(secKey)
   local list = {}

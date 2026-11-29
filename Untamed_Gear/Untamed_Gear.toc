@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: |cffabd473Untamed|r Gear
+## Notes: Untamed's gear planner: every slot, the best you can get, and where it comes from. Loads when you open its page.
+## Author: Alejandro Angulo
+## Version: @project-version@
+## Dependencies: Untamed
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\Untamed\Media\Icon
+## Category: Hunter
+## X-License: GPL-3.0
+
+Plan.lua

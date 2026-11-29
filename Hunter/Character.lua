@@ -1083,6 +1083,9 @@ local function BestFor(slot, minLvl, maxLvl, beat, way, near)
   return best, bestScore
 end
 ns.GearBestFor = BestFor
+-- the pieces the Gear module (Untamed_Gear) builds its pages from
+ns.Gear = { SLOTS = SLOTS, SLOT_LABEL = SLOT_LABEL, Score = Score, WornAt = WornAt, WornScore = WornScore,
+  RankOfScore = RankOfScore, HowText = HowText, CanWear = CanWear }
 
 -- The slot that is furthest behind for your level: what you wear there ranks lowest among what you
 -- could wear, and there is something better to go and get. Returns

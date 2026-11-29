@@ -1,5 +1,8 @@
 package-as: Untamed
 
+move-folders:
+  Untamed/Untamed_Gear: Untamed_Gear
+
 ignore:
   - tools
   - Locales/README.md

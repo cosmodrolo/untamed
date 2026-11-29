@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.50.0
+- New Gear Plan page (Gear tab, first in the list), from the new Untamed Gear module. For every slot: what you wear, how close it is to the best you can get there (as a %), and the next upgrades with where each comes from (Raid, Dungeon, Quest, Vendor, Rep, Crafted, PvP, Drop). A total at the top shows how your whole set compares. Pick an item for its sources, map arrow and wishlist button.
+- Filters: everything but raids (the default), everything, dungeons, raids, on your own (quests, vendors, crafting, Auction House), reputation, PvP rewards; best only, top 3 or top 5; one slot or all.
+- Items for other classes (tier sets and other "Classes:" items) are left out, read from the item's own tooltip.
+- Modules: Untamed's bigger pages now come as their own add-ons next to Untamed (Untamed_Gear first), loaded the first time you open one of their pages. If a module is missing or turned off, its page says so and the rest of Untamed runs on.
+
 ## v2.49.0
 - Untamed stands on its own. The window keeps the look you liked (banner, tab bar, side lists), but its tabs are now Untamed's sections: Today, Bestiary, My Pets, Hunter, Gear and World, each with its pages in the side list, plus Quality of Life and the settings gear. Untamed's own settings are under Today.
 - OneForAll's Armory, Dungeons & Raids, Professions, Talent Trees, Library Books, Hunter Pets and map extras are gone; Untamed's own Gear, Talents, Spells, Hunter Quests, Dungeons and Library Books pages are back, with their tooltips, alerts and map pins at their defaults. New Gear, Dungeons and Professions modules replace them step by step.

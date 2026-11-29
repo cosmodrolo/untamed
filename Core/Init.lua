@@ -1,4 +1,6 @@
 local _, ns = ...
+-- Untamed's own module add-ons (Untamed_Gear, ...) reach the shared code through this
+_G.UntamedNS = ns
 
 -- Translation table: L["English text"] returns the translation, or the English text
 -- when there is none. Translations are filled in per language from Locales\*.lua.

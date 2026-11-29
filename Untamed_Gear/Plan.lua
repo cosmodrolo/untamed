@@ -1,0 +1,336 @@
+-- Untamed Gear: the Gear Plan page. Built for level 60, works at any level: for every slot it shows what you
+-- wear, how close that is to the best you can get there, and the next few upgrades with where they come from.
+-- Scores, item data and sources come from Untamed itself (ns.Gear, ns.GearItems, ns.SearchDB).
+local ns = _G.UntamedNS
+if not (ns and ns.Gear and ns.ProvidePage) then return end
+local L, C = ns.L, ns.C
+local G = ns.Gear
+
+local RAID = { ["Molten Core"] = true, ["Onyxia's Lair"] = true, ["Blackwing Lair"] = true, ["Zul'Gurub"] = true,
+  ["Ruins of Ahn'Qiraj"] = true, ["Temple of Ahn'Qiraj"] = true, ["Naxxramas"] = true }
+local PVP = { ["Alterac Valley"] = true, ["Arathi Basin"] = true, ["Warsong Gulch"] = true, ["Hall of Legends"] = true,
+  ["Champions' Hall"] = true }
+
+-- raid bosses the item data knows without their instance (and the outdoor dragons and lords that take a raid)
+local RAID_BOSS = { ["Ragnaros"] = true, ["Flamewaker Elite"] = true, ["Flamewaker Healer"] = true, ["Prince Thunderaan"] = true,
+  ["Nefarian"] = true, ["Chromatic Dragonspawn"] = true, ["Gahz'ranka"] = true, ["Gri'lek"] = true, ["Hazza'rah"] = true,
+  ["Renataki"] = true, ["Wushoolay"] = true, ["High Priestess Arlokk"] = true, ["Hakkari Bloodkeeper"] = true, ["Ouro"] = true,
+  ["Hive'Zora Abomination"] = true, ["Sapphiron"] = true, ["Emeriss"] = true, ["Lethon"] = true, ["Taerar"] = true, ["Ysondre"] = true,
+  ["Azuregos"] = true, ["Lord Kazzak"] = true, ["Lord Skwol"] = true, ["Prince Skaldrenox"] = true, ["High Marshal Whirlaxis"] = true,
+  ["Baron Kazum"] = true }
+-- dungeon bosses the item data knows without their instance (many are summoned or event bosses)
+local DUNGEON_BOSS = { ["Balnazzar"] = "Stratholme", ["Ramstein the Gorger"] = "Stratholme", ["Postmaster Malown"] = "Stratholme",
+  ["Timmy the Cruel"] = "Stratholme", ["Jarien"] = "Stratholme", ["Sothos"] = "Stratholme", ["Undead Postman"] = "Stratholme",
+  ["Darkmaster Gandling"] = "Scholomance", ["Kirtonos the Herald"] = "Scholomance", ["Death Knight Darkreaver"] = "Scholomance",
+  ["Kormok"] = "Scholomance", ["Lord Valthalak"] = "Blackrock Spire", ["Warchief Rend Blackhand"] = "Blackrock Spire",
+  ["Gyth"] = "Blackrock Spire", ["Gizrul the Slavener"] = "Blackrock Spire", ["Urok Doomhowl"] = "Blackrock Spire",
+  ["Mor Grayhoof"] = "Blackrock Spire", ["Solakar Flamewreath"] = "Blackrock Spire", ["Rookery Guardian"] = "Blackrock Spire",
+  ["Rookery Hatcher"] = "Blackrock Spire", ["Scarshield Quartermaster"] = "Blackrock Spire", ["Theldren"] = "Blackrock Depths",
+  ["Hurley Blackbreath"] = "Blackrock Depths", ["Blackbreath Crony"] = "Blackrock Depths", ["Overmaster Pyron"] = "Blackrock Depths",
+  ["Isalien"] = "Dire Maul", ["Atal'alarion"] = "The Temple of Atal'Hakkar", ["Avatar of Hakkar"] = "The Temple of Atal'Hakkar",
+  ["Shadowpriest Sezz'ziz"] = "The Temple of Atal'Hakkar", ["Gahz'rilla"] = "Zul'Farrak", ["Ironaya"] = "Uldaman",
+  ["Tuten'kash"] = "Razorfen Downs", ["Mutanus the Devourer"] = "Wailing Caverns", ["Lady Anacondra"] = "Wailing Caverns",
+  ["Baron Aquanis"] = "Blackfathom Deeps", ["Aku'mai Servant"] = "Blackfathom Deeps", ["Grubbis"] = "Gnomeregan",
+  ["Magra"] = "Maraudon", ["Maraudos"] = "Maraudon", ["Veng"] = "Maraudon", ["Gelk"] = "Maraudon", ["Kolk"] = "Maraudon" }
+ns.GearDungeonBoss = DUNGEON_BOSS
+-- reputations that come from raiding (Zandalar Tribe, Brood of Nozdormu)
+local RAID_REP = { [270] = true, [910] = true }
+-- item names that give away a raid reward (Zandalar Tribe and Bronze Dragonflight sets and rings)
+local function RaidName(name)
+  return name:find("^Zandalar ") or name:find("Bronze Dragonflight", 1, true) or name:find("^Primal Hakkari") or false
+end
+
+local function Faction() return (UnitFactionGroup("player") == "Horde") and "H" or "A" end
+
+-- Every way an item can be had, sorted into the groups the plan filters by.
+local kindCache = {}
+local function Kinds(id)
+  local k = kindCache[id]
+  if k then return k end
+  k = {}
+  local db = ns.SearchDB()
+  local it = db and db.I[id]
+  if it then
+    local fac = Faction()
+    for _, v in ipairs(it[6] or {}) do
+      local n = db.N[v]
+      if n and (n[8] == "" or n[8]:find(fac, 1, true)) then
+        local title = n[4] or ""
+        if PVP[n[10]] then k.pvp = true
+        elseif title:find("Quartermaster", 1, true) or title:find("Supply Officer", 1, true) then k.rep = true
+        else k.vendor = true end
+      end
+    end
+    local function Inst(name)
+      if name == nil or name == "" then return false end
+      if RAID[name] then k.raid = true elseif PVP[name] then k.pvp = true else k.dungeon = true end
+      return true
+    end
+    for _, d in ipairs(it[7] or {}) do
+      local n = db.N[d]
+      if n and RAID_BOSS[n[1]] then k.raid = true
+      elseif n and DUNGEON_BOSS[n[1]] then k.dungeon = true
+      elseif n and not Inst(n[10]) then k.drop = true end
+    end
+    if (it[8] or 0) > #(it[7] or {}) then
+      local trash = ns.TrashDrop and ns.TrashDrop[id]
+      if not (trash and Inst(trash)) then k.world = true end
+    end
+    for _, o in ipairs(it[9] or {}) do
+      local ob = db.O[o]
+      if ob and not Inst(ob[5]) then k.chest = true end
+    end
+    local w = ns.ItemWays(id)
+    -- an epic this strong from a quest is a raid quest (tier tokens, a boss's head): count it as raid
+    if w.quest then
+      if (it[2] or 0) >= 70 then k.raid = true else k.quest = true end
+      for _, q in ipairs(it[10] or {}) do
+        local qq = db.Q[q]
+        local giver = qq and db.N[qq[3]]
+        if giver and RAID[giver[10]] then k.raid = true; k.quest = nil end
+      end
+    end
+    if RAID_REP[it[20] or 0] then k.raid = true end
+    if w.crafted then k.crafted = true end
+    if w.ah then k.ah = true end
+    if ((it[20] or 0) > 0 and not RAID_REP[it[20]]) or it[22] then k.rep = true end
+    if w.inside then k.inside = true end
+    -- nothing at level 60 this strong comes from outside a raid, PvP ranks aside: a quest, a chest or a
+    -- "crafted" (made by a spell, like Rhok'delar) item this strong needs a raid
+    if ((it[2] or 0) >= 70 or RaidName(it[1])) and not k.pvp and not k.vendor then
+      k.raid, k.quest, k.chest, k.world, k.drop = true, nil, nil, nil, nil
+      if it[18] == "Crafted" then k.crafted = nil end
+    end
+  end
+  kindCache[id] = k
+  return k
+end
+
+-- Items only some classes can use ("Classes: Rogue"): the item data doesn't say, the item's tooltip does.
+local classOK = {}
+local CLASSES_PATTERN = ITEM_CLASSES_ALLOWED and ("^" .. ITEM_CLASSES_ALLOWED:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%s", "(.+)") .. "$")
+local function ForMe(id)
+  local v = classOK[id]
+  if v ~= nil then return v end
+  if not (CLASSES_PATTERN and C_TooltipInfo and C_TooltipInfo.GetItemByID) then return true end
+  local ok, t = pcall(C_TooltipInfo.GetItemByID, id)
+  local lines = ok and type(t) == "table" and t.lines
+  -- not in the game's item cache yet: ask for it, and judge it next time
+  if not lines or #lines < 3 then
+    if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    return true
+  end
+  local me = UnitClass("player")
+  v = true
+  for _, line in ipairs(lines) do
+    local text = line.leftText
+    if type(text) == "string" and not ns.IsSecret(text) then
+      local who = text:match(CLASSES_PATTERN)
+      if who then v = (me ~= nil and who:find(me, 1, true) ~= nil) break end
+    end
+  end
+  classOK[id] = v
+  return v
+end
+
+-- The one word shown on a row, most telling first.
+local KIND_ORDER = { "raid", "dungeon", "pvp", "rep", "quest", "vendor", "crafted", "drop", "chest", "inside", "world", "ah" }
+local KIND_WORD = { raid = C.ORANGE .. L["Raid"] .. "|r", dungeon = C.ORANGE .. L["Dungeon"] .. "|r", pvp = C.RED .. L["PvP"] .. "|r",
+  rep = C.HUNTER .. L["Rep"] .. "|r", quest = C.BLUE .. L["Quest"] .. "|r", vendor = C.GREEN .. L["Vendor"] .. "|r",
+  crafted = C.HUNTER .. L["Crafted"] .. "|r", drop = C.WHITE .. L["Drop"] .. "|r", chest = C.GOLD .. L["Chest"] .. "|r",
+  inside = C.GOLD .. L["Inside"] .. "|r", world = C.GREY .. L["World"] .. "|r", ah = C.GREY .. L["AH"] .. "|r" }
+local function KindWord(id)
+  local k = Kinds(id)
+  for _, w in ipairs(KIND_ORDER) do if k[w] then return KIND_WORD[w] end end
+  return C.GREY .. "?|r"
+end
+
+local WAYS = {
+  { "noraid", L["Everything but raids"] }, { "all", L["Everything"] }, { "dungeon", L["Dungeons (5 players)"] },
+  { "raid", L["Raids"] }, { "solo", L["On your own (quests, vendors, crafting, AH)"] }, { "rep", L["Reputation"] },
+  { "pvp", L["PvP rewards"] },
+}
+local function WayOK(id, way)
+  local k = Kinds(id)
+  if way == "all" then return true end
+  if way == "noraid" then
+    -- a raid item that also drops "somewhere" (raid trash) or sells on the Auction House is still a raid item
+    for w in pairs(k) do if w ~= "raid" and not (k.raid and (w == "world" or w == "ah")) then return true end end
+    return false
+  end
+  if way == "solo" then return k.quest or k.vendor or k.crafted or k.ah or k.drop or k.chest or false end
+  return k[way] or false
+end
+
+-- Everything you can wear in each slot at a level, best first (shipped list, known to the item data).
+local bySlot = { level = -1 }
+local function Candidates(slot, level)
+  if bySlot.level ~= level then bySlot = { level = level } end
+  local list = bySlot[slot]
+  if not list then
+    list = {}
+    local db = ns.SearchDB()
+    for id, g in pairs(ns.GearItems or {}) do
+      local it = db and db.I[id]
+      -- items the game keeps but nobody can get ("... DEP", "Deprecated ...", placeholders)
+      if g[1] == slot and G.CanWear(g, level) and it and not (it[1]:find(" DEP$") or it[1]:find("^Deprecated")
+        or it[1]:find("^%[PH%]") or it[1]:find("^Monster %-") or it[1]:find("^OLD")) then list[#list + 1] = id end
+    end
+    table.sort(list, function(a, b)
+      local sa, sb = ns.GearItems[a][3], ns.GearItems[b][3]
+      if sa ~= sb then return sa > sb end
+      return a < b
+    end)
+    bySlot[slot] = list
+  end
+  return list
+end
+
+-- The best `n` items for a slot under a filter, plus the best score there (for "% of best").
+local function Top(slot, level, way, n, beat)
+  local out, best, seen = {}, nil, {}
+  local db = ns.SearchDB()
+  for _, id in ipairs(Candidates(slot, level)) do
+    local name = db.I[id][1]
+    -- the same item in several versions (reputation ranks): once
+    if not seen[name] and WayOK(id, way) and ForMe(id) then
+      seen[name] = true
+      local s = ns.GearItems[id][3]
+      best = best or s
+      if s <= beat then break end
+      out[#out + 1] = id
+      if #out >= n then break end
+    end
+  end
+  return out, best or 0
+end
+
+local function WornName(inv)
+  local id = GetInventoryItemID("player", inv)
+  if not id then return nil end
+  local link = GetInventoryItemLink and GetInventoryItemLink("player", inv)
+  if type(link) == "string" and not ns.IsSecret(link) then return link:match("%[(.-)%]"), id end
+  local db = ns.SearchDB()
+  return db and db.I[id] and db.I[id][1] or ("item " .. id), id
+end
+
+local opt = { slot = "all", way = "noraid", count = 3 }
+local list, j, fill
+local info = {}   -- [item id] = { slot, gain }
+
+local function SlotOptions()
+  local o = { { "all", L["All slots"] } }
+  for _, s in ipairs(G.SLOTS) do o[#o + 1] = { s[1], G.SLOT_LABEL[s[1]] } end
+  return o
+end
+local COUNTS = { { 1, L["Best only"] }, { 3, L["Top 3"] }, { 5, L["Top 5"] } }
+
+local function Build(panel)
+  j = ns.MakeJournal(panel, L["Pick an item to see where to get it."])
+  local tb = ns.Toolbar(j.left)
+  tb:Dropdown(150, WAYS, function() return opt.way end, function(v) opt.way = v end,
+    { L["Where it comes from"], L["Everything but raids is the default: what you can get with a group of five or on your own."] })
+  tb:Dropdown(100, COUNTS, function() return opt.count end, function(v) opt.count = v end)
+  tb:Row()
+  tb:Dropdown(140, SlotOptions, function() return opt.slot end, function(v) opt.slot = v end)
+  list = tb:List()
+  j.list = list
+  fill = ns.ItemPageSetup(j)
+  j.onSelect = function(id)
+    local x = info[id]
+    fill(id, x and string.format("%s%s|r   %s+%d|r %s%s|r", C.WHITE, G.SLOT_LABEL[x.slot], C.GREEN, x.gain, C.GREY, L["over what you wear"]) or "")
+  end
+end
+
+local function Pct(a, b) if b <= 0 then return 100 end return math.floor(math.min(1, a / b) * 100 + 0.5) end
+local function PctColor(p) return (p >= 95 and C.GREEN) or (p >= 75 and C.GOLD) or C.ORANGE end
+
+local function Refresh()
+  local rows, keys, order = {}, {}, {}
+  wipe(info)
+  if not ns.GearItems or not ns.SearchDB() then
+    rows[1] = { 0, nil, C.GREY .. L["Untamed's gear data isn't loaded."] .. "|r" }
+    list:Set(rows); j:Rows(keys, order) return
+  end
+  local level = UnitLevel("player") or 1
+  local click = function(id) return j:RowClick(id, function(k) ns.ItemClick(k)() end, function(k) if ns.Wishlist_Toggle then ns.Wishlist_Toggle(k) end end) end
+
+  -- first pass: per slot, the upgrades and how close you are to the best
+  local plan, sumWorn, sumBest = {}, 0, 0
+  for _, s in ipairs(G.SLOTS) do
+    local slot = s[1]
+    local beat = G.WornScore(slot)
+    local ups, best = Top(slot, level, opt.way, opt.count, beat)
+    -- rings and trinkets: both worn ones count toward "% of best"
+    local worn = s[3] and (G.WornAt(s[2]) + G.WornAt(s[3])) or beat
+    local bestAll = best
+    if s[3] then
+      local two = Top(slot, level, opt.way, 2, -1)
+      bestAll = 0
+      for _, id in ipairs(two) do bestAll = bestAll + ns.GearItems[id][3] end
+    end
+    -- trinkets rarely carry stats a score can see: left out of the total
+    if slot ~= "TRINKET" and bestAll > 0 then sumWorn, sumBest = sumWorn + math.min(worn, bestAll), sumBest + bestAll end
+    plan[#plan + 1] = { s = s, slot = slot, beat = beat, ups = ups, pct = Pct(worn, bestAll), best = bestAll }
+  end
+
+  if opt.slot == "all" then
+    local p = Pct(sumWorn, sumBest)
+    rows[#rows + 1] = { 0, nil, L["Your gear"], PctColor(p) .. p .. "%|r", nil,
+      { L["Your gear"], string.format(L["What you wear scores %d%% of the best you could wear at level %d with this filter (trinkets left out)."], p, level) },
+      { header = true } }
+    local open = 0
+    for _, e in ipairs(plan) do if #e.ups > 0 then open = open + 1 end end
+    rows[#rows + 1] = { 0, nil, C.GREY .. (open == 0 and L["Every slot is the best you can get here."]
+      or string.format(L["%d slots have upgrades to get."], open)) .. "|r", "" }
+  end
+
+  for _, e in ipairs(plan) do
+    if opt.slot == "all" or opt.slot == e.slot then
+      local label = G.SLOT_LABEL[e.slot] or e.slot
+      rows[#rows + 1] = { 0, nil, label, PctColor(e.pct) .. e.pct .. "%|r", nil,
+        { label, string.format(L["What you wear here is %d%% of the best you can get with this filter."], e.pct) }, { header = true } }
+      -- what you wear
+      for _, inv in ipairs({ e.s[2], e.s[3] }) do
+        local name, id = WornName(inv)
+        if name then
+          rows[#rows + 1] = { 0, ns.ItemIcon(id), C.GREY .. L["Worn: "] .. "|r" .. ns.QualityColor(id) .. name .. "|r",
+            C.GREY .. G.WornAt(inv) .. "|r", click(id), j:RowHover(id) }
+          keys[#rows] = id; order[#order + 1] = id
+        elseif inv == e.s[2] then
+          rows[#rows + 1] = { 0, nil, C.GREY .. L["Nothing worn"] .. "|r", "" }
+        end
+      end
+      if #e.ups == 0 then
+        rows[#rows + 1] = { 0, nil, C.GREEN .. L["Nothing better to get here."] .. "|r", "" }
+      end
+      local db = ns.SearchDB()
+      for _, id in ipairs(e.ups) do
+        local it = db.I[id]
+        local gain = ns.GearItems[id][3] - e.beat
+        if not info[id] then info[id] = { slot = e.slot, gain = gain } end
+        rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. (it and it[1] or "?") .. "|r",
+          C.GREEN .. "+" .. gain .. "|r " .. KindWord(id), click(id), j:RowHover(id) }
+        keys[#rows] = id; order[#order + 1] = id
+      end
+    end
+  end
+  list:Set(rows)
+  j:Rows(keys, order)
+  ns.GearPlanRows = rows
+end
+
+ns.ProvidePage("gearplan", Build, Refresh)
+
+-- for tests and /ut: the plan's numbers without the page
+ns.GearPlanKinds, ns.GearPlanTop = Kinds, Top
+
+-- The game hands over item details (and so "Classes: ...") a moment after it's asked: look again then.
+local wait
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+ev:SetScript("OnEvent", function()
+  if wait or not (j and j.list and ns.UI_ActiveTab and ns.UI_ActiveTab() == "gearplan") then return end
+  wait = true
+  C_Timer.After(1, function() wait = nil; if ns.UI_ActiveTab() == "gearplan" then ns.UI_Refresh() end end)
+end)
