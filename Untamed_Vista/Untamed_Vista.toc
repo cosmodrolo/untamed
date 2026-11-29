@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: |cffabd473Untamed|r Vista
+## Notes: Graphics settings in plain words: four looks, every setting explained, your original settings always one press away. Controller and mouse. Loads when you type /vista or open it from Untamed.
+## Author: Alejandro Angulo
+## Version: @project-version@
+## Dependencies: Untamed
+## LoadOnDemand: 1
+## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+## Category: Hunter
+## X-License: GPL-3.0
+
+Settings.lua
+Core.lua
+UI.lua

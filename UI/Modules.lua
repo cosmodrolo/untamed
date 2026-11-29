@@ -43,3 +43,26 @@ function ns.DungeonMapCommand(arg)
 end
 BINDING_NAME_UNTAMED_DUNGEONMAP = L["Small dungeon map"]
 function Untamed_DungeonMap() ns.DungeonMapCommand("") end
+
+-- Vista (graphics settings, the Untamed_Vista module): /vista and /fv load it the first time
+function ns.VistaToggle() end
+local function VistaReady()
+  if ns.LoadModule("Untamed_Vista") then return true end
+  ns.Print(L["The Untamed_Vista add-on isn't loaded. Turn it on in the AddOns list and /reload."])
+  return false
+end
+local vista = CreateFrame("Frame")
+vista:RegisterEvent("PLAYER_LOGIN")
+vista:SetScript("OnEvent", function()
+  -- the standalone Forever Vista is still on: take its settings over, and leave this session to it
+  if ns.TakeOver and ns.TakeOver("ForeverVista", "ForeverVistaDB", "vista") then
+    ns.VistaToggle = function() if SlashCmdList.FOREVERVISTA then SlashCmdList.FOREVERVISTA("") end end
+    return
+  end
+  local function Slash(msg)
+    if VistaReady() and ns.VistaSlash then ns.VistaSlash(msg) end
+  end
+  SLASH_FOREVERVISTA1, SLASH_FOREVERVISTA2 = "/vista", "/fv"
+  SlashCmdList.FOREVERVISTA = Slash
+  ns.VistaToggle = function() Slash("") end
+end)

@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.52.0
+- Roll Mover is part of Untamed: where the controller's loot roll window appears, and its size. Open it from the Today tab ("Loot roll window"), /rm or /ut rolls. Its own minimap button is gone.
+- Forever Vista is an Untamed module (Untamed_Vista): graphics settings in plain words, loaded the first time you open it from the Today tab ("Graphics"), /vista, /fv or /ut vista.
+- Your settings from the two standalone add-ons are copied the first time you log in with both installed (Vista's "your original settings" included), and the old add-ons are turned off from the next /reload.
+
 ## v2.51.0
 - New Dungeon Map page (World tab), from the new Untamed Dungeons module: the rooms of each dungeon drawn from the game's own minimap pictures, numbered bosses with their names, and the entrance. Zoom, move and "Follow me" work with buttons (controller) or the mouse.
 - Where you are: inside a dungeon an arrow shows your spot, found the way OneForAll 6.5 does it (the game's navigation arrow measures the distance to a few flight masters in turn). It only runs while one of Untamed's dungeon maps of your dungeon is on screen, pauses while the world map is open or you're in combat, and puts back whatever you had tracked. /ut dmap pos turns it off.

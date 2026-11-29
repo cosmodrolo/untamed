@@ -42,6 +42,18 @@ local function BuildNav(panel, sec, title)
       b:SetScript("OnClick", function() ns.UI_SelectTab(t.key) end)
       navButtons[t.key] = b
     end
+    -- and the two small tools with their own windows: graphics (Vista) and where loot rolls appear
+    if UI.NavSeparator then y = UI.NavSeparator(nav, y) end
+    local function Tool(label, icon, open)
+      local b
+      b, y = UI.NavEntry(nav, y, label, icon)
+      b:SetScript("OnClick", function()
+        if UI.IsWindowShown and UI.IsWindowShown() and K.ToggleUI then K:ToggleUI() end
+        open()
+      end)
+    end
+    Tool(ns.L["Graphics"], ns.Icon("INV_Misc_Spyglass_03"), function() ns.VistaToggle() end)
+    Tool(ns.L["Loot roll window"], "Interface\\Buttons\\UI-GroupLoot-Dice-Up", function() if ns.RollWindowToggle then ns.RollWindowToggle() end end)
   end
   nav:SetHeight(math.max(560, -y + 12))
   return true
