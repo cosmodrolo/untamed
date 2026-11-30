@@ -23,3 +23,15 @@ function ns.TakeOver(addon, global, key)
   ns.Print(string.format(L["%s is part of Untamed now. Your settings were copied, and the old add-on is off from your next /reload."], addon))
   return true
 end
+
+-- OneForAll still on: Untamed's window stays in its old look (the Kit steps aside for OneForAll). Say so at login,
+-- because the tabs, the info bar and the Today tab's tools only come with OneForAll off.
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_LOGIN")
+f:SetScript("OnEvent", function()
+  if not ns.KitIdleFor then return end
+  C_Timer.After(6, function()
+    ns.Print(string.format(L["%s is still turned on, so Untamed shows its old window. Turn %s off in the AddOns list and /reload for Untamed's tabs, info bar and everyday extras (your settings carry over)."],
+      ns.KitIdleFor, ns.KitIdleFor))
+  end)
+end)

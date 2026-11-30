@@ -29,6 +29,7 @@ L["%s is hungry: feed it to keep its damage up."] = true
 L["%s is on in combat. Switch aspects!"] = true
 L["%s is part of Untamed now. Your settings were copied, and the old add-on is off from your next /reload."] = true
 L["%s is rank %d of %d"] = true
+L["%s is still turned on, so Untamed shows its old window. Turn %s off in the AddOns list and /reload for Untamed's tabs, info bar and everyday extras (your settings carry over)."] = true
 L["%s isn't here. Heading to the next spot (%d left)."] = true
 L["%s looks: %d"] = true
 L["%s picked quest reward %s of %d for you."] = true

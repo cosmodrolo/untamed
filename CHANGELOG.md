@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.52.1
+- With OneForAll still turned on, Untamed says so at login: its window stays in the old look until OneForAll is off (the tabs, info bar and everyday extras come with OneForAll off; settings carry over).
+
 ## v2.52.0
 - Roll Mover is part of Untamed: where the controller's loot roll window appears, and its size. Open it from the Today tab ("Loot roll window"), /rm or /ut rolls. Its own minimap button is gone.
 - Forever Vista is an Untamed module (Untamed_Vista): graphics settings in plain words, loaded the first time you open it from the Today tab ("Graphics"), /vista, /fv or /ut vista.
