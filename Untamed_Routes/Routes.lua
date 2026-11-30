@@ -382,9 +382,15 @@ function Routes.Guide()
       g.wait = left > 1000 and string.format(L["ready in %s"], Travel.Clock(left)) or L["use it now"]
     elseif way and leg.mode ~= "lift" then
       -- a timed route: its real next departure, counted down
-      local departIn = R.Timetable and leg.boarding and R.Timetable.DepartIn(leg.route, leg.boarding)
-      if departIn then g.wait = string.format(L["leaves in %s"], Travel.Clock(departIn))
-      else g.wait = string.format(L["one leaves about every %s"], Travel.Clock(way.period)) end
+      local T = R.Timetable
+      local timed = T and T.Anchor(leg.route)
+      -- aboard (away from where it leaves): when it gets there; at the dock: when the next one leaves
+      local aboard = r.px and r.pmap and not (r.pmap == leg.from.map and (leg.from.x - r.px) ^ 2 + (leg.from.y - r.py) ^ 2 < 60 * 60)
+      local arriveIn = timed and aboard and leg.to and leg.to.id and T.ArriveIn(leg.route, leg.to.id)
+      local departIn = timed and not aboard and leg.boarding and T.DepartIn(leg.route, leg.boarding)
+      if arriveIn then g.wait = string.format(L["arrives in %s"], Travel.Clock(arriveIn))
+      elseif departIn then g.wait = string.format(L["leaves in %s"], Travel.Clock(departIn))
+      else g.wait = string.format(L["one leaves about every %s (not timed yet: ride it once)"], Travel.Clock(way.period)) end
     end
   end
   return g

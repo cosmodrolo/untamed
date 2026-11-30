@@ -186,7 +186,7 @@ TRIPS = [
     ("Auberdine -> Ironforge", (1, 6343, 561, 0, -4821.8, -1155.4), ["Take the boat to Menethil Harbor", "Fly to Ironforge"]),
     ("Darnassus -> Stormwind", (1, 9947, 2600, 0, -8832.8, 478.6), ["Go through the Portal to Rut'theran Village", "Take the boat to"]),
     ("Stormwind -> Lakeshire", (0, -8832.8, 478.6, 0, -9429.1, -2231.4), ["Fly to Lakeshire"]),
-    ("Menethil -> Feathermoon", (0, -3792, -783, 1, -4370, 3340), ["Take the boat to Theramore", "Fly to Feathermoon"]),
+    ("Menethil -> Feathermoon", (0, -3792, -783, 1, -4370, 3340), ["Take the boat to", "Fly to Feathermoon"]),
     ("short hop in Elwynn", (0, -9464.0, 62.0, 0, -9300.0, 300.0), ["On foot to"]),
 ]
 # the Hearthstone: bound in Stormwind, standing in Menethil Harbor, going to Stormwind

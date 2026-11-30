@@ -102,8 +102,7 @@ do
     LEGS = { 7 }, FEET = { 8 }, FINGER = { 11, 12 }, TRINKET = { 13, 14 }, WEAPON = { 16 }, OFFHAND = { 17 }, RANGED = { 18 } }
   local function Build(panel)
     j = ns.MakeJournal(panel, L["Pick an item to see where to get it."])
-    local tb = ns.Toolbar(j.left)
-    list = tb:List()
+    list = ns.NewList(j.left, 4)   -- (no menus on this page: the list starts at the top)
     j.list = list
     fill = ns.ItemPageSetup(j)
     j.onSelect = function(id)

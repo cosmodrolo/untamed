@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.61.1
+- Routes, boats and zeppelins: the arrow counts down to the real departure ("leaves in 3 min") at the dock, and once you're aboard, to the arrival ("arrives in 1 min"). Six boats are timed from the start (from your own Shortest Path Forever rides); every other one is timed the first time you ride it with Untamed, and until then the arrow says so ("not timed yet: ride it once").
+- Best in Slot: the list starts at the top (no empty strip above it).
+
 ## v2.61.0
 - Gear: two new pages.
   - **Best in Slot**: the pre-raid list for each slot (ConquestCapped's WoW Forever hunter list, Nov 22 2026), best first and then the next options, with what you wear, what you already have, and where each comes from. Your side's reputation items only. The raid list comes once the raids are out and tested.

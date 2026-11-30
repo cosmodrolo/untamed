@@ -27,10 +27,23 @@ local function Store()
   return UntamedDB.routeAnchors
 end
 
+-- Timings to start from, so routes know a few boats before you've ridden them with Untamed: Alejandro's own rides,
+-- timed by Shortest Path Forever 1.50.4 (its saved ShortestPathForeverDB.anchors, Nov 2026). A route's loop doesn't
+-- drift, so an old timing stays right; any newer one (your own ride, or Shortest Path's) replaces it.
+local SEEDS = {
+  [241] = { epoch = 305183.563369248, seen = 1795825103 },
+  [292] = { epoch = 80766.7196080825, seen = 1795933954 },
+  [303] = { epoch = 176114.7142267401, seen = 1795408233 },
+  [11167] = { epoch = 485823.6503271484, seen = 1795950687 },
+  [11391] = { epoch = 143647.0317184861, seen = 1795850518 },
+  [11616] = { epoch = 34396.78690769361, seen = 1795848842 },
+}
+
 -- every timing known: Untamed's own, and Shortest Path Forever's when it is loaded, the newer of the two
 function Timetable.Anchors()
   local out = {}
-  for id, a in pairs(Store()) do out[id] = a end
+  for id, a in pairs(SEEDS) do if R.Routes[id] then out[id] = a end end
+  for id, a in pairs(Store()) do if Model.Newer(a, out[id]) then out[id] = a end end
   local spf = type(_G.ShortestPathForeverDB) == "table" and _G.ShortestPathForeverDB.anchors
   if type(spf) == "table" then
     for id, a in pairs(spf) do
@@ -50,6 +63,18 @@ function Timetable.DepartIn(routeID, stop)
   if not (route and anchor and stop) then return nil end
   local _, _, departIn = Model.Visit(route, stop, (Timetable.NowMs() - anchor.epoch) % route.period)
   return departIn
+end
+
+-- how long until the route reaches a dock (ms), for when you're aboard; nil while the route isn't timed
+function Timetable.ArriveIn(routeID, dockID)
+  local route, anchor = R.Routes[routeID], Timetable.Anchor(routeID)
+  if not (route and anchor) then return nil end
+  for _, stop in ipairs(route.stops) do
+    if stop.dock == dockID then
+      local docked, arriveIn = Model.Visit(route, stop, (Timetable.NowMs() - anchor.epoch) % route.period)
+      return docked and 0 or arriveIn
+    end
+  end
 end
 
 ---------------------------------------------------------------------------
