@@ -90,6 +90,14 @@ local sbArgs = { skill = 210, cap = 225, recipes = sb, ranks = {}, target = 215,
   price = function(id) return SB[id] end, learn = function() end, value = function(id) return id == 88002 and 300 or 50 end }
 local sp = P.MakePlan(sbArgs)
 check("with sell-back counted, the craft that sells for more is picked, and what comes back is added up", sp.steps[1].rid == 9102 and sp.back == 300 * sp.crafts)
+-- a dear recipe whose result "sells" for a fortune doesn't beat a cheap one
+local dear = {
+  [9101] = { n = "Cheap Belt", l = 1, d = 0, g = 260, o = 88001, r = { 2318, 1 } },
+  [9102] = { n = "Fancy Belt", l = 1, d = 0, g = 260, o = 88002, r = { 2318, 40 } },
+}
+local dp = P.MakePlan({ skill = 210, cap = 225, recipes = dear, ranks = {}, target = 215, price = function(id) return SB[id] end,
+  learn = function() end, value = function(id) return id == 88002 and 1000000 or 0 end })
+check("an item that sells for a fortune doesn't make a dear recipe free", dp.steps[1].rid == 9101)
 return table.concat(out, "\n"), bad
 """)
 print(res[0])

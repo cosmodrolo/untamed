@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.65.1
+- Professions: hovering the Sell-back box (and the floor box on the Dungeon Map) caused an error. Fixed.
+- Professions, sell-back: a crafted item with a sky-high Auction House price (a rare listing) no longer makes a dear recipe look free. What a craft sells back for is counted off, but every craft still costs at least a quarter of its materials, and Auction House prices count after the 5% the Auction House keeps.
+
 ## v2.65.0
 - Professions plan: "Make materials" (on by default). Cured hides, bolts of cloth and the like are made from their own materials when that's cheaper than buying them, with a recipe you know or one a trainer teaches you now. The Shopping list then shows what to buy for them, and a "Make on the way" part lists what to craft first.
 - Professions plan: what your crafts sell back for is counted off the cost, so a recipe whose results sell well wins over one that costs the same. Pick vendor price (the default), Auction House price (Auctionator's, else the vendor's), or not counted, in the box under the views. The whole plan says roughly what selling the crafts brings back.

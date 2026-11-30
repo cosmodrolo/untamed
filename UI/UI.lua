@@ -241,6 +241,7 @@ end
 local function ShowTooltip(owner, tip)
   if type(tip) == "function" then tip = tip() end
   if not tip then return end
+  if type(tip) == "string" then tip = { tip } end
   GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
   local first = 1
   if tip.itemID and GameTooltip.SetItemByID then

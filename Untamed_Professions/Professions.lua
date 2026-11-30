@@ -429,7 +429,7 @@ local function Value(id)
   if mode == "off" then return nil end
   if mode == "ah" then
     local p = AuctionPrice(id)
-    if p then return p end
+    if p then return math.floor(p * 0.95) end -- (the Auction House keeps 5%)
   end
   return VendorValue(id)
 end

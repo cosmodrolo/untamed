@@ -75,6 +75,7 @@ end
 local NOMINAL = 30000    -- copper stood in for a material with no price (3 gold): dear, so a recipe needing one is a
                          -- last resort, but a plan still forms when nothing has a price
 local STAY = 1.08        -- a recipe in use is kept unless another is this much cheaper per point
+local KEEP = 0.25        -- with sell-back counted, a craft still costs at least this share of its materials
 local WORTH = 0.25       -- a recipe this close to grey (a point from fewer than one craft in four) isn't planned with
 function P.MakePlan(args)
   local skill, cap = args.skill, args.cap or args.skill
@@ -138,9 +139,12 @@ function P.MakePlan(args)
           local e, _, u = Each(mats[i])
           cost = cost + e * mats[i + 1]; unpriced = unpriced + u
         end
+        -- what selling the result brings back is counted off, but a craft always costs at least a quarter of its
+        -- materials: an item that "sells" for far more than it takes (a rare listing) mustn't make a dear recipe free
         local back = 0
         if args.value and r.o then back = (args.value(r.o) or 0) * math.max(1, r.q or 1) end
-        cands[#cands + 1] = { rid = rid, r = r, th = th, cost = cost - back, spend = cost, back = back, unpriced = unpriced, need = math.max(need, r.l == 1 and 0 or th[1]),
+        local net = math.max(cost - back, cost * KEEP)
+        cands[#cands + 1] = { rid = rid, r = r, th = th, cost = net, spend = cost, back = cost - net, unpriced = unpriced, need = math.max(need, r.l == 1 and 0 or th[1]),
           fee = fee or 0, learned = r.l == 1, how = how, item = item }
       else
         skipped = skipped + 1
