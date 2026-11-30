@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.66.0
+- New: Untamed's own damage meter (`/ut dmg`), built on the game's own meter, to replace Skill Damage Meter.
+  - Tabs: Damage, Taken, Heal, Group and PvP, each with Total (until you reset) or Last fight. Columns: skill, amount, per second and %. All ranks of a skill are one row.
+  - Your pet and hawks: in the list with their name, in a section of their own, added to your skills, or hidden. Shields can count as healing.
+  - Taken lists every hit with who dealt it. The bottom bar shows your total and rate on the left and damage taken on the right; hover it to see who hit you, biggest first.
+  - In a fight, Last fight and Group update live every half second, straight from the game. Totals are added up once the fight is over (the game keeps the numbers secret to add-ons until then).
+  - The open world and dungeons are counted apart. A dungeon run goes on if you re-enter within 15 minutes. Click the place name to see the other place's totals. The open world starts fresh at each login (or keeps adding up, your choice).
+  - History (the H button, or the Damage history page in the Hunter section): this dungeon run and your last 20, this login and your last 20, each skill by skill, by attacker, healing and each group member's share.
+  - PvP: fights with enemy players (the last 5 in the open world, the last 10 battleground and arena matches) with kills, deaths, your damage, each player's damage to you and your healing. This login's kills and deaths are at the top.
+  - Reset button (open world, dungeon or everything, with a second click to be sure), or `/ut dmg reset world|dungeon|all`.
+  - Compact mode (bars only: right-click for the next tab, Shift + right-click for Total / Last fight, hover for the buttons), fading out of combat, mouse click-through in combat.
+  - Settings under the cog, Damage meter: scale, opacity, bar height and spacing, text size, most bars, icons, short or full numbers, when it hides (alone, in combat, in battlegrounds, resting, per place) and the tab to switch to when you enter the open world or a dungeon. Drag the title bar to move it and the corner to make it wider.
+
 ## v2.65.1
 - Professions: hovering the Sell-back box (and the floor box on the Dungeon Map) caused an error. Fixed.
 - Professions, sell-back: a crafted item with a sky-high Auction House price (a rare listing) no longer makes a dear recipe look free. What a craft sells back for is counted off, but every craft still costs at least a quarter of its materials, and Auction House prices count after the 5% the Auction House keeps.
