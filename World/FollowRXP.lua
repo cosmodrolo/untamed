@@ -157,9 +157,15 @@ local function RXPTarget()
   local zone, x, y = tonumber(el.zone), tonumber(el.x), tonumber(el.y)
   if not (zone and x and y) then return nil end
   local step = type(el.step) == "table" and el.step or nil
-  local label = Clean(el.title) or (step and (Clean(step.arrowtext) or Clean(step.title))) or Clean(el.text)
+  -- a label needs a letter in it: RestedXP gives some spots the title "~" (2.72.0)
+  local function Word(t) t = Clean(t); return t and t:find("%a") and t or nil end
+  local label = Word(el.title) or (step and (Word(step.arrowtext) or Word(step.title))) or Word(el.text)
+  if not label then
+    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zone)
+    label = info and info.name or nil
+  end
   if label and #label > 60 then label = label:sub(1, 57) .. "..." end
-  if not label and not ahead and af.text and af.text.GetText then label = Clean(af.text:GetText()) end
+  if not label and not ahead and af.text and af.text.GetText then label = Word(af.text:GetText()) end
   if ahead then label = L["ahead:"] .. " " .. (label or L["next step"]) end
   return el, zone, x, y, label
 end

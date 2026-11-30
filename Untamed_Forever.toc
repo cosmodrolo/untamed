@@ -63,6 +63,7 @@ World\Books.lua
 World\Chests.lua
 World\ProfRecorder.lua
 World\Flights.lua
+World\WalkRecorder.lua
 World\Hearth.lua
 World\FlightTimer.lua
 World\FollowRXP.lua

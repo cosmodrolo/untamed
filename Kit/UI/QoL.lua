@@ -509,6 +509,7 @@ local function createQoLPanel(parent)
     switch(collectRow, g, "mmCollect", nil, nil, paintMinimap)
     button(collectRow, N"Reset", 60, N"Puts the minimap button collector back to its default place next to the minimap.", function() if FLT.ResetMinimapCollector then FLT.ResetMinimapCollector() end end)
   end
+  choice(g, N"Bar closes after", N"The bar closes by itself this long after the cursor leaves it and the button.", N"Never: it stays open until you click the button again.", "mmClose", Q.MM_CLOSE_OPTIONS, nil, 24)
   choice(g, N"Bar opens", N"Where the bar opens next to the Untamed button.", N"Automatic: towards the middle of the screen.", "mmDir", Q.MM_DIR_OPTIONS, nil, 24)
   hideRow = row(g, N"Hide the Untamed button", N"No Untamed button at the minimap.", N"Open Untamed from the game's AddOns list at the minimap or with /ofa. Not together with \"Collect minimap buttons\": the bar needs its button.")
   switch(hideRow, g, "mmHide", nil, nil, paintMinimap)

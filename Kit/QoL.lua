@@ -16,7 +16,7 @@ local DEFAULTS = {
   lootFeedQuality = 1, lootFeedMoney = true,
   lootFeedSkillWeapon = true, lootFeedSkillProf = true, -- skill-ups in the loot feed (6.2.17-beta29): on (user 25.11.: "standard an")
   inviteMode = "friendsguild", keywordMode = "friendsguild", keyword = "inv", duelMode = "friendsguild",
-  durabilityPct = 20, mmDir = "auto", logoColor = "teal", -- logo color: turquoise by default (user 27.10.)
+  durabilityPct = 20, mmDir = "auto", mmClose = "10", logoColor = "teal", -- logo color: turquoise by default (user 27.10.)
   logoSize = 100, -- size of the minimap / collector button in % (6.2.11, user 17.11.; 100 = as before)
   junkKey = "alt-right", -- the click that marks junk in the bags (6.2.12-beta3, user 18.11.: default stays Alt + right-click)
   lowRank = true, -- on by default (user 15.10.)
@@ -112,6 +112,8 @@ QoL.LOGO_COLORS = { { key = "red", label = N"Red" }, { key = "blue", label = N"B
   { key = "bronze", label = N"Bronze" }, { key = "black", label = N"Black" } }
 QoL.CHAT_HIDE_OPTIONS = { { key = 0, label = N"Never" }, { key = 10, label = N"10 seconds" }, { key = 20, label = N"20 seconds" },
   { key = 30, label = N"30 seconds" }, { key = 60, label = N"1 minute" } }
+QoL.MM_CLOSE_OPTIONS = { { key = "5", label = N"5 seconds" }, { key = "10", label = N"10 seconds" }, { key = "15", label = N"15 seconds" },
+  { key = "never", label = N"Never" } }
 QoL.MM_DIR_OPTIONS = { { key = "auto", label = N"Automatic" }, { key = "top", label = N"Top" }, { key = "bottom", label = N"Bottom" },
   { key = "left", label = N"Left" }, { key = "right", label = N"Right" } }
 -- the click that puts a bag item on the junk list (6.2.12-beta3, user 18.11.: some addons use Alt + right-click themselves).
@@ -947,7 +949,9 @@ do
     local item, _, hand = weapon(c.spell)
     local pre = item and ((L[SLOT_LABEL[hand]]:gsub("^%l", string.upper)) .. "  ") or ""
     local extra = (charges and charges > 0) and ("  |cff9d9d9d" .. string.format(L["%d charges"], charges) .. "|r") or ""
-    if item and GetItemCount and (GetItemCount(item) or 0) == 0 then extra = extra .. "  |cffff6040" .. L["none in bags"] .. "|r" end
+    -- C_Item.GetItemCount first: the old global gives 0 on this client (OneForAll 6.5.0 found it; Untamed 2.72.0)
+    local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+    if item and count and (count(item) or 0) == 0 then extra = extra .. "  |cffff6040" .. L["none in bags"] .. "|r" end
     if left > 0 then
       c.sub:SetText(pre .. L["Running out"] .. string.format("  |cffffd100%d:%02d|r", math.floor(left / 60), math.floor(left % 60)) .. extra)
     else

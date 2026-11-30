@@ -228,6 +228,7 @@ local SECTIONS = {
       { "check", L["Say the trip's steps in chat"], "routeSay", L["When a route uses a flight or a boat, list its steps in chat once. /ut route shows them any time."], on = true },
       { "check", L["Route line on the minimap"], "routeMinimap", L["The way ahead as a line on your minimap, redrawn as you move."], on = true },
       { "check", L["Dots instead of a line on the minimap"], "routeDots", L["The way ahead on the minimap as a trail of dots, like OpenMap's controller map. Off: a solid line."], on = true },
+      { "check", L["Record my walks indoors"], "walkRecord", L["The route finder only knows the outdoor ground, so inside Ironforge, Undercity and caves its line crosses walls. While you walk indoors (not in dungeons), Untamed writes down where you go, so those places can get real paths in a later version. /ut record shows what's kept; /ut record on records everywhere for a while."], on = true },
       { "check", L["Route line on the world map"], "routeMap", L["The whole way as a line on the world map."], on = true, after = Repaint },
     } },
   { key = "treasure", title = L["Treasure and books"], icon = "INV_Box_02",

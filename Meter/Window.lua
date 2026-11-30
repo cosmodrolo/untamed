@@ -651,7 +651,9 @@ Refresh = function()
     end
     if footLeft then win.foot.left:SetText(footLeft) end
     if footRight then win.foot.right.text:SetText(footRight) end
-    win.foot.right:SetWidth((win.foot.right.text:GetStringWidth() or 60) + 2)
+    -- the width of a secret text is secret too (the live damage taken in a fight): a fixed width then (2.72.0)
+    local okW, wdt = pcall(function() local v = win.foot.right.text:GetStringWidth(); return (v or 60) + 2 end)
+    win.foot.right:SetWidth(okW and type(wdt) == "number" and not ns.IsSecret(wdt) and wdt or 90)
     win.foot.right.bucket = b
   end
 

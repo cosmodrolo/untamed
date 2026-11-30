@@ -668,6 +668,8 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.RangeCommand then ns.RangeCommand(msg:match("^range%s*(.*)$")) end
   elseif msg == "move" or msg:match("^move ") then
     if ns.MoveCommand then ns.MoveCommand(msg:match("^move%s*(.*)$")) end
+  elseif msg == "record" or msg:match("^record ") then
+    if ns.RecordCommand then ns.RecordCommand(msg:match("^record%s*(.*)$")) end
   elseif msg == "gearcheck" then
     if ns.GearCheckCommand then ns.GearCheckCommand() end
   elseif msg == "rxp" then

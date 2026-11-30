@@ -486,8 +486,11 @@ M.Sorted = Sorted
 local function SourceRows(map, secs, kind)
   local by, rows, total = {}, {}, 0
   local _, myClass = UnitClass("player")
+  local hawkWord = (L["Hawk"] or "Hawk"):lower()
   for _, e in pairs(map or {}) do
     local who = e.owner or ""
+    -- one line for the hawks, whether the game named one "Hawk" or they were added up as "Hawks" (2.72.0)
+    if who ~= "" and who:lower():sub(1, #hawkWord) == hawkWord then who = L["Hawks"] end
     local r = by[who]
     if not r then
       r = { owner = who ~= "" and who or nil, a = 0, spells = {}, cls = who == "" and myClass or nil,

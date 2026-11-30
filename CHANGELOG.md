@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.72.0
+- Damage meter: fixed an error in fights ("attempt to perform arithmetic on a secret number value", Meter/Window.lua:654). The live damage-taken text is secret during a fight and so is its width; measuring it stopped the window's refresh, which also left the window too short for its rows after the fight. The hawks are one line on Last fight, whether the game named one "Hawk" or they were added up as "Hawks".
+- New: the walk recorder. The route finder knows only the outdoor ground, so inside Ironforge, Undercity and caves its line crosses walls (in Ironforge it runs over the mountain above the city). While you walk indoors (not in dungeons), Untamed now writes down where you go, so those places can get real paths in a later version. On by default (Settings > Map and minimap > "Record my walks indoors"). `/ut record` shows what's kept; `/ut record on` records everywhere until `/ut record off`; `/ut record clear` forgets it.
+- Following RestedXP: an arrow title without a word in it (RestedXP gives some spots the title "~") shows the zone's name instead.
+- Button bag: "Bar closes after" 5, 10 or 15 seconds, or never (Quality of Life > Minimap).
+- Buff reminder: "none in bags" counts your bags with the client's current item count (the old one gives 0 on WoW Forever; found by OneForAll 6.5.0).
+
 ## v2.71.5
 - Weapons are compared hand by hand. A two-hander against what both hands hold now. A one-hander against your main hand only (before, your off-hand was taken off it too), or, while you hold a two-hander, together with the best item you carry for the other hand: an off-hand item, or a second one-hander once you can dual wield. An off-hand item while you hold a two-hander counts together with the best one-hander you carry (no one-hander: the tooltip says it needs one). The tooltip names the item it was counted with. Bag upgrade arrows and quest reward advice use the same comparison.
 - Professions, "make materials": leathers are always bought, never made from the leather below. With cheap Ruined Leather Scraps the plan could make Thick Leather from Heavy, Heavy from Medium and so on down, 360 scraps for each Thick Leather.
