@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.59.3
+- The items 2.59.2 added to search (no known source) stay out of the Gear Plan, the Gear page and the upgrade rankings, so they don't show up as upgrades you can't place. They're only there so search finds them.
+
 ## v2.59.2
 - Search finds gear new in WoW Forever. Untamed's item list came from the old game's data, so about 1,800 items it scores as gear (like Dawn Armor) weren't in it. They're added now, with their names from the game (filled in over the first minutes, then kept). Any item you see in a tooltip or that someone links in chat is added too, so the next search finds it. Items without a known source say so on their page.
 

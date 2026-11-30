@@ -86,6 +86,7 @@ local function AddItem(db, id, g, name)
     if ok and c then cls = c end
   end
   local it = { name or ("item " .. id), g and g[2] or 0, 0, cls, 0, nil, nil, 0, nil, nil, 0, 0, q or 2, 0, 0, 0, nil, "", nil, 0, 0, nil }
+  it.added = true   -- (no sources known: the Gear Plan and "where to get it" leave these out)
   db.I[id] = it
   if name and type(UntamedDB) == "table" then UntamedDB.itemNames = UntamedDB.itemNames or {}; UntamedDB.itemNames[id] = name end
   if not name then unnamed[#unnamed + 1] = id end

@@ -999,7 +999,7 @@ local function Pool(slot, level)
     pool = { scores = {}, best = nil, bestScore = 0 }
     local db = ns.SearchDB and ns.SearchDB()
     for iid, gg in pairs(ns.GearItems) do
-      if gg[1] == slot and gg[2] <= level and (gg[4] == 0 or level >= 40) and (not db or db.I[iid]) then
+      if gg[1] == slot and gg[2] <= level and (gg[4] == 0 or level >= 40) and (not db or (db.I[iid] and not db.I[iid].added)) then
         pool.scores[#pool.scores + 1] = gg[3]
         if gg[3] > pool.bestScore then pool.best, pool.bestScore = iid, gg[3] end
       end
@@ -1104,7 +1104,7 @@ local function BestFor(slot, minLvl, maxLvl, beat, way, near)
   local best, bestScore
   for id, g in pairs(ns.GearItems or {}) do
     if g[1] == slot and g[2] >= minLvl and g[2] <= maxLvl and g[3] > beat and (g[4] == 0 or maxLvl >= 40)
-      and (not db or db.I[id]) and WayOK(id, way) then
+      and (not db or (db.I[id] and not db.I[id].added)) and WayOK(id, way) then
       if (not bestScore or g[3] > bestScore) and (not near or (ns.ItemSources(id)[1] or {}).dist) then
         best, bestScore = id, g[3]
       end

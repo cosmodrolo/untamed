@@ -173,7 +173,7 @@ local function Candidates(slot, level)
     for id, g in pairs(ns.GearItems or {}) do
       local it = db and db.I[id]
       -- items the game keeps but nobody can get ("... DEP", "Deprecated ...", placeholders)
-      if g[1] == slot and G.CanWear(g, level) and it and not (it[1]:find(" DEP$") or it[1]:find("^Deprecated")
+      if g[1] == slot and G.CanWear(g, level) and it and not it.added and not (it[1]:find(" DEP$") or it[1]:find("^Deprecated")
         or it[1]:find("^%[PH%]") or it[1]:find("^Monster %-") or it[1]:find("^OLD")) then list[#list + 1] = id end
     end
     table.sort(list, function(a, b)
