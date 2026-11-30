@@ -1252,6 +1252,7 @@ L["a profession"] = true
 L["a set bonus (the game hasn't sent its words yet)"] = true
 L["about %d crafts"] = true
 L["about %d min to go"] = true
+L["ahead:"] = true
 L["all"] = true
 L["all caught up"] = true
 L["all rewards earned"] = true
