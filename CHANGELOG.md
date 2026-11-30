@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.70.1
+- Following RestedXP: when its step has no spot to point at ("Travel to Winterspring", "Kill Shardtooth Bears and Frostsabers"), the arrow now heads for the nearest of the creatures the step names (on the step's zone first), or else the middle of the zone it sends you to, and plans the trip there (flights, boats). It only looks at later steps when the current one gives nothing at all. Before, it skipped straight to the next step with a spot, which could be back in the city you were standing in.
+
 ## v2.70.0
 - New: move any Untamed window. Settings (the cog) > Window > "Move Untamed's windows", or `/ut move`: a blue box covers every Untamed window on the screen (the arrow, the dungeon tracker, the quest share window, the small dungeon map, the damage and pet meters, the hunter display, the flight timer, the loot card, the Need and rare alerts, the loot feed, the buff reminder, the bags full warning), shown or not. Drag a box to move its window, use the mouse wheel on it to make it bigger or smaller, right-click it to give it back its own place. "Done" ends it. `/ut move reset` puts them all back. Places are kept in screen pixels, so changing the UI scale doesn't move them.
 - New: upgrades on the Auction House. On the Gear Plan, "Where it comes from" has three new choices: "On the Auction House now", "Auction House, under 20g" and "under 100g". They list the upgrades for each slot that Auctionator saw for sale in its scans of the last two weeks, with the lowest price on the row and on the item's page (and how many days ago it was seen). A full scan at the Auction House keeps it current.

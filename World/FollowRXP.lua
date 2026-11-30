@@ -26,30 +26,101 @@ local function Clean(s)
   return s ~= "" and s or nil
 end
 
--- When RestedXP's arrow is hidden (a "Travel to Winterspring" step has no spot to point at): the first spot in
--- the guide's next few steps, so the arrow (and its route) already heads there.
+-- Where a creature RestedXP names stands ("Kill Shardtooth Bears"): Untamed's own creature data, one spot per kind.
+-- The spot on the step's zone if it gives one, else the nearest one (on your continent) or any.
+local byName
+local function CreatureSpot(names, map)
+  local db = ns.SearchDB and ns.SearchDB()
+  if not (db and db.N) then return nil end
+  if not byName then
+    byName = {}
+    for _, n in pairs(db.N) do
+      if type(n[1]) == "string" and n[5] and n[5] ~= 0 and n[6] and (n[10] == nil or n[10] == "") then
+        local k = n[1]:lower()
+        local list = byName[k]
+        if not list then list = {}; byName[k] = list end
+        list[#list + 1] = n
+      end
+    end
+  end
+  local pc, pe, pn
+  if ns.PlayerWorld then pc, pe, pn = ns.PlayerWorld() end
+  local best, bestD, bestName
+  for _, name in ipairs(names) do
+    local list
+    local id = tonumber(name)
+    if id then list = { db.N[id] }   -- (RestedXP may list a creature by its number)
+    elseif type(name) == "string" then list = byName[Clean(name) and Clean(name):lower() or ""] end
+    if list then
+      for _, n in ipairs(list) do
+        if not (n[5] and n[5] ~= 0 and n[6]) then break end
+        local d = (pc and ns.DistTo and ns.DistTo(n[5], n[6], n[7], pc, pe, pn)) or 1e9
+        if map and n[5] == map then d = d - 1e8 end   -- the step's own zone first
+        if not best or d < bestD then best, bestD, bestName = n, d, n[1] end
+      end
+    end
+  end
+  if best then return best[5], best[6], best[7], bestName end
+end
+
+local function Steps(R, guide)
+  local idx = {}
+  local frame = R.RXPFrame
+  if type(frame) == "table" and type(frame.activeSteps) == "table" then
+    for _, st in pairs(frame.activeSteps) do
+      if type(st) == "table" and st.index then idx[#idx + 1] = st.index end
+    end
+  end
+  if #idx == 0 and R.GetGuideProgress then
+    local ok, n = pcall(R.GetGuideProgress)
+    if ok and tonumber(n) then idx[1] = tonumber(n) end
+  end
+  table.sort(idx)
+  return idx
+end
+
+-- When RestedXP's arrow is hidden (a "Travel to Winterspring" step, or "kill these" with no spot), in this order:
+--   1. a spot in the steps you're on now;
+--   2. the creatures those steps name (the nearest, on the step's zone first);
+--   3. the zone those steps send you to (its middle);
+--   4. only then the first spot in the guide's next few steps.
+-- Before 2.70.1 it went straight to 4: "Travel to Winterspring" pointed at a later step back in Ironforge.
 local function Ahead()
   local R = _G.RXP
   local guide = type(R) == "table" and R.currentGuide
   if type(guide) ~= "table" or type(guide.steps) ~= "table" then return nil end
-  local first
-  local frame = R.RXPFrame
-  if type(frame) == "table" and type(frame.activeSteps) == "table" then
-    for _, st in pairs(frame.activeSteps) do
-      if type(st) == "table" and st.index and (not first or st.index < first) then first = st.index end
+  local active = Steps(R, guide)
+  if #active == 0 then return nil end
+  local zone, mobs = nil, {}
+  for _, i in ipairs(active) do
+    local st = guide.steps[i]
+    if type(st) == "table" and not st.completed and type(st.elements) == "table" then
+      for _, el in ipairs(st.elements) do
+        if type(el) == "table" and not el.completed and not el.skip then
+          if el.arrow and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then return el, false end
+          if tonumber(el.map) and not zone then zone = tonumber(el.map) end
+          for _, list in ipairs({ el.mobs, el.unitlist, el.targets }) do
+            if type(list) == "table" then for _, m in ipairs(list) do mobs[#mobs + 1] = m end end
+          end
+        end
+      end
     end
   end
-  if not first and R.GetGuideProgress then
-    local ok, n = pcall(R.GetGuideProgress)
-    if ok then first = tonumber(n) end
+  if #mobs > 0 then
+    local map, x, y, name = CreatureSpot(mobs, zone)
+    if map then return { zone = map, x = x, y = y, title = name }, false end
   end
-  if not first then return nil end
-  for i = first, math.min(#guide.steps, first + 8) do
+  if zone then
+    local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zone)
+    return { zone = zone, x = 50, y = 50, title = info and info.name or nil }, false
+  end
+  local first = active[1]
+  for i = first + 1, first + 8 do
     local st = guide.steps[i]
     if type(st) == "table" and not st.completed and not st.skip and type(st.elements) == "table" then
       for _, el in ipairs(st.elements) do
         if type(el) == "table" and el.arrow and not el.completed and not el.skip and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then
-          return el, i > first
+          return el, true
         end
       end
     end
