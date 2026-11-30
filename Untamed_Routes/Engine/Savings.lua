@@ -53,9 +53,10 @@ function Savings.Apply(planned, search, options)
 		else
 			withoutTeleports = true
 		end
-		-- The admissible bound can prove the saving before the full alternative settles.
+		-- The admissible bound can prove the saving before the full alternative settles. The saving is real time, so both
+		-- sides are compared on arrival, not on the charged score the search chose them by.
 		local baseline = search(withoutHearth, withoutTeleports, planned.arrive + minimum)
-		if not (baseline and baseline.arrive - planned.arrive < minimum) then
+		if not baseline then
 			break
 		end
 		planned = baseline
@@ -72,7 +73,7 @@ function Savings.PreferFlight(walk, allowance, search)
 	if not walk or #walk.legs ~= 1 or walk.legs[1].mode ~= "walk" then
 		return nil
 	end
-	local flight = search((walk.charged or walk.arrive) + allowance * 60000)
+	local flight = search(walk.arrive + allowance * 60000)
 	if flight then
 		flight.preferred = true
 		-- The competing walk still needs to settle before committing to the preference.
@@ -103,4 +104,4 @@ function Savings.RideNote(plan, walkTime, now, hazards)
 end
 
 end local _, ForeverCoreHostNs = ... if type(ForeverCoreHostNs) == "table" and type(ForeverCoreHostNs.ForeverCoreHostChunks) == "table" then local chunks = ForeverCoreHostNs.ForeverCoreHostChunks chunks[#chunks + 1] = ForeverCoreHostChunk else return ForeverCoreHostChunk(...) end
--- Untamed_Routes: from Shortest Path Forever 1.51.2 (GPL-3.0-or-later, by cjber); the terrain global is renamed (tools/port_routes.py).
+-- Untamed_Routes: from Shortest Path Forever 1.51.4 (GPL-3.0-or-later, by cjber); the terrain global is renamed (tools/port_routes.py).

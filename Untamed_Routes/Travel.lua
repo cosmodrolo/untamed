@@ -120,13 +120,29 @@ function Travel.Teleports(now)
   return places, ready
 end
 
+-- The speed walks are planned at: the fastest you can reach, not only what you're doing now (as Shortest Path
+-- Forever 1.51.4 does): standing in a city or just off a flight, a character with riding or Aspect of the Cheetah
+-- plans the same route as one already riding. Riding skills and travel forms from the Forever client's tables
+-- (SPF's Data/TravelSpeeds.lua: riding 60 % and 100 %, Cheetah 30 %, Travel Form 40 %).
+local MOUNT_SKILLS = { [86458] = 100, [86457] = 60 }
+local TRAVEL_FORMS = { [5118] = 30, [2645] = 40 }
+local function Known(id)
+  if IsPlayerSpell then local ok, yes = pcall(IsPlayerSpell, id); return ok and yes end
+  if IsSpellKnown then local ok, yes = pcall(IsSpellKnown, id); return ok and yes end
+end
+local function Reachable()
+  local best = 7
+  for id, pct in pairs(MOUNT_SKILLS) do if Known(id) then best = math.max(best, 7 * (1 + pct / 100)) end end
+  for id, pct in pairs(TRAVEL_FORMS) do if Known(id) then best = math.max(best, 7 * (1 + pct / 100)) end end
+  return best
+end
 local lastSpeed = 7
 function Travel.Speed()
   if GetUnitSpeed then
     local ok, _, run = pcall(GetUnitSpeed, "player")
     if ok and type(run) == "number" and not ns.IsSecret(run) and run >= 7 and run < 60 then lastSpeed = run end
   end
-  return lastSpeed
+  return math.max(lastSpeed, Reachable())
 end
 
 ---------------------------------------------------------------------------

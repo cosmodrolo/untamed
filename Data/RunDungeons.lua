@@ -3,7 +3,7 @@ local _, ns = ...
 -- (GPL-3.0-or-later, by Smoergi): bosses in order, NPC ID, portrait (display ID), rare, the items each drops; the
 -- dungeon's loading screen picture; which wing each creature of a shared instance lives in. Regenerate, don't edit.
 -- ns.RunDungeons[name] = { key, map, ls = { fileID, left, right, top, bottom },
---   bosses = { { name, npc, display, rare, loot = { item IDs } } } }
+--   bosses = { { name, npc, display, rare, loot = { item IDs } } }, quests = { { id, name, level, side, class } } }
 ns.RunDungeons = {
   ["Alcaz Prison"] = { key = "alcaz", ls = { 7963734, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
@@ -12,7 +12,8 @@ ns.RunDungeons = {
       { "Katerina the Cleaner", 257016, 2317, false, loot = { 276740, 276738, 276739 } },
       { "The Questioner", 256236, 140092, false, loot = { 276742, 276741, 276743 } },
       { "Blazeroar", 255702, 6374, false, loot = { 276744, 276745, 276746 } },
-    } },
+    },
+    quests = { { 96772, "The Dragon's Journal", 53, "Alliance" }, { 95262, "The Secret Prison", 53, "Alliance" }, { 95309, "No Orc Left Behind", 53, "Horde" }, { 95454, "The Honor of the Kor'kron", 53, "Horde" }, { 96332, "A Little Payback", 53, "Horde" }, { 96334, "Blood Red Bandanas", 53, "Horde" }, { 96335, "The Man in the Iron Chains", 53, "Both" }, { 96381, "A Bit of Wet Work", 53, "Alliance" } } },
   ["Barrow Deeps"] = { key = "barrow",
     bosses = {
       { "Deepscar Matriarch", 0, 0, false, loot = {  } },
@@ -23,7 +24,8 @@ ns.RunDungeons = {
       { "Del'lynar Songwood", 0, 0, false, loot = {  } },
       { "Ravus and Darlissa", 0, 0, false, loot = {  } },
       { "Sonya Darkhallow", 0, 0, false, loot = {  } },
-    } },
+    },
+    quests = {  } },
   ["Blackfathom Deeps"] = { key = "bfd", map = 48, ls = { 131823, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Ghamoo-ra", 4887, 5027, false, loot = { 6907, 6908, 273839 } },
@@ -34,7 +36,8 @@ ns.RunDungeons = {
       { "Old Serra'kis", 4830, 1816, false, loot = { 6901, 6904, 6902 } },
       { "Twilight Lord Kelris", 4832, 4939, false, loot = { 273846, 1155, 6903 } },
       { "Aku'mai", 4829, 2837, false, loot = { 6909, 6911, 6910 } },
-    } },
+    },
+    quests = { { 971, "Knowledge in the Deeps", 23, "Alliance" }, { 1275, "Researching the Corruption", 24, "Alliance" }, { 1198, "In Search of Thaelrid", 24, "Alliance" }, { 1199, "Twilight Falls", 25, "Alliance" }, { 1200, "Blackfathom Villainy", 27, "Alliance" }, { 6564, "Allegiance to the Old Gods", 22, "Horde" }, { 6563, "The Essence of Aku'Mai", 22, "Horde" }, { 6565, "Allegiance to the Old Gods", 26, "Horde" }, { 6561, "Blackfathom Villainy", 27, "Horde" }, { 6921, "Amongst the Ruins", 27, "Horde" }, { 6922, "Baron Aquanis", 30, "Horde" }, { 6562, "Trouble in the Deeps", 22, "Horde" }, { 1740, "The Orb of Soran'ruk", 25, "Both", "WARLOCK" } } },
   ["Blackmaw Hold"] = { key = "blackmaw", map = 2974, ls = { 7963784, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Withermaw", 247195, 140708, false, loot = { 280062, 280063, 280064 } },
@@ -48,7 +51,8 @@ ns.RunDungeons = {
       { "Gortek the Apprentice", 269111, 145808, true, loot = { 280077 } },
       { "Tunnelweb Matriarch", 250034, 2424, true, loot = { 280085, 280086 } },
       { "Sabella No-Eyes", 269151, 0, true, loot = {  } },
-    } },
+    },
+    quests = { { 92343, "Get to the Roots of It", 55, "Horde" }, { 92344, "Get to the Roots of It", 55, "Alliance" }, { 97173, "Blackmaw Magic", 59, "Alliance" }, { 97198, "Blackmaw Magic", 59, "Horde" }, { 92069, "Claws That Rend, Tusks that Gore", 58, "Both" }, { 92070, "A Lost Memento", 55, "Both" }, { 92066, "The Twin Bears", 55, "Both" }, { 97327, "Blackmaw Pouches", 60, "Both" }, { 99187, "The Reliquary of Tyr", 58, "Horde", "PALADIN" } } },
   ["Blackrock Depths"] = { key = "brd", map = 230, ls = { 131824, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Lord Roccor", 9025, 5781, false, loot = { 11631, 11632, 22234, 22397 } },
@@ -79,7 +83,8 @@ ns.RunDungeons = {
       { "Emperor Dagran Thaurissan", 9019, 8807, false, loot = { 11684, 11815, 11924, 11928, 11930, 11931, 11932, 11933, 11934, 22204, 22207 } },
       { "Theldren", 16059, 15981, true, loot = { 22305, 22317, 22318, 22330 } },
       { "Ribbly Screwspigot", 9543, 8667, true, loot = { 11612 } },
-    } },
+    },
+    quests = { { 4081, "KILL ON SIGHT: Dark Iron Dwarves", 52, "Horde" }, { 4082, "KILL ON SIGHT: High Ranking Dark Iron Officials", 54, "Horde" }, { 4134, "Lost Thunderbrew Recipe", 55, "Horde" }, { 4063, "The Rise of the Machines", 58, "Horde" }, { 3906, "Disharmony of Flame", 52, "Horde" }, { 3907, "Disharmony of Fire", 56, "Horde" }, { 3981, "Commander Gor'shak", 52, "Horde" }, { 7201, "The Last Element", 54, "Horde" }, { 4132, "Operation: Death to Angerforge", 58, "Horde" }, { 4003, "The Royal Rescue", 59, "Horde" }, { 4262, "Overmaster Pyron", 52, "Alliance" }, { 4263, "Incendius!", 56, "Alliance" }, { 4286, "The Good Stuff", 56, "Alliance" }, { 4126, "Hurley Blackbreath", 55, "Alliance" }, { 4341, "Kharan Mighthammer", 59, "Alliance" }, { 4362, "The Fate of the Kingdom", 59, "Alliance" }, { 4241, "Marshal Windsor", 54, "Alliance" }, { 4322, "Jail Break!", 58, "Alliance" }, { 4136, "Ribbly Screwspigot", 53, "Both" }, { 4123, "The Heart of the Mountain", 55, "Both" }, { 7848, "Attunement to the Core", 60, "Both" }, { 3802, "Dark Iron Legacy", 52, "Both" }, { 4201, "The Love Potion", 54, "Both" }, { 4083, "The Spectral Chalice", 55, "Both" }, { 4024, "A Taste of Flame", 58, "Both" }, { 4295, "Rocknot's Ale", 1, "Both" }, { 7604, "A Binding Contract", 60, "Both" }, { 97197, "Fragment of the Firelands", 55, "Horde" } } },
   ["City of Dalaran"] = { key = "dalaran", map = 2959, ls = { 7963775, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Arcane Anomaly", 245999, 129891, false, loot = { 273031, 273034, 273035 } },
@@ -91,7 +96,8 @@ ns.RunDungeons = {
       { "Atrexis the Grave Knight", 247126, 145787, false, loot = { 273032, 273033, 273036 } },
       { "Lyn the Ignored", 247032, 130235, true, loot = { 273053, 273054, 273055 } },
       { "Shade of the Archmage", 246020, 130061, false, loot = { 273049, 273051, 273052, 273103 } },
-    } },
+    },
+    quests = { { 92456, "A Green Sample", 33, "Alliance" }, { 92489, "Power Overwhelming", 33, "Alliance" }, { 96986, "The Grave Knight", 33, "Horde" }, { 96988, "Source of Power", 33, "Horde" }, { 96987, "Opportunistic Education", 33, "Horde" }, { 92457, "Starving Arcane", 33, "Alliance" }, { 92458, "Heart of Disruption", 33, "Alliance" }, { 96984, "Heart of Disruption", 33, "Horde" }, { 92432, "An Alarming Request", 33, "Alliance" }, { 92459, "Friend of the Kirin Tor", 33, "Alliance" } } },
   ["Dire Maul: East"] = { key = "dme", map = 429,
     bosses = {
       { "Pusillin", 14354, 7552, false, loot = {  } },
@@ -100,7 +106,8 @@ ns.RunDungeons = {
       { "Lethtendris", 14327, 14378, false, loot = { 18301, 18302, 18311, 18325 } },
       { "Alzzin the Wildshaper", 11492, 14416, false, loot = { 18309, 18310, 18312, 18314, 18315, 18318, 18321, 18326, 18327, 18328 } },
       { "Isalien", 16097, 16000, true, loot = { 22304, 22314, 22315, 22345, 22401, 22472 } },
-    } },
+    },
+    quests = { { 7489, "Lethtendris's Web", 57, "Horde" }, { 7488, "Lethtendris's Web", 57, "Alliance" }, { 7441, "Pusillin and the Elder Azj'Tordin", 58, "Both" }, { 5526, "Shards of the Felvine", 60, "Both" }, { 7463, "Arcane Refreshment", 60, "Both", "MAGE" }, { 96076, "In Demand - Ancient Elven Curiosities", 60, "Both" }, { 7581, "The Prison's Bindings", 60, "Both", "WARLOCK" } } },
   ["Dire Maul: North"] = { key = "dmn", map = 429,
     bosses = {
       { "Guard Mol'dar", 14326, 11561, false, loot = { 18494, 18493, 18496, 18497, 18498, 18450, 18458, 18459, 18451, 18462, 18463, 18464, 18460 } },
@@ -110,7 +117,8 @@ ns.RunDungeons = {
       { "Captain Kromcrush", 14325, 11564, false, loot = { 18502, 18503, 18505, 18507 } },
       { "Cho'Rush the Observer", 14324, 11537, false, loot = { 18483, 18484, 18485, 18490 } },
       { "King Gordok", 11501, 11583, false, loot = { 18520, 18521, 18522, 18523, 18524, 18525, 18526, 18527 } },
-    } },
+    },
+    quests = { { 7481, "Elven Legends", 60, "Horde" }, { 7482, "Elven Legends", 60, "Alliance" }, { 5525, "Free Knot!", 60, "Both" }, { 5518, "The Gordok Ogre Suit", 60, "Both" }, { 5519, "The Gordok Ogre Suit", 60, "Both" }, { 5528, "The Gordok Taste Test", 60, "Both" }, { 7703, "Unfinished Gordok Business", 60, "Both" }, { 1193, "A Broken Trap", 60, "Both" }, { 7483, "Libram of Rapidity", 60, "Both" }, { 7484, "Libram of Focus", 60, "Both" }, { 7485, "Libram of Protection", 60, "Both" }, { 7498, "Garona: A Study on Stealth and Treachery", 60, "Both", "ROGUE" }, { 7499, "Codex of Defense", 60, "Both", "WARRIOR" }, { 7500, "The Arcanist's Cookbook", 60, "Both", "MAGE" }, { 7501, "The Light and How To Swing It", 60, "Both", "PALADIN" }, { 7502, "Harnessing Shadows", 60, "Both", "WARLOCK" }, { 7503, "The Greatest Race of Hunters", 60, "Both", "HUNTER" }, { 7504, "Holy Bologna: What the Light Won't Tell You", 60, "Both", "PRIEST" }, { 7505, "Frost Shock and You", 60, "Both", "SHAMAN" }, { 7506, "The Emerald Dream...", 60, "Both", "DRUID" }, { 1318, "Unfinished Gordok Business", 60, "Both" } } },
   ["Dire Maul: West"] = { key = "dmw", map = 429, ls = { 131835, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Tendris Warpwood", 11489, 14383, false, loot = { 18352, 18353, 18390, 18393 } },
@@ -120,14 +128,16 @@ ns.RunDungeons = {
       { "Immol'thar", 11496, 14173, false, loot = { 18370, 18372, 18377, 18379, 18381, 18384, 18385, 18389, 18391, 18394 } },
       { "Prince Tortheldrin", 11486, 11256, false, loot = { 18373, 18375, 18376, 18378, 18380, 18382, 18388, 18392, 18395, 18396 } },
       { "Lord Hel'nurath", 14506, 14556, true, loot = { 18754, 18755, 18756, 18757 } },
-    } },
+    },
+    quests = { { 7461, "The Madness Within", 60, "Both" }, { 7462, "The Treasure of the Shen'dralar", 60, "Alliance" }, { 7877, "The Treasure of the Shen'dralar", 60, "Horde" }, { 7507, "Nostro's Compendium", 60, "Both" }, { 7508, "The Forging of Quel'Serrar", 60, "Both" }, { 7631, "Dreadsteed of Xoroth", 60, "Both", "WARLOCK" } } },
   ["Excavation Site: Wetlands"] = { key = "excavation", map = 2998, ls = { 7963777, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Saltspine", 260322, 144209, false, loot = { 273022, 273023, 273024 } },
       { "Shadetooth", 260325, 144210, false, loot = { 273025, 273026, 273027 } },
       { "Highland Horror", 260808, 9010, false, loot = { 270180 } },
       { "Relic Guardian", 260326, 144224, false, loot = { 273028, 273030, 270865, 273029 } },
-    } },
+    },
+    quests = { { 95737, "Seeking Caitlin", 31, "Alliance" }, { 95647, "Lost in the Thicket Things", 31, "Alliance" }, { 95809, "Heartwoven", 31, "Alliance" }, { 95772, "Songblade Search", 31, "Alliance" }, { 95795, "Fallen in the Fen", 31, "Alliance" }, { 95646, "Horrors in the Highland", 31, "Alliance" }, { 95810, "Lost Relic Carry", 31, "Alliance" }, { 98824, "Prehistoric Prism", 31, "Alliance" }, { 95664, "Elder Knowledge", 31, "Horde" }, { 98823, "Earthen Echo", 31, "Horde" }, { 95663, "Dragonmaw Rumors", 31, "Horde" }, { 95682, "Open the Maw", 31, "Horde" }, { 95697, "Changing Tastes", 31, "Horde" }, { 98815, "Highland Hides", 28, "Alliance" } } },
   ["Gnomeregan"] = { key = "gnomeregan", map = 90, ls = { 131841, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Grubbis", 7361, 6533, false, loot = { 9445, 274043, 274042 } },
@@ -136,14 +146,16 @@ ns.RunDungeons = {
       { "Crowd Pummeler 9-60", 6229, 6774, false, loot = { 9449, 9450, 274068 } },
       { "Dark Iron Ambassador", 6228, 6669, true, loot = { 9455, 9456, 9457 } },
       { "Mekgineer Thermaplugg", 7800, 6980, false, loot = { 9458, 9459, 9461, 9492 } },
-    } },
+    },
+    quests = { { 2922, "Save Techbot's Brain!", 26, "Alliance" }, { 2924, "Essential Artificials", 30, "Alliance" }, { 2962, "The Only Cure is More Green Glow", 30, "Alliance" }, { 2928, "Gyrodrillmatic Excavationators", 30, "Alliance" }, { 2929, "The Grand Betrayal", 35, "Alliance" }, { 2930, "Data Rescue", 30, "Alliance" }, { 2904, "A Fine Mess", 30, "Both" }, { 2945, "Grime-Encrusted Ring", 34, "Both" }, { 2947, "Return of the Ring", 34, "Alliance" }, { 2949, "Return of the Ring", 34, "Horde" }, { 2841, "Rig Wars", 35, "Horde" }, { 2843, "Gnomer-gooooone!", 35, "Horde" }, { 2951, "The Sparklematic 5200!", 30, "Both" }, { 2948, "Gnome Improvement", 35, "Alliance" }, { 2950, "Nogg's Ring Redo", 35, "Horde" }, { 80325, "The Mad King", 40, "Horde" } } },
   ["Hall of Thanes"] = { key = "hall", map = 3065, ls = { 7963781, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Faldrim Anvilmar", 261306, 142826, false, loot = { 270227, 271096, 271097 } },
       { "Magmatus", 261316, 1070, false, loot = { 270230, 270231, 271095 } },
       { "Plunder", 261311, 142840, false, loot = { 270228, 270229, 271098 } },
       { "Durgen Dirgehammer", 261319, 142837, false, loot = { 270256, 270260, 270261, 274286 } },
-    } },
+    },
+    quests = { { 96395, "An Ancient Grudge", 15, "Alliance" }, { 96403, "Important Heirlooms", 15, "Alliance" }, { 96394, "The Restless Dead", 15, "Alliance" }, { 96393, "Old Ironforge Incursion", 16, "Alliance" }, { 98423, "The Treaty of Understanding", 16, "Alliance" } } },
   ["Hyjal Summit"] = { key = "hyjal", ls = { 131847, 0.0200, 0.9800, 0.2700, 0.8000 },
     bosses = {
       { "Bandalar", 0, 0, false, loot = {  } },
@@ -159,7 +171,8 @@ ns.RunDungeons = {
       { "Council of Thorns", 0, 0, false, loot = {  } },
       { "The Wild King", 0, 0, false, loot = {  } },
       { "Nythus the Dreambound", 0, 0, false, loot = {  } },
-    } },
+    },
+    quests = {  } },
   ["Krol'dok Stronghold"] = { key = "kroldok", map = 3039, ls = { 7963780, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Slavecrusher Grox", 258966, 141217, false, loot = { 274996, 274995, 274997 } },
@@ -169,7 +182,8 @@ ns.RunDungeons = {
       { "Overlord Mugg", 258968, 0, false, loot = { 275009, 275007, 275008, 275010 } },
       { "Bossman Toof", 264773, 14424, false, loot = { 286429, 286428, 286430 } },
       { "Kroog", 262716, 17273, true, loot = { 279857, 279863 } },
-    } },
+    },
+    quests = { { 94975, "A Token of Vengeance", 42, "Horde" }, { 94983, "Twilight Mementos", 42, "Alliance" }, { 94998, "Curios of Curiosity", 42, "Alliance" }, { 94972, "Tome of Twilight", 44, "Horde" }, { 94984, "Tome of Twilight", 44, "Alliance" }, { 94968, "Eye of Mugg", 45, "Horde" }, { 94982, "Eye of Mugg", 45, "Alliance" }, { 96771, "Vengeance of the Highborne", 45, "Alliance" } } },
   ["Lower Blackrock Spire"] = { key = "lbrs", map = 229, ls = { 131825, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Highlord Omokk", 9196, 11565, false, loot = { 16670, 13166, 13168, 13170, 13169, 13167 } },
@@ -189,7 +203,8 @@ ns.RunDungeons = {
       { "Burning Felguard", 10263, 5047, true, loot = { 13181, 13182 } },
       { "Overlord Wyrmthalak", 9568, 8711, false, loot = { 13143, 16679, 13162, 13164, 22321, 13163, 13148, 13161 } },
       { "Mor Grayhoof", 16080, 15997, true, loot = { 22306, 22319, 22322, 22325, 22398 } },
-    } },
+    },
+    quests = { { 4724, "The Pack Mistress", 59, "Horde" }, { 4981, "Operative Bijou", 59, "Horde" }, { 4903, "Warlord's Command", 60, "Horde" }, { 4701, "Put Her Down", 59, "Alliance" }, { 5089, "General Drakkisath's Command", 60, "Alliance" }, { 5001, "Bijou's Belongings", 59, "Alliance" }, { 4862, "En-Ay-Es-Tee-Why", 59, "Both" }, { 4729, "Kibler's Exotic Pets", 59, "Both" }, { 4866, "Mother's Milk", 60, "Both" }, { 4742, "Seal of Ascension", 60, "Both" }, { 4867, "Urok Doomhowl", 60, "Both" }, { 4788, "The Final Tablets", 58, "Both" }, { 4982, "Bijou's Belongings", 59, "Horde" }, { 5081, "Maxwell's Mission", 60, "Alliance" }, { 5306, "Snakestone of the Shadow Huntress", 60, "Both" } } },
   ["Maraudon"] = { key = "maraudon", map = 349, ls = { 131850, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Noxxion", 13282, 11172, false, loot = { 17744, 17745, 17746 } },
@@ -201,18 +216,21 @@ ns.RunDungeons = {
       { "Tinkerer Gizlock", 13601, 7125, false, loot = { 17717, 17718, 17719 } },
       { "Rotgrip", 13596, 13589, false, loot = { 17728, 17730, 17732 } },
       { "Princess Theradras", 12201, 12292, false, loot = { 17707, 17710, 17711, 17713, 17714, 17715, 17766, 17780 } },
-    } },
+    },
+    quests = { { 7068, "Shadowshard Fragments", 42, "Horde" }, { 7070, "Shadowshard Fragments", 42, "Alliance" }, { 7029, "Vyletongue Corruption", 47, "Horde" }, { 7041, "Vyletongue Corruption", 47, "Alliance" }, { 7028, "Twisted Evils", 47, "Both" }, { 7067, "The Pariah's Instructions", 48, "Both" }, { 7044, "Legends of Maraudon", 49, "Both" }, { 7046, "The Scepter of Celebras", 49, "Both" }, { 7064, "Corruption of Earth and Seed", 51, "Horde" }, { 7065, "Corruption of Earth and Seed", 51, "Alliance" }, { 7066, "Seed of Life", 51, "Both" }, { 96776, "An'she's Radiance", 51, "Horde" }, { 93404, "Rot and Regret", 49, "Both" } } },
   ["Onyxia's Lair"] = { key = "onyxia", map = 249, ls = { 131863, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Onyxia", 10184, 8570, false, loot = { 17064, 17068, 17075, 17966, 18423, 18705, 21108 } },
-    } },
+    },
+    quests = { { 7495, "Victory for the Alliance", 60, "Alliance" }, { 7490, "Victory for the Horde", 60, "Horde" }, { 7635, "A Proper String", 60, "Both", "HUNTER" } } },
   ["Ragefire Chasm"] = { key = "rfc", map = 389, ls = { 131862, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Oggleflint", 11517, 11611, false, loot = { 272996, 272998, 272999 } },
       { "Taragaman the Hungerer", 11520, 7970, false, loot = { 14145, 14148, 14149 } },
       { "Jergosh the Invoker", 11518, 11429, false, loot = { 14147, 14150, 14151 } },
       { "Bazzalan", 11519, 2007, false, loot = { 273003, 273005, 273007 } },
-    } },
+    },
+    quests = { { 5723, "Testing an Enemy's Strength", 15, "Horde" }, { 5722, "Searching for the Lost Satchel", 16, "Horde" }, { 5724, "Returning the Lost Satchel", 16, "Horde" }, { 5728, "Hidden Enemies", 16, "Horde" }, { 5761, "Slaying the Beast", 16, "Horde" }, { 5725, "The Power to Destroy...", 16, "Horde" } } },
   ["Razorfen Downs"] = { key = "rfd", map = 129, ls = { 131864, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Tuten'kash", 7355, 7845, false, loot = { 10775, 10776, 10777 } },
@@ -221,7 +239,8 @@ ns.RunDungeons = {
       { "Ragglesnout", 7354, 11382, true, loot = { 10758, 10767, 10768 } },
       { "Plaguemaw the Rotting", 7356, 6124, false, loot = { 10760, 10766, 274380 } },
       { "Amnennar the Coldbringer", 7358, 7971, false, loot = { 10761, 10762, 10763, 10764, 10765, 274381 } },
-    } },
+    },
+    quests = { { 6626, "A Host of Evil", 35, "Both" }, { 3523, "Scourge of the Downs", 37, "Both" }, { 3525, "Extinguishing the Idol", 37, "Both" }, { 3341, "Bring the End", 42, "Horde" }, { 3636, "Bring the Light", 42, "Alliance" }, { 6521, "An Unholy Alliance", 36, "Horde" }, { 93604, "Agamaggan's Blood", 45, "Both" }, { 96773, "The Coldbringer's Eye", 41, "Alliance" }, { 97196, "The Coldbringer's Eye", 41, "Horde" } } },
   ["Razorfen Kraul"] = { key = "rfk", map = 47, ls = { 131865, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Roogug", 6168, 6110, false, loot = { 274149, 274152, 274155 } },
@@ -232,7 +251,8 @@ ns.RunDungeons = {
       { "Blind Hunter", 4425, 4735, true, loot = { 6695, 6696, 6697 } },
       { "Earthcaller Halmgar", 4842, 6102, true, loot = { 6688, 6689 } },
       { "Charlga Razorflank", 4421, 4642, false, loot = { 6692, 6693, 6694 } },
-    } },
+    },
+    quests = { { 1221, "Blueleaf Tubers", 26, "Both" }, { 1144, "Willix the Importer", 30, "Both" }, { 1142, "Mortality Wanes", 30, "Alliance" }, { 1101, "The Crone of the Kraul", 34, "Alliance" }, { 1102, "A Vengeful Fate", 34, "Horde" }, { 1109, "Going, Going, Guano!", 33, "Horde" }, { 6522, "An Unholy Alliance", 36, "Horde" }, { 79360, "Elemental Aid", 33, "Horde", "SHAMAN" }, { 96264, "Elemental Aid", 33, "Alliance", "SHAMAN" } } },
   ["Ruins of Lordaeron"] = { key = "lordaeron", map = 2999, ls = { 7963782, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "The Baron", 250660, 144188, false, loot = { 271204, 271205, 271206 } },
@@ -242,17 +262,20 @@ ns.RunDungeons = {
       { "Rath'mael", 250657, 144175, false, loot = { 271213, 271214, 271215 } },
       { "Viktor the Vile", 256035, 139455, false, loot = { 271211, 271212, 271218 } },
       { "Lordaeron Captain", 255699, 139050, true, loot = { 6641, 6642 } },
-    } },
+    },
+    quests = { { 95250, "Abominable Creatures", 21, "Alliance" }, { 97288, "Unending Torment", 21, "Horde" }, { 92401, "A Frightened Request", 22, "Horde" }, { 95195, "Bloodied Insignia", 22, "Alliance" }, { 95189, "Crest of Lordaeron", 22, "Alliance" }, { 95204, "Crest of Lordaeron", 22, "Horde" }, { 92421, "Light's Justice", 22, "Horde" }, { 92415, "Remember That I Love You", 22, "Alliance" }, { 95216, "The New Plague", 22, "Horde" }, { 92422, "The Wrath of Rath'mael", 22, "Horde" }, { 97289, "Unending Torment", 21, "Horde" }, { 97291, "Unending Torment", 21, "Horde" }, { 97292, "Unending Torment", 21, "Horde" } } },
   ["Scarlet Monastery: Armory"] = { key = "smarm", map = 189, ls = { 643908, 0.0200, 0.9800, 0.2100, 0.8700 },
     bosses = {
       { "Herod", 3975, 2041, false, loot = { 7717, 7719, 7718, 274295 } },
-    } },
+    },
+    quests = { { 1048, "Into The Scarlet Monastery", 42, "Horde" }, { 1053, "In the Name of the Light", 40, "Alliance" } } },
   ["Scarlet Monastery: Cathedral"] = { key = "smcath", map = 189, ls = { 645156, 0.0200, 0.9800, 0.2100, 0.8700 },
     bosses = {
       { "High Inquisitor Fairbanks", 4542, 2605, false, loot = { 19507, 19508, 19509 } },
       { "Scarlet Commander Mograine", 3976, 2042, false, loot = { 7726, 7723, 7724 } },
       { "High Inquisitor Whitemane", 3977, 2043, false, loot = { 7720, 7721, 7722 } },
-    } },
+    },
+    quests = { { 1048, "Into The Scarlet Monastery", 42, "Horde" }, { 1053, "In the Name of the Light", 40, "Alliance" } } },
   ["Scarlet Monastery: Graveyard"] = { key = "smgy", map = 189, ls = { 131852, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Interrogator Vishas", 3983, 2044, false, loot = { 7682, 7683, 274290 } },
@@ -260,12 +283,14 @@ ns.RunDungeons = {
       { "Fallen Champion", 6488, 5230, true, loot = { 7689, 7690, 7691 } },
       { "Ironspine", 6489, 5231, true, loot = { 7686, 7687, 7688 } },
       { "Bloodmage Thalnos", 4543, 11396, false, loot = { 7684, 7685, 274291 } },
-    } },
+    },
+    quests = { { 1051, "Vorrel's Revenge", 33, "Horde" }, { 1113, "Hearts of Zeal", 33, "Horde" }, { 79946, "A Brother In Need", 40, "Alliance", "PALADIN" } } },
   ["Scarlet Monastery: Library"] = { key = "smlib", map = 189, ls = { 643908, 0.0200, 0.9800, 0.2100, 0.8700 },
     bosses = {
       { "Houndmaster Loksey", 3974, 2040, false, loot = { 7710, 7756, 3456, 274292 } },
       { "Arcanist Doan", 6487, 5266, false, loot = { 7711, 7712, 7713, 7714, 274293, 274294 } },
-    } },
+    },
+    quests = { { 1050, "Mythology of the Titans", 38, "Alliance" }, { 96800, "Past Due", 38, "Alliance" }, { 1049, "Compendium of the Fallen", 38, "Horde" }, { 1160, "Test of Lore", 36, "Horde" }, { 78676, "The Eye of Bhossca", 35, "Both", "ROGUE" }, { 1394, "Final Passage", 36, "Horde" }, { 1053, "In the Name of the Light", 40, "Alliance" } } },
   ["Scholomance"] = { key = "scholo", map = 289, ls = { 131868, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Kirtonos the Herald", 10506, 7534, false, loot = { 16734, 13955, 13956, 13957, 13960, 13967, 13969, 13983, 14024 } },
@@ -283,7 +308,8 @@ ns.RunDungeons = {
       { "Kormok", 16118, 16020, true, loot = { 22303, 22326, 22331, 22332, 22333 } },
       { "Death Knight Darkreaver", 14516, 14591, true, loot = { 18760, 18758, 18759, 18761 } },
       { "Darkmaster Gandling", 1853, 11070, false, loot = { 16667, 16677, 16686, 16693, 16698, 16707, 16720, 16727, 16731, 13398, 13937, 13938, 13944, 13950, 13951, 13953, 13964, 22433 } },
-    } },
+    },
+    quests = { { 5529, "Plagued Hatchlings", 58, "Both" }, { 5582, "Healthy Dragon Scale", 58, "Both" }, { 5341, "Barov Family Fortune", 60, "Horde" }, { 5343, "Barov Family Fortune", 60, "Alliance" }, { 5382, "Doctor Theolen Krastinov, the Butcher", 60, "Both" }, { 5515, "Krastinov's Bag of Horrors", 60, "Both" }, { 5384, "Kirtonos the Herald", 60, "Both" }, { 5466, "The Lich, Ras Frostwhisper", 60, "Both" }, { 4771, "Dawn's Gambit", 60, "Both" }, { 5505, "The Key to Scholomance", 60, "Alliance" }, { 5511, "The Key to Scholomance", 60, "Horde" }, { 7629, "Imp Delivery", 60, "Both", "WARLOCK" }, { 7647, "Judgment and Redemption", 60, "Alliance", "PALADIN" }, { 8258, "The Darkreaver Menace", 60, "Horde", "SHAMAN" }, { 7668, "The Darkreaver Menace", 60, "Horde", "SHAMAN" }, { 5531, "Betina Bigglezink", 60, "Both" } } },
   ["Shadowfang Keep"] = { key = "sfk", map = 33, ls = { 131869, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Rethilgore", 3914, 524, false, loot = { 5254, 273456, 273457 } },
@@ -297,7 +323,8 @@ ns.RunDungeons = {
       { "Fenrus the Devourer", 4274, 2352, false, loot = { 3230, 6340, 273646 } },
       { "Wolf Master Nandos", 3927, 11179, false, loot = { 3748, 6314, 273647 } },
       { "Archmage Arugal", 4275, 2353, false, loot = { 6220, 6324, 6392 } },
-    } },
+    },
+    quests = { { 1098, "Deathstalkers in Shadowfang", 25, "Horde" }, { 1740, "The Orb of Soran'ruk", 25, "Both", "WARLOCK" }, { 1013, "The Book of Ur", 26, "Horde" }, { 1014, "Arugal Must Die", 27, "Horde" }, { 1654, "The Test of Righteousness", 22, "Alliance", "PALADIN" }, { 78261, "The Horn of Xelthos", 23, "Both", "ROGUE" } } },
   ["Shaper's Terrace"] = { key = "shapers", map = 3001, ls = { 7963783, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Titanosaur", 253201, 142989, false, loot = { 280009, 280010 } },
@@ -311,7 +338,8 @@ ns.RunDungeons = {
       { "Bolt", 262081, 143063, false, loot = { 280031, 280032 } },
       { "Vitrix", 272561, 147098, false, loot = { 280026, 280027, 280032 } },
       { "Nanaya", 261809, 143832, false, loot = { 280023, 280024, 280025 } },
-    } },
+    },
+    quests = { { 95928, "Crystalline Elements", 60, "Horde" }, { 95790, "Digestible Research", 60, "Alliance" }, { 95924, "Panic at the Digsite", 60, "Alliance" }, { 95925, "Mapping the Way Forward", 60, "Alliance" }, { 95926, "The Dark Crystal", 60, "Horde" }, { 97049, "Essence of Seeping Slimes", 60, "Horde" } } },
   ["Stratholme"] = { key = "strat", map = 329, ls = { 131871, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Skul", 10393, 2606, true, loot = { 13394, 13395, 13396 } },
@@ -334,7 +362,8 @@ ns.RunDungeons = {
       { "Black Guard Swordsmith", 11121, 775, true, loot = { 276434, 276455, 276456 } },
       { "Ezra Grimm", 11058, 10475, true, loot = { 276394, 276395, 276396 } },
       { "Jarien and Sothos", 16101, 16018, true, loot = { 22301, 22327, 22328, 22329, 22334 } },
-    } },
+    },
+    quests = { { 5212, "The Flesh Does Not Lie", 60, "Both" }, { 5213, "The Active Agent", 60, "Both" }, { 5214, "The Great Ezra Grimm", 60, "Both" }, { 5243, "Houses of the Holy", 60, "Both" }, { 5251, "The Archivist", 60, "Both" }, { 5262, "The Truth Comes Crashing Down", 60, "Both" }, { 5263, "Above and Beyond", 60, "Both" }, { 5282, "The Restless Souls", 60, "Both" }, { 5463, "Menethil's Gift", 60, "Both" }, { 5848, "Of Love and Family", 60, "Both" }, { 5122, "The Medallion of Faith", 60, "Both" }, { 5125, "Aurius' Reckoning", 60, "Both" }, { 6163, "Ramstein", 60, "Horde" }, { 8945, "Dead Man's Plea", 60, "Both" }, { 5305, "Sweet Serenity", 60, "Both" }, { 5307, "Corruption", 60, "Both" }, { 5281, "The Restless Souls", 60, "Both" }, { 84330, "A Wee Bit O' Necromancy", 59, "Alliance", "PALADIN" } } },
   ["The Deadmines"] = { key = "deadmines", map = 36, ls = { 131833, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Rhahk'Zor", 644, 14403, false, loot = { 872, 273289, 5187 } },
@@ -346,7 +375,8 @@ ns.RunDungeons = {
       { "Captain Greenskin", 647, 7113, false, loot = { 5200, 5201, 10403 } },
       { "Edwin VanCleef", 639, 2029, false, loot = { 5191, 5193, 5202, 10399, 2874 } },
       { "Cookie", 645, 1305, false, loot = { 273298, 5198, 5197 } },
-    } },
+    },
+    quests = { { 214, "Red Silk Bandanas", 17, "Alliance" }, { 168, "Collecting Memories", 18, "Alliance" }, { 92753, "Destruction in Deadmines", 18, "Alliance" }, { 167, "Oh Brother. . .", 20, "Alliance" }, { 2040, "Underground Assault", 20, "Alliance" }, { 166, "The Defias Brotherhood", 22, "Alliance" }, { 373, "The Unsent Letter", 22, "Alliance" }, { 95140, "Old Fire-Eye", 26, "Horde", "PALADIN" } } },
   ["The Drowned City"] = { key = "drowned", map = 2970, ls = { 7963741, 0.0000, 1.0000, 0.1591, 0.8385 },
     bosses = {
       { "Zul'Alai", 258905, 144475, false, loot = { 274598, 274599, 274600 } },
@@ -358,7 +388,8 @@ ns.RunDungeons = {
       { "Min'loth the Serpent", 260243, 142286, false, loot = { 274610, 274608, 274609 } },
       { "Umbra", 264172, 0, true, loot = { 286658, 286662 } },
       { "\"Pyromancer\" Braxton", 260468, 142457, true, loot = { 286650, 286651 } },
-    } },
+    },
+    quests = { { 96078, "A Tale Spun Around the Fire", 40, "Horde" }, { 95776, "The Only Good Brinescale...", 38, "Horde" }, { 96774, "Ancient Gurubashi Idol", 40, "Horde" }, { 95789, "Shady Saltseers", 40, "Both" }, { 95791, "The Saltseer Captain", 40, "Both" }, { 95798, "The Web of Magic", 40, "Alliance" }, { 95799, "Findings for the Explorer's League", 40, "Alliance" }, { 97130, "Ancient Gurubashi Secrets", 40, "Alliance" } } },
   ["The Stockade"] = { key = "stockade", map = 34, ls = { 131870, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Targorr the Dread", 1696, 517, false, loot = { 273804, 273805, 273806 } },
@@ -367,7 +398,8 @@ ns.RunDungeons = {
       { "Hamhock", 1717, 3250, false, loot = { 273809, 273810, 273811 } },
       { "Bazil Thredd", 1716, 1621, false, loot = { 273824, 273825, 273827, 273829 } },
       { "Bruegal Ironknuckle", 1720, 2142, true, loot = { 2941, 2942, 3228 } },
-    } },
+    },
+    quests = { { 386, "What Comes Around...", 25, "Alliance" }, { 377, "Crime and Punishment", 26, "Alliance" }, { 378, "The Fury Runs Deep", 27, "Alliance" }, { 387, "Quell The Uprising", 26, "Alliance" }, { 388, "The Color of Blood", 26, "Alliance" }, { 391, "The Stockade Riots", 29, "Alliance" } } },
   ["The Temple of Atal'Hakkar"] = { key = "st", map = 109, ls = { 131872, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Atal'alarion", 8580, 7873, false, loot = { 10800, 10798, 10799 } },
@@ -380,7 +412,8 @@ ns.RunDungeons = {
       { "Morphaz", 5719, 7975, false, loot = { 12465, 12466, 12464, 10797, 12463, 12243, 10795, 10796 } },
       { "Hazzas", 5722, 9584, false, loot = { 12465, 12466, 12464, 10797, 12463, 12243, 10795, 10796 } },
       { "Shade of Eranikus", 5709, 7806, false, loot = { 10847, 10833, 10829, 10836, 10835, 10837, 10828 } },
-    } },
+    },
+    quests = { { 1445, "The Temple of Atal'Hakkar", 50, "Horde" }, { 1475, "Into The Temple of Atal'Hakkar", 50, "Alliance" }, { 1446, "Jammal'an the Prophet", 53, "Both" }, { 3446, "Into the Depths", 51, "Both" }, { 3447, "Secret of the Circle", 51, "Both" }, { 3528, "The God Hakkar", 53, "Both" }, { 3373, "The Essence of Eranikus", 55, "Both" }, { 9053, "A Better Ingredient", 52, "Both", "DRUID" }, { 8232, "The Green Drake", 52, "Both", "HUNTER" }, { 8253, "Destroy Morphaz", 52, "Both", "MAGE" }, { 8257, "Blood of Morphaz", 52, "Both", "PRIEST" }, { 8236, "The Azure Key", 52, "Both", "ROGUE" }, { 8422, "Trolls of a Feather", 52, "Both", "WARLOCK" }, { 8425, "Voodoo Feathers", 52, "Both", "WARRIOR" }, { 4143, "Haze of Evil", 52, "Alliance" }, { 4146, "Zapper Fuel", 52, "Horde" }, { 8413, "Da Voodoo", 52, "Horde", "SHAMAN" }, { 8415, "Chillwind Point", 52, "Alliance", "PALADIN" }, { 8417, "A Troubled Spirit", 50, "Both", "WARRIOR" }, { 8418, "Forging the Mightstone", 52, "Alliance", "PALADIN" } } },
   ["Uldaman"] = { key = "uldaman", map = 70, ls = { 131876, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Revelosh", 6910, 5945, false, loot = { 9387, 9388, 9389, 9390 } },
@@ -393,7 +426,8 @@ ns.RunDungeons = {
       { "Galgann Firehammer", 7291, 6059, false, loot = { 9412, 9419, 11310, 11311 } },
       { "Grimlok", 4854, 11165, false, loot = { 9414, 9415, 9416 } },
       { "Archaedas", 2748, 5988, false, loot = { 9413, 9418, 11118, 274432 } },
-    } },
+    },
+    quests = { { 1360, "Reclaimed Treasures", 43, "Alliance" }, { 2342, "Reclaimed Treasures", 43, "Horde" }, { 2398, "The Lost Dwarves", 40, "Alliance" }, { 2240, "The Hidden Chamber", 40, "Alliance" }, { 17, "Uldaman Reagent Run", 42, "Alliance" }, { 2202, "Uldaman Reagent Run", 42, "Horde" }, { 704, "Agmond's Fate", 38, "Alliance" }, { 1139, "The Lost Tablets of Will", 45, "Alliance" }, { 2198, "The Shattered Necklace", 41, "Alliance" }, { 2200, "Back to Uldaman", 42, "Alliance" }, { 2201, "Find the Gems", 43, "Alliance" }, { 2204, "Restoring the Necklace", 44, "Alliance" }, { 2361, "Restoring the Necklace", 44, "Alliance" }, { 2283, "Necklace Recovery", 41, "Horde" }, { 2284, "Necklace Recovery, Take 2", 41, "Horde" }, { 2339, "Find the Gems and Power Source", 44, "Horde" }, { 2418, "Power Stones", 36, "Both" }, { 709, "Solution to Doom", 40, "Both" }, { 2278, "The Platinum Discs", 47, "Both" }, { 2279, "The Platinum Discs", 47, "Alliance" }, { 2280, "The Platinum Discs", 47, "Horde" }, { 1956, "Power in Uldaman", 40, "Both", "MAGE" }, { 721, "A Sign of Hope", 35, "Alliance" }, { 722, "Amulet of Secrets", 40, "Alliance" } } },
   ["Upper Blackrock Spire"] = { key = "ubrs", map = 229, ls = { 1035275, 0.0200, 0.9800, 0.2700, 0.8100 },
     bosses = {
       { "Pyroguard Emberseer", 9816, 2172, false, loot = { 16672, 12929, 12927, 12905, 12926 } },
@@ -405,7 +439,8 @@ ns.RunDungeons = {
       { "The Beast", 10430, 10193, false, loot = { 16729, 12967, 12968, 12966, 12965, 12963, 12964, 22311, 12709, 12969 } },
       { "General Drakkisath", 10363, 10115, false, loot = { 12592, 22267, 13141, 22269, 13142, 13098, 22268, 22253, 12602, 16690, 16688, 16700, 16721, 16706, 16674, 16666, 16726, 16730 } },
       { "Lord Valthalak", 16042, 14308, true, loot = { 22302, 22335, 22336, 22337, 22339, 22340, 22342, 22343 } },
-    } },
+    },
+    quests = { { 4743, "Seal of Ascension", 60, "Both" }, { 5160, "The Matron Protectorate", 60, "Both" }, { 5127, "The Demon Forge", 60, "Both" }, { 4734, "Egg Freezing", 60, "Both" }, { 4735, "Egg Collection", 60, "Both" }, { 5047, "Pip Quickwit, At Your Service!", 60, "Both" }, { 4768, "The Darkstone Tablet", 60, "Horde" }, { 4974, "For The Horde!", 60, "Horde" }, { 6569, "Oculus Illusions", 60, "Horde" }, { 6602, "Blood of the Black Dragon Champion", 60, "Horde" }, { 5102, "General Drakkisath's Demise", 60, "Alliance" }, { 6502, "Drakefire Amulet", 60, "Alliance" }, { 7761, "Blackhand's Command", 60, "Both" }, { 4764, "Doomrigger's Clasp", 60, "Alliance" }, { 4766, "Mayara Brightwing", 60, "Alliance" } } },
   ["Wailing Caverns"] = { key = "wc", map = 43, ls = { 131882, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Lord Cobrahn", 3669, 4213, false, loot = { 6460, 6465, 10410 } },
@@ -417,7 +452,8 @@ ns.RunDungeons = {
       { "Verdan the Everliving", 5775, 4256, false, loot = { 6630, 6631, 6629 } },
       { "Mutanus the Devourer", 3654, 4088, false, loot = { 6461, 6463, 6627, 10441 } },
       { "Deviate Faerie Dragon", 5912, 1267, true, loot = { 5243, 6632 } },
-    } },
+    },
+    quests = { { 1486, "Deviate Hides", 17, "Both" }, { 1491, "Smart Drinks", 18, "Both" }, { 959, "Trouble at the Docks", 18, "Both" }, { 1487, "Deviate Eradication", 21, "Both" }, { 6981, "The Glowing Shard", 26, "Both" }, { 914, "Leaders of the Fang", 22, "Horde" }, { 962, "Serpentbloom", 18, "Horde" }, { 3369, "In Nightmares", 25, "Horde" }, { 3370, "In Nightmares", 25, "Alliance" } } },
   ["Zul'Farrak"] = { key = "zf", map = 209, ls = { 131885, 0.0300, 0.9700, 0.2000, 0.8000 },
     bosses = {
       { "Antu'sul", 8127, 7353, false, loot = { 9379, 9639, 9640, 9641 } },
@@ -433,7 +469,8 @@ ns.RunDungeons = {
       { "Zerillis", 10082, 9293, true, loot = { 12470, 274658 } },
       { "Sandarr Dunereaver", 10080, 9291, true, loot = {  } },
       { "Dustwraith", 10081, 9292, true, loot = { 12471, 12469 } },
-    } },
+    },
+    quests = { { 2936, "The Spider God", 45, "Horde" }, { 2991, "Nekrum's Medallion", 47, "Alliance" }, { 2768, "Divino-matic Rod", 47, "Both" }, { 2865, "Scarab Shells", 45, "Both" }, { 3042, "Troll Temper", 45, "Both" }, { 2846, "Tiara of the Deep", 46, "Both" }, { 2770, "Gahz'rilla", 50, "Both" }, { 3527, "The Prophecy of Mosh'aru", 47, "Both" }, { 2769, "The Brassbolts Brothers", 46, "Alliance" }, { 2861, "Tabetha's Task", 46, "Both" }, { 80411, "The Talisman of Kazdor", 50, "Both", "ROGUE" }, { 96770, "The Witch Doctor's Head", 46, "Alliance" }, { 96775, "Zum'rah's Head", 46, "Horde" } } },
 }
 -- ns.RunWings[instance ID][NPC ID] = the wing's key
 ns.RunWings = {

@@ -31,13 +31,20 @@ def port(rel, dest):
     with open(os.path.join(out, dest), "w", encoding="utf-8", newline="") as f:
         f.write(text.rstrip("\n") + "\n" + NOTE % version)
 
-for d in ("Engine", "Nav", "Data"):
+# KEEP_NAV=1: the terrain (Nav/) is unchanged and not copied over from the computer; keep the port already here
+KEEP_NAV = os.environ.get("KEEP_NAV") == "1"
+for d in (("Engine", "Data") if KEEP_NAV else ("Engine", "Nav", "Data")):
     shutil.rmtree(os.path.join(out, d), ignore_errors=True)
 
 files = []
 nav = re.findall(r'<Script file="([^"]+)"', open(os.path.join(src, "Nav", "Nav.xml"), encoding="utf-8").read())
 for name in nav:
-    port(os.path.join("Nav", name), os.path.join("Nav", name))
+    if KEEP_NAV:
+        text = open(os.path.join(out, "Nav", name), encoding="utf-8", newline="").read()
+        text = re.sub(r"Shortest Path Forever \S+ \(GPL", "Shortest Path Forever %s (GPL" % version, text)
+        open(os.path.join(out, "Nav", name), "w", encoding="utf-8", newline="").write(text)
+    else:
+        port(os.path.join("Nav", name), os.path.join("Nav", name))
     files.append("Nav\\" + name)
 # (Teleports.lua since Untamed 2.59: the Hearthstone and class teleports, with their spells, items and landings)
 for name in ("RoadCells.lua", "RoadEdges.lua", "Routes.lua", "Transports.lua", "Taxi.lua", "Portals.lua", "Walks.lua", "Teleports.lua"):

@@ -44,7 +44,7 @@ out = ["local _, ns = ...",
        "-- (GPL-3.0-or-later, by Smoergi): bosses in order, NPC ID, portrait (display ID), rare, the items each drops; the",
        "-- dungeon's loading screen picture; which wing each creature of a shared instance lives in. Regenerate, don't edit.",
        "-- ns.RunDungeons[name] = { key, map, ls = { fileID, left, right, top, bottom },",
-       "--   bosses = { { name, npc, display, rare, loot = { item IDs } } } }",
+       "--   bosses = { { name, npc, display, rare, loot = { item IDs } } }, quests = { { id, name, level, side, class } } }",
        "ns.RunDungeons = {"]
 reg = FLT.DUNGEON_REGISTRY
 lss = FLT.DUNGEON_LOADSCREENS
@@ -73,7 +73,15 @@ for name in sorted(meta):
         parts = ["%s" % s(b.name), str(int(b.npcID or 0)), str(int(b.displayID or 0)), "true" if (b.rare or b.optional) else "false"]
         out.append("      { %s, loot = { %s } }," % (", ".join(parts), ", ".join(loot)))
         count += 1
-    out.append("    } },")
+    out.append("    },")
+    # the dungeon's quests: { id, name, level, side ("Alliance", "Horde" or "Both"), class }
+    qs = []
+    for i in range(1, len(d.quests or {}) + 1):
+        q = d.quests[i]
+        if q and q.id:
+            qs.append("{ %d, %s, %d, %s%s }" % (int(q.id), s(q.name or ""), int(q.level or 0), s(q.faction or "Both"),
+                                               (", " + s(str(q["class"] or q.classOnly).upper())) if (q["class"] or q.classOnly) else ""))
+    out.append("    quests = { %s } }," % ", ".join(qs))
 out.append("}")
 out.append("-- ns.RunWings[instance ID][NPC ID] = the wing's key")
 out.append("ns.RunWings = {")

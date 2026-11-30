@@ -363,3 +363,37 @@ function RT.BossQuest(name)
   for _, q in ipairs(RT.questText or {}) do if #want >= 4 and q[1]:find(want, 1, true) then return q[2] end end
 end
 
+
+---------------------------------------------------------------------------
+-- the dungeon's quests (Data/RunDungeons.lua): the ones in your log with their goals, and the ones you could still get
+---------------------------------------------------------------------------
+local function Faction() return UnitFactionGroup and UnitFactionGroup("player") end
+local function ClassOk(cls) if not cls then return true end local _, mine = UnitClass("player"); return mine == cls end
+function RT.Quests(run)
+  local d = run and RT.Dungeon(run)
+  local have, open, done = {}, {}, 0
+  if not d then return have, open, done end
+  local side = Faction()
+  for _, q in ipairs(d.quests or {}) do
+    local id = q[1]
+    if (q[4] == "Both" or q[4] == side) and ClassOk(q[5]) then
+      local finished = C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id)
+      local on = C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(id)
+      if on then
+        local goals = {}
+        local ok, obj = pcall(C_QuestLog.GetQuestObjectives, id)
+        for _, o in ipairs(ok and obj or {}) do
+          if type(o.text) == "string" and o.text ~= "" then goals[#goals + 1] = { text = o.text, done = o.finished } end
+        end
+        local complete = C_QuestLog.IsComplete and C_QuestLog.IsComplete(id)
+        local title = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id) or q[2]
+        have[#have + 1] = { id = id, name = title or q[2], level = q[3], goals = goals, complete = complete }
+      elseif finished then
+        done = done + 1
+      else
+        open[#open + 1] = { id = id, name = q[2], level = q[3] }
+      end
+    end
+  end
+  return have, open, done
+end
