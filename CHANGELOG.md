@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.70.0
+- New: move any Untamed window. Settings (the cog) > Window > "Move Untamed's windows", or `/ut move`: a blue box covers every Untamed window on the screen (the arrow, the dungeon tracker, the quest share window, the small dungeon map, the damage and pet meters, the hunter display, the flight timer, the loot card, the Need and rare alerts, the loot feed, the buff reminder, the bags full warning), shown or not. Drag a box to move its window, use the mouse wheel on it to make it bigger or smaller, right-click it to give it back its own place. "Done" ends it. `/ut move reset` puts them all back. Places are kept in screen pixels, so changing the UI scale doesn't move them.
+- New: upgrades on the Auction House. On the Gear Plan, "Where it comes from" has three new choices: "On the Auction House now", "Auction House, under 20g" and "under 100g". They list the upgrades for each slot that Auctionator saw for sale in its scans of the last two weeks, with the lowest price on the row and on the item's page (and how many days ago it was seen). A full scan at the Auction House keeps it current.
+
 ## v2.69.3
 - Gear for other classes only no longer counts: Untamed now reads the tooltip's "Classes:" line (Ironweave Bracers say "Classes: Priest, Mage, Warlock"). Such an item scores 0 in your bags and tooltips, and once after this update the item list is checked in the background (a few minutes) so the Gear Plan, Best in Slot and the slot rankings drop them too.
 

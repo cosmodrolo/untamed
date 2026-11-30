@@ -145,12 +145,52 @@ local function KindWord(id)
   return C.GREY .. "?|r"
 end
 
+-- On the Auction House: Auctionator's last scan (its public API for other addons). The lowest buyout it saw and
+-- how many days ago; items it hasn't seen in two weeks don't count (they're likely gone).
+local AH_DAYS = 14
+local ahCache, ahAt = {}, 0
+local function AHPrice(id)
+  local now = GetTime()
+  if now - ahAt > 30 then wipe(ahCache); ahAt = now end
+  local c = ahCache[id]
+  if c ~= nil then return c or nil, c and c.age end
+  local A = _G.Auctionator
+  local api = A and A.API and A.API.v1
+  local price
+  if api and api.GetAuctionPriceByItemID then
+    local ok, v = pcall(api.GetAuctionPriceByItemID, "Untamed", id)
+    if ok and type(v) == "number" and v > 0 then price = v end
+  end
+  local age
+  if price and api.GetAuctionAgeByItemID then
+    local ok, v = pcall(api.GetAuctionAgeByItemID, "Untamed", id)
+    if ok and type(v) == "number" then age = v end
+  end
+  if price and age and age > AH_DAYS then price = nil end
+  ahCache[id] = price and { price = price, age = age } or false
+  return ahCache[id] or nil
+end
+ns.GearAHPrice = AHPrice
+local function HasAuctionator()
+  local A = _G.Auctionator
+  return A and A.API and A.API.v1 and A.API.v1.GetAuctionPriceByItemID and true or false
+end
+local AH_CAP = { ahnow = nil, ah20 = 20 * 10000, ah100 = 100 * 10000 }
+
 local WAYS = {
   { "noraid", L["Everything but raids"] }, { "all", L["Everything"] }, { "dungeon", L["Dungeons (5 players)"] },
   { "raid", L["Raids"] }, { "solo", L["On your own"] }, { "rep", L["Reputation"] },
   { "pvp", L["PvP rewards"] },
+  { "ahnow", L["On the Auction House now"] }, { "ah20", L["Auction House, under 20g"] }, { "ah100", L["Auction House, under 100g"] },
 }
+local function IsAH(way) return way == "ahnow" or way == "ah20" or way == "ah100" end
 local function WayOK(id, way)
+  if IsAH(way) then
+    local p = AHPrice(id)
+    if not p then return false end
+    local cap = AH_CAP[way]
+    return not cap or p.price <= cap
+  end
   local k = Kinds(id)
   if way == "all" then return true end
   if way == "noraid" then
@@ -314,7 +354,8 @@ local function Build(panel)
     { L["Character or every slot"], L["Character: your gear as in the character window; pick a slot to see its upgrades beside it. Every slot: one long list."] })
   tb:Dropdown(150, WAYS, function() return opt.way end, function(v) opt.way = v end,
     { L["Where it comes from"], L["Everything but raids is the default: what you can get with a group of five or on your own."],
-      L["On your own: quests, vendors, crafting, drops and the Auction House."] })
+      L["On your own: quests, vendors, crafting, drops and the Auction House."],
+      L["On the Auction House: upgrades Auctionator saw for sale in its scans of the last two weeks, with the lowest price."] })
   tb:Row()
   tb:Dropdown(100, COUNTS, function() return opt.count end, function(v) opt.count = v end)
   slotDrop = tb:Dropdown(140, SlotOptions, function() return opt.slot end, function(v) opt.slot = v end)
@@ -324,10 +365,22 @@ local function Build(panel)
   fill = ns.ItemPageSetup(j)
   j.onSelect = function(id)
     local x = info[id]
-    if x then fill(id, string.format("%s%s|r   %s+%d|r %s%s|r", C.WHITE, G.SLOT_LABEL[x.slot], C.GREEN, x.gain, C.GREY, L["over what you wear"]))
+    local p = AHPrice(id)
+    local ah = p and ("   " .. C.GOLD .. L["Auction House:"] .. "|r " .. (ns.Money and ns.Money(p.price) or "") ..
+      (p.age and (" " .. C.GREY .. (p.age == 0 and L["(seen today)"] or string.format(L["(seen %d days ago)"], p.age)) .. "|r") or "")) or ""
+    if x then fill(id, string.format("%s%s|r   %s+%d|r %s%s|r", C.WHITE, G.SLOT_LABEL[x.slot], C.GREEN, x.gain, C.GREY, L["over what you wear"]) .. ah)
     else fill(id, C.GREY .. L["What you wear"] .. "|r") end
   end
   Layout()
+end
+
+-- what the row says after the gain: where it comes from, or on the Auction House filters its price
+local function Tail(id)
+  if IsAH(opt.way) then
+    local p = AHPrice(id)
+    if p then return (ns.Money and ns.Money(p.price) or (math.floor(p.price / 10000) .. "g")) end
+  end
+  return KindWord(id)
 end
 
 local function Pct(a, b) if b <= 0 then return 100 end return math.floor(math.min(1, a / b) * 100 + 0.5) end
@@ -338,6 +391,10 @@ local function Refresh()
   wipe(info)
   if not ns.GearItems or not ns.SearchDB() then
     rows[1] = { 0, nil, C.GREY .. L["Untamed's gear data isn't loaded."] .. "|r" }
+    list:Set(rows); j:Rows(keys, order) return
+  end
+  if IsAH(opt.way) and not HasAuctionator() then
+    rows[1] = { 0, nil, C.GREY .. L["The Auction House filters read Auctionator's prices, and Auctionator isn't loaded."] .. "|r" }
     list:Set(rows); j:Rows(keys, order) return
   end
   local level = UnitLevel("player") or 1
@@ -425,7 +482,7 @@ local function Refresh()
         local gain = ns.GearItems[uid][3] - e.beat
         info[uid] = { slot = e.slot, gain = gain }
         rows[#rows + 1] = { 0, ns.ItemIcon(uid), ns.QualityColor(uid) .. ns.ItemName(uid) .. "|r",
-          C.GREEN .. "+" .. gain .. "|r " .. KindWord(uid), click(uid), j:RowHover(uid) }
+          C.GREEN .. "+" .. gain .. "|r " .. Tail(uid), click(uid), j:RowHover(uid) }
         keys[#rows] = uid; order[#order + 1] = uid
       end
       -- the page opens on the first upgrade; with none, on what you wear
@@ -448,6 +505,9 @@ local function Refresh()
     for _, e in ipairs(plan) do if #e.ups > 0 then open = open + 1 end end
     rows[#rows + 1] = { 0, nil, C.GREY .. (open == 0 and L["Every slot is the best you can get here."]
       or string.format(L["%d slots have upgrades to get."], open)) .. "|r", "" }
+    if IsAH(opt.way) then
+      rows[#rows + 1] = { 0, nil, C.GREY .. L["Prices are the lowest buyout in Auctionator's last scans (seen in the past two weeks). A full scan at the Auction House brings them up to date."] .. "|r", "" }
+    end
   end
 
   for _, e in ipairs(plan) do
@@ -475,7 +535,7 @@ local function Refresh()
         local gain = ns.GearItems[id][3] - e.beat
         if not info[id] then info[id] = { slot = e.slot, gain = gain } end
         rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. ns.ItemName(id) .. "|r",
-          C.GREEN .. "+" .. gain .. "|r " .. KindWord(id), click(id), j:RowHover(id) }
+          C.GREEN .. "+" .. gain .. "|r " .. Tail(id), click(id), j:RowHover(id) }
         keys[#rows] = id; order[#order + 1] = id
       end
     end
@@ -490,6 +550,7 @@ ns.ProvidePage("gearplan", Build, Refresh)
 -- for tests and /ut: the plan's numbers without the page
 ns.GearPlanKinds, ns.GearPlanTop, ns.GearKindWord = Kinds, Top, KindWord
 ns.GearPlanDoll = function() return doll, dollSlot end
+ns.GearPlanOpt = opt   -- (tests)
 
 -- The game hands over item details (and so "Classes: ...") a moment after it's asked: look again then.
 local wait

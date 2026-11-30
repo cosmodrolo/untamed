@@ -126,3 +126,4 @@ Kit\UI\InfoBar.lua
 Kit\Pad\Pad.lua
 # /Kit
 UI\Shell.lua
+UI\Movers.lua
