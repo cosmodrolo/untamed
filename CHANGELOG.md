@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.58.0
+- Gear Plan: a **character view** (the page now opens on it). Your gear laid out like the character window, with you in the middle: each slot shows what you wear, its quality as the edge, and a green +N when there's an upgrade to get. Pick a slot (click, or Cross on the controller) and its upgrades are listed beside it, best first, with where they come from; the item page on the right follows the list as before. "Every slot" in the first menu brings back the long list. The off hand is shown but not ranked.
+
 ## v2.57.0
 - Talents: endgame builds from the current WoW Forever guides, as buttons on the Talents page (the next talent still glows in your talent window):
   - **Endgame Beast Mastery** 31/20/0: the build Icy Veins, Warcraft Tavern and RankedBoost agree on. All the pet damage and Bestial Wrath, then Lethal Attacks, Careful Aim, Improved Stings, Rapid Killing and Mortal Shots. Compared with the leveling build: Deadly Aspects 5 and Endurance Training 3, and Mortal Shots instead of Efficiency.
