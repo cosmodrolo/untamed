@@ -106,6 +106,15 @@ local function IsTrainerByQuestie(npc)
   return math.floor(flags / bit16) % 2 == 1
 end
 -- { { npc, name, title, map, x, y, checked (QuestieDB agrees), rec (what they offered you) } }
+-- A specialty trainer (Dragonscale, Elemental and Tribal Leatherworking, the Armorsmith and Weaponsmith masters,
+-- Gnomish and Goblin Engineering) only teaches those who have learned that specialty, which takes a quest.
+local function Open(npc)
+  local needs = P.TrainerAbilities and P.TrainerAbilities[npc]
+  if not needs then return true end
+  return (IsPlayerSpell and IsPlayerSpell(needs)) or (IsSpellKnown and IsSpellKnown(needs)) or false
+end
+P.TrainerOpen = Open
+
 local function Trainers(prof)
   local list = trainerCache[prof.id]
   if not list then
@@ -133,6 +142,7 @@ local function Trainers(prof)
     local c, e, n = ns.ToWorld(t.map, t.x, t.y)
     t.dist = c and ns.Distance(pc, pe, pn, c, e, n) or nil
     t.rec = ns.cdb.profTrainers and ns.cdb.profTrainers[t.npc]
+    t.locked = not Open(t.npc)
   end
   table.sort(list, function(a, b)
     if (a.dist ~= nil) ~= (b.dist ~= nil) then return a.dist ~= nil end
@@ -293,9 +303,9 @@ end
 -- the nearest trainer whose title reaches a rank (a Journeyman trainer doesn't teach Artisan)
 local function TrainerFor(prof, rank)
   for _, t in ipairs(Trainers(prof)) do
-    if t.dist and TrainerRank(t) >= rank then return t end
+    if t.dist and not t.locked and TrainerRank(t) >= rank then return t end
   end
-  for _, t in ipairs(Trainers(prof)) do if TrainerRank(t) >= rank then return t end end
+  for _, t in ipairs(Trainers(prof)) do if not t.locked and TrainerRank(t) >= rank then return t end end
 end
 -- the nearest trainer the tables name for a recipe; else the nearest one at all
 local function TrainerOf(prof, rid)
@@ -304,9 +314,10 @@ local function TrainerOf(prof, rid)
   if npcs then
     local ok = {}
     for _, npc in ipairs(npcs) do ok[npc] = true end
-    for _, t in ipairs(Trainers(prof)) do if ok[t.npc] and t.dist then return t end end
-    for _, t in ipairs(Trainers(prof)) do if ok[t.npc] then return t end end
+    for _, t in ipairs(Trainers(prof)) do if ok[t.npc] and t.dist and not t.locked then return t end end
+    for _, t in ipairs(Trainers(prof)) do if ok[t.npc] and not t.locked then return t end end
   end
+  for _, t in ipairs(Trainers(prof)) do if not t.locked then return t end end
   return Trainers(prof)[1]
 end
 
@@ -314,8 +325,9 @@ end
 -- showed you (the game's own numbers), else the trainer table. nil: no trainer teaches it (a drop, a vendor's
 -- pattern, a quest, a reputation), or only a trainer of a specialty you don't have.
 local function LearnFrom(prof, rid, r)
-  for _, t in pairs(ns.cdb.profTrainers or {}) do
-    if t.prof == prof.id then
+  for npc, t in pairs(ns.cdb.profTrainers or {}) do
+    -- (a specialty trainer's window lists recipes only that specialty can learn)
+    if t.prof == prof.id and Open(npc) then
       for _, sv in ipairs(t.services or {}) do
         if sv.n == r.n and sv.st ~= "used" then return sv.rank or 0, sv.cost or 0, "trainer" end
       end
@@ -385,8 +397,8 @@ ns.On("PROFESSIONS_SCANNED", function() wipe(planCache) end)
 -- a rank's price, skill and level as a trainer you talked to showed them (the game's numbers), over the table's
 local function RankSeen(prof, st)
   local word = RANK_NAME[st.cap]
-  for _, t in pairs(ns.cdb.profTrainers or {}) do
-    if t.prof == prof.id then
+  for npc, t in pairs(ns.cdb.profTrainers or {}) do
+    if t.prof == prof.id and Open(npc) then
       for _, sv in ipairs(t.services or {}) do
         if word and (sv.sub == word or sv.n == word or (type(sv.n) == "string" and sv.n:find(word, 1, true))) and sv.st ~= "used" then
           return sv.cost, sv.rank, sv.lvl
@@ -547,7 +559,7 @@ local function Refresh()
     local ts = Trainers(prof)
     for i, t in ipairs(ts) do
       if i > 60 then break end
-      Row("t" .. t.npc, nil, (t.rec and C.GREEN or C.WHITE) .. t.name .. "|r " .. C.GREY .. t.title .. "|r", C.GREY .. (t.dist and ns.FormatDistance(t.dist) or ns.ZoneName(t.map)) .. "|r", { trainer = t })
+      Row("t" .. t.npc, nil, (t.locked and C.GREY or t.rec and C.GREEN or C.WHITE) .. t.name .. "|r " .. C.GREY .. t.title .. (t.locked and (" " .. L["(specialty only)"]) or "") .. "|r", C.GREY .. (t.dist and ns.FormatDistance(t.dist) or ns.ZoneName(t.map)) .. "|r", { trainer = t })
     end
     if #ts == 0 then rows[#rows + 1] = { 0, nil, C.GREY .. L["No trainers known for this profession."] .. "|r", "" } end
   elseif prof.gather and not data then

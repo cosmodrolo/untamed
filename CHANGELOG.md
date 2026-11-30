@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.59.1
+- Professions: the plan no longer sends you to a specialty trainer (Dragonscale, Elemental or Tribal Leatherworking, the Armorsmith and Weaponsmith masters, Gnomish and Goblin Engineering) unless you've learned that specialty. Those trainers only teach their own specialty, which takes a quest. Recipes and "See a trainer" steps now point at a regular trainer, and a specialty trainer's window you opened no longer counts as a place to learn. The trainers list marks them "(specialty only)".
+
 ## v2.59.0
 - Routes: your **Hearthstone**. When hearthing gets you there sooner, the trip starts with "Hearthstone to <your inn>" (and says so if it's still on cooldown). Untamed learns where your Hearthstone takes you when you set it at an inn or use it once; until then it isn't used. A mage's or druid's teleports count too. Off: Settings, Map and minimap, "Hearthstone and teleports on routes".
 - Routes: **boat, zeppelin, lift and tram timetables**. Once you've ridden a route, Untamed knows its schedule (a chat line says so), and trips wait for its real next departure: "Take the boat to Theramore, 2 min (leaves in 4 min)", with the arrow counting down "leaves in ...". Untimed routes still count half their loop. If Shortest Path Forever is on, its timings are used too.
