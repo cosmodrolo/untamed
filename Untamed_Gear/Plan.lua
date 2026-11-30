@@ -486,7 +486,7 @@ end
 ns.ProvidePage("gearplan", Build, Refresh)
 
 -- for tests and /ut: the plan's numbers without the page
-ns.GearPlanKinds, ns.GearPlanTop = Kinds, Top
+ns.GearPlanKinds, ns.GearPlanTop, ns.GearKindWord = Kinds, Top, KindWord
 ns.GearPlanDoll = function() return doll, dollSlot end
 
 -- The game hands over item details (and so "Classes: ...") a moment after it's asked: look again then.

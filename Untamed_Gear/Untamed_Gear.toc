@@ -10,3 +10,5 @@
 ## X-License: GPL-3.0
 
 Plan.lua
+Lists.lua
+Sets.lua

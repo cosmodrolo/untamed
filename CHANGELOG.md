@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.61.0
+- Gear: two new pages.
+  - **Best in Slot**: the pre-raid list for each slot (ConquestCapped's WoW Forever hunter list, Nov 22 2026), best first and then the next options, with what you wear, what you already have, and where each comes from. Your side's reputation items only. The raid list comes once the raids are out and tested.
+  - **Sets**: every hunter set in WoW Forever: dungeon (Tier 0 and 0.5), raid (Tier 1, Zul'Gurub, Ruins of Ahn'Qiraj, Naxxramas), PvP and crafted (Devilsaur, the dragonscale sets), with the pieces you have, where to get the rest, and what each number of pieces gives (green once you have them). Taken from the Forever client's own set tables, so where Forever remade a set (Tier 1) it's Forever's version. Tier 2 shows once Blackwing Lair's pieces are known.
+- Items: about 1,700 more items the Forever client has but no data source named (Ancient Bone Bow, Tarnished Elven Ring, Eaglehorn Long Bow...) can now be found.
+
 ## v2.60.0
 - Items are WoW Forever's own now. Untamed's item list is rebuilt from the Forever client's item tables (build 1.60.1.71139): about 8,800 items new in Forever are in it (Dawn Armor among them), 93 items carry their Forever names, and item levels, required levels, quality and prices are Forever's. Where items come from is still QuestieDB's Forever data plus what Untamed records as you play; an item new in Forever says so until someone records where it drops. Items the Forever client doesn't have are gone.
 - Professions: the plan no longer sends you to a trainer who can't teach the next rank. A trainer's title says less than it seems (Telonis, "Artisan Leatherworker", teaches up to Expert), so Untamed now goes by what the trainer's own window showed you, else by the recipes the trainer tables have it teach, and only then by the title. For Artisan Leatherworking it points at a trainer who teaches Artisan.

@@ -6,6 +6,10 @@ local L = ns.L
 -- The always-on parts (tooltips, alerts, scoring) stay in Untamed; the modules hold the big pages.
 ns.RegisterModulePage("gearplan", "Untamed_Gear", L["Gear Plan"], "gear", 0.5, "INV_Chest_Chain_15",
   L["Every slot: what you wear, the best you can get, and where it comes from"])
+ns.RegisterModulePage("gearbis", "Untamed_Gear", L["Best in Slot"], "gear", 0.55, "INV_Weapon_Bow_08",
+  L["The best item for each slot before raids, then the next options, with what you wear and where each comes from"])
+ns.RegisterModulePage("gearsets", "Untamed_Gear", L["Sets"], "gear", 0.6, "INV_Chest_Chain_03",
+  L["Every hunter set: dungeon, raid, PvP and crafted, the pieces you have and where to get the rest"])
 ns.RegisterModulePage("dungeonmap", "Untamed_Dungeons", L["Dungeon Map"], "world", 0.5, "INV_Misc_Map02",
   L["Rooms, bosses and the entrance of each dungeon, and where you are inside"])
 
