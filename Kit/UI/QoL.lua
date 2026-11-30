@@ -24,7 +24,7 @@ local NEW_TAGS = { -- user 20.11.2026 23:02: all marks from before 6.2.13 remove
 -- placed left of the checkbox (or of the label when there is none), user 16.10.
 local function newTag(parent, anchor, key, dx)
   if not NEW_TAGS[key] then return end
-  local m = UI.NewMark(parent, string.format(L["New in OneForAll %s."], NEW_TAGS[key]))
+  local m = UI.NewMark(parent, string.format(L["New in Untamed %s."], NEW_TAGS[key]))
   m:SetPoint("RIGHT", anchor, "LEFT", dx or -2, 0)
   return m
 end
@@ -48,7 +48,7 @@ local PREVIEWS = {
   classColors = { title = N"Class colors", tex = "preview_classcolors", w = 301, h = 81, r = 301/512, t = 81/128 },
   gearValue = { title = N"Gear Value", tex = "preview_gearvalue", w = 352, h = 237, r = 352/512, t = 237/256 },
   lowRank = { title = N"Check low spell ranks", tex = "preview_lowrank", w = 600, h = 217, r = 823/1024, t = 297/512 },
-  mapButton = { title = N"OneForAll button on the map", tex = "preview_mapbutton", w = 312, h = 322, r = 312/512, t = 322/512 },
+  mapButton = { title = N"Untamed button on the map", tex = "preview_mapbutton", w = 312, h = 322, r = 312/512, t = 322/512 },
   mapZoneLevel = { title = N"Zone level range", tex = "preview_mapzonelevel", w = 442, h = 82, r = 442/512, t = 82/128 },
   mmCollect = { title = N"Collect minimap buttons", tex = "preview_collector", w = 276, h = 97, r = 276/512, t = 97/128 },
   mmSquare = { title = N"Square minimap", tex = "preview_mmsquare", w = 418, h = 498, r = 418/512, t = 498/512 },
@@ -397,7 +397,7 @@ local function createQoLPanel(parent)
   check(g, N"Free bag slots on the backpack", N"Shows the number of free slots on your backpack.", N"Counts all normal bags (quivers, ammo and profession bags are not counted).", "bagSlots")
   check(g, N"Sort bags when they open", N"Your bags tidy themselves the moment you open them.", N"Uses the game's own Clean Up Bags, so bags you set to be ignored by clean up stay as they are. Not in combat or while you hold an item; hold Shift as you open your bags to skip it.", "autoSort")
   check(g, N"All ammo on the quiver", N"Your quiver or ammo pouch shows all arrows / bullets in your bags.", N"Instead of only what it holds; the game shows \"*\" for more than 999. On by default for hunters.", "quiverAmmo")
-  check(g, N"Info bar", N"A band at the top of the screen with the information you choose.", N"Starts empty: right-click the band to add elements (gold, bags, durability, experience, location, clock, FPS, new trainer spells, Library Books, hearthstone, class reagent, guild, friends, mail, Value spec, the tabs of the OneForAll window) or to pin it. Pinned it stays open; else it folds up to a small tab 3 seconds after the mouse left it and opens while the mouse is on it. Click an element to open what belongs to it.", "infoBar")
+  check(g, N"Info bar", N"A band at the top of the screen with the information you choose.", N"Starts empty: right-click the band to add elements (gold, bags, durability, experience, location, clock, FPS, new trainer spells, hearthstone, class reagent, guild, friends, mail, the tabs of the Untamed window) or to pin it. Pinned it stays open; else it folds up to a small tab 3 seconds after the mouse left it and opens while the mouse is on it. Click an element to open what belongs to it.", "infoBar")
   do -- size of the info bar (user 08.11.)
     local r = row(g, N"Size", N"How large the info bar is.", nil, 24)
     local val = FLT.NewFS(r, nil, "OVERLAY", "GameFontHighlight"); val:SetTextColor(FLT.TextC(1, 0.82, 0.2))
@@ -484,7 +484,7 @@ local function createQoLPanel(parent)
   -- the dungeon tracker (6.2.14): here with the other windows of OneForAll, not under World Map (user 23.11.)
   g = group(c, N"Dungeons & Raids")
   do
-    local r = check(g, N"Dungeon tracker", N"A small window in dungeons and raids: time, bosses, XP, quests.", N"Shows the run as a list of its bosses: the next boss on top with a gold bar, the bosses killed folded into one line (with their kill times when unfolded), the rest under \"N more\"; a green triangle when a boss drops an upgrade for you, a star for your wishlist, \"!\" when a quest in your log needs it. The first line counts the bosses killed (3 / 8 defeated), the head holds map, quests and settings; below the time (with your best time), the mobs' XP and the gold. Left-click a boss: target it (a rare also gets a skull) and pick a raid mark in the dropdown, Shift-click: OneForAll on that boss, right-click: its loot (both close by themselves after 5 s). Drag to move, the corner to resize, /ofa tracker hides or shows it. Every run is kept in Dungeons & Raids > History, also with the tracker off.", "runTracker")
+    local r = check(g, N"Dungeon tracker", N"A small window in dungeons and raids: time, bosses, XP, quests.", N"Shows the run as a list of its bosses: the next boss on top with a gold bar, the bosses killed folded into one line (with their kill times when unfolded), the rest under \"N more\"; a green triangle when a boss drops an upgrade for you, a star for your wishlist, \"!\" when a quest in your log needs it. The first line counts the bosses killed (3 / 8 defeated), the head holds map, quests and settings; below the time (with your best time), the mobs' XP and the gold. Left-click a boss: target it (a rare also gets a skull) and pick a raid mark in the dropdown, Shift-click: Untamed on that boss, right-click: its loot (both close by themselves after 5 s). Drag to move, the corner to resize, /ofa tracker hides or shows it. Every run is kept in Dungeons & Raids > History, also with the tracker off.", "runTracker")
     -- test button: the same as /ofa tracker test (user 23.11.)
     button(r, N"Test", 60, N"Shows a test tracker with made-up values; each click shows the next of five dungeons, after the fifth it closes.", function() if FLT.RunTracker then FLT.RunTracker.Test() end end)
   end
@@ -512,16 +512,16 @@ local function createQoLPanel(parent)
     look(hideRow, not Q.Get("mmCollect")); look(collectRow, not Q.Get("mmHide"))
   end
   do
-    collectRow = row(g, N"Collect minimap buttons", N"Puts the minimap buttons of other addons into one bar.", N"The bar opens from a bigger OneForAll button that you can drag anywhere (it is not tied to the minimap). Right-click that button to open OneForAll. Switching this off puts all buttons back on the minimap. Not together with \"Hide the OneForAll button\".")
+    collectRow = row(g, N"Collect minimap buttons", N"Puts the minimap buttons of other addons into one bar.", N"The bar opens from a bigger Untamed button that you can drag anywhere (it is not tied to the minimap). Right-click that button to open Untamed. Switching this off puts all buttons back on the minimap. Not together with \"Hide the Untamed button\".")
     switch(collectRow, g, "mmCollect", nil, nil, paintMinimap)
     button(collectRow, N"Reset", 60, N"Puts the minimap button collector back to its default place next to the minimap.", function() if FLT.ResetMinimapCollector then FLT.ResetMinimapCollector() end end)
   end
-  choice(g, N"Bar opens", N"Where the bar opens next to the OneForAll button.", N"Automatic: towards the middle of the screen.", "mmDir", Q.MM_DIR_OPTIONS, nil, 24)
-  hideRow = row(g, N"Hide the OneForAll button", N"No OneForAll button at the minimap.", N"Open OneForAll from the game's AddOns list at the minimap or with /ofa. Not together with \"Collect minimap buttons\": the bar needs its button.")
+  choice(g, N"Bar opens", N"Where the bar opens next to the Untamed button.", N"Automatic: towards the middle of the screen.", "mmDir", Q.MM_DIR_OPTIONS, nil, 24)
+  hideRow = row(g, N"Hide the Untamed button", N"No Untamed button at the minimap.", N"Open Untamed from the game's AddOns list at the minimap or with /ofa. Not together with \"Collect minimap buttons\": the bar needs its button.")
   switch(hideRow, g, "mmHide", nil, nil, paintMinimap)
   refreshers[#refreshers + 1] = paintMinimap
   -- beta44 (user 07.11.): no own switch any more - the game's Edit Mode moves the minimap (ours fought it)
-  row(g, N"Move the minimap", N"Use the game's Edit Mode: Game Menu > Edit Mode, then drag the minimap.", N"OneForAll no longer moves the minimap itself: it fought with the Edit Mode, the minimap jumped back and could not be moved any more.")
+  row(g, N"Move the minimap", N"Use the game's Edit Mode: Game Menu > Edit Mode, then drag the minimap.", N"Untamed no longer moves the minimap itself: it fought with the Edit Mode, the minimap jumped back and could not be moved any more.")
   check(g, N"Square minimap", N"A square minimap with a thin black frame.", N"The round border and the compass are hidden; minimap buttons of other addons follow the square edge. Does nothing with ElvUI or when another addon already makes the minimap square.", "mmSquare")
 
   ---------------------------------------------------------------------------------------------------
@@ -707,8 +707,8 @@ local function createQoLPanel(parent)
   -- SOCIAL
   c = category("social", N"Social", "Interface\\Icons\\INV_Letter_15", N"Group invites, thanks for buffs and duels.")
   g = group(c, N"Groups")
-  choice(g, N"Group invites from", N"Accepts group invites from the players you choose.", N"Off: OneForAll does nothing with invites.", "inviteMode", Q.WHO_OPTIONS, "inviteOn")
-  choice(g, N"Keyword invites from", N"Invites players who whisper you the keyword.", N"Off: OneForAll does nothing with whispers.", "keywordMode", Q.WHO_OPTIONS, "keywordOn")
+  choice(g, N"Group invites from", N"Accepts group invites from the players you choose.", N"Off: Untamed does nothing with invites.", "inviteMode", Q.WHO_OPTIONS, "inviteOn")
+  choice(g, N"Keyword invites from", N"Invites players who whisper you the keyword.", N"Off: Untamed does nothing with whispers.", "keywordMode", Q.WHO_OPTIONS, "keywordOn")
   do
     local r = row(g, N"Keyword", N"The word players whisper you to get an invite.", nil, 24)
     local eb = FLT.SkinBlizz(CreateFrame("EditBox", nil, r, "InputBoxTemplate"))
@@ -739,23 +739,23 @@ local function createQoLPanel(parent)
     refreshers[#refreshers + 1] = function() if not eb:HasFocus() then eb:SetText(Q.Get("thanksText") or "") end end
   end
   g = group(c, N"Duels")
-  choice(g, N"Allow duels from", N"Duel requests from everyone else are declined.", N"Off: OneForAll does nothing with duels.", "duelMode", Q.DUEL_OPTIONS, "duelOn")
+  choice(g, N"Allow duels from", N"Duel requests from everyone else are declined.", N"Off: Untamed does nothing with duels.", "duelMode", Q.DUEL_OPTIONS, "duelOn")
   if not FLT.RecipeChannelOff then -- 6.1.4: the channel search is off
   g = group(c, N"Recipes")
-  check(g, N"Share recipes with other OneForAll users", N"Finds OneForAll users outside your guild who know a recipe.",
-    N"The Search button of a recipe in Professions > All recipes asks the other OneForAll users who know it (blue marker); only a few of them answer, so it stays fast with many players. When off, you are not asked and do not search either. Guild members are always shared. Moved here from Settings in 6.1.0.",
+  check(g, N"Share recipes with other Untamed users", N"Finds Untamed users outside your guild who know a recipe.",
+    N"The Search button of a recipe in Professions > All recipes asks the other Untamed users who know it (blue marker); only a few of them answer, so it stays fast with many players. When off, you are not asked and do not search either. Guild members are always shared. Moved here from Settings in 6.1.0.",
     nil, nil, function() return FLT.IsRecipeShareEnabled and FLT.IsRecipeShareEnabled() end,
     function(v) if FLT.SetRecipeShareEnabled then FLT.SetRecipeShareEnabled(v) end end)
   end
 
   -- GUILD (own category, user 09.11.: "eventuell kommt ja noch mehr dazu")
-  c = category("guild", N"Guild", "Interface\\Icons\\INV_Shirt_GuildTabard_01", N"What you share with your guild members who also use OneForAll.")
+  c = category("guild", N"Guild", "Interface\\Icons\\INV_Shirt_GuildTabard_01", N"What you share with your guild members who also use Untamed.")
   g = group(c, N"World Map")
-  check(g, N"Guild members on the map", N"Guild members with OneForAll as dots in their class colour - and you on their map.", N"Only guild members who also use OneForAll and have this switched on. Switched off, your position is not sent any more and you see nobody else either. Inside a dungeon or raid only which one is sent: a green guild flag on its entrance, the names in its tooltip. Members in your group are left out, the game shows them already. Also on the continent map, a little smaller. Guild members who share their position with the addon OpenMap are shown too.", "guildMap")
+  check(g, N"Guild members on the map", N"Guild members with Untamed as dots in their class colour - and you on their map.", N"Only guild members who also use Untamed and have this switched on. Switched off, your position is not sent any more and you see nobody else either. Inside a dungeon or raid only which one is sent: a green guild flag on its entrance, the names in its tooltip. Members in your group are left out, the game shows them already. Also on the continent map, a little smaller. Guild members who share their position with the addon OpenMap are shown too.", "guildMap")
   g = group(c, N"Guild Games")
   local ggRow = check(g, N"Play with Guildies", N"Small games with your guild members in their own window: Death Roll, High / Low, Tic Tac Toe.", N"Only guild members who also have this switched on can invite you or be invited. Open the window with /ofa play, the info bar element \"Guild Games\" or a key binding. Invites never pop up in combat or in a dungeon, raid or battleground. Gold stakes are only written down - you trade the gold yourselves.", "guildGames")
   do -- 6.2.12-beta4 (user 18.11.): a button below the switch that opens the games window, and where else it opens
-    local r = row(g, N"Games window", N"Also with the info bar element \"Guild Games\", /ofa play or your own key in the game's Options > Keybindings (OneForAll).", nil, 24)
+    local r = row(g, N"Games window", N"Also with the info bar element \"Guild Games\", /ofa play or your own key in the game's Options > Keybindings (Untamed).", nil, 24)
     r:SetHeight(46); r.desc:SetWordWrap(true); r.desc:SetWidth(ROW_W - 84 - 150)
     local b = button(r, N"Start", 90, nil, function() if FLT.GuildGames then FLT.GuildGames.Open() end end)
     -- (SetLook too: SetEnabled alone left it looking active - tester Deaders 19.11.: "not greyed out", beta25)
@@ -767,8 +767,8 @@ local function createQoLPanel(parent)
   -- WORLD MAP
   c = category("map", N"World Map", "Interface\\Icons\\INV_Misc_Map_01", N"Icons on the world map.")
   g = group(c, N"Map Landmarks")
-  check(g, N"Map Landmarks", N"Dungeon entrances, flight masters, ships, the tram and Library Books on the map.", N"Your faction and neutral ones. Click an entrance to open that dungeon in OneForAll. Zeppelins, ships, the tram and flight masters show where they go.", "mapLandmarks")
-  check2(g, { N"Dungeon & raid entrances", N"Click to open the dungeon in OneForAll.", nil, "lmDungeons" },
+  check(g, N"Map Landmarks", N"Dungeon entrances, flight masters, ships, the tram and Library Books on the map.", N"Your faction and neutral ones. Click an entrance to open that dungeon in Untamed. Zeppelins, ships, the tram and flight masters show where they go.", "mapLandmarks")
+  check2(g, { N"Dungeon & raid entrances", N"Click to open the dungeon in Untamed.", nil, "lmDungeons" },
     { N"Flight masters", N"Shows where they fly to.", nil, "lmFlight" }, 24)
   check2(g, { N"Zeppelins, ships & tram", N"Shows where they go.", nil, "lmTransport" },
     { N"Zone transitions", N"A signpost where a road leads into the next zone.", N"The tooltip names the other zone; a click shows it on the map. Places from the addon Carbonite (GPL).", "lmTransitions" }, 24)
@@ -783,7 +783,7 @@ local function createQoLPanel(parent)
   check(g, N"Low level quests (grey)", N"Also a grey ! for quests that are grey for you.", N"They give little or no experience. Needs \"Quest icons\".", "mapQuestsGrey", 24)
   check(g, N"Hide walking routes", N"No yellow lines where quest givers walk around.", N"The icon of a walking quest giver stays; it shows where the giver is in the quest data. Needs \"Quest icons\".", "mapQuestNoRoutes", 24)
   g = group(c, N"Map button")
-  check(g, N"OneForAll button on the map", N"A logo at the top left of the world map with all these switches.", N"Click it for a quick list: Map Landmarks and its parts, Remove Fog and the dungeon map. It sits below other addons' buttons there (RareScanner ...).", "mapButton")
+  check(g, N"Untamed button on the map", N"A logo at the top left of the world map with all these switches.", N"Click it for a quick list: Map Landmarks and its parts, Remove Fog and the dungeon map. It sits below other addons' buttons there (RareScanner ...).", "mapButton")
   g = group(c, N"Exploration")
   do -- with a slider for how visible the unexplored parts are (user 01.11.)
     local r = check(g, N"Remove Fog", N"Shows the parts of a zone you have not explored yet.", N"The world map normally hides the areas you have not visited. With this the whole zone map is shown. The slider sets how visible the unexplored parts are (0 % hidden, 100 % fully shown).", "mapFog")
@@ -805,7 +805,7 @@ local function createQoLPanel(parent)
   check(g, N"Zone level range", N"The zone's level range at the top right of the world map and when you hover a zone.", N"At the top right of a zone map, and behind the zone name when you hover a zone on the continent map. Gold: your level, red: still too low, grey: you are above it.", "mapZoneLevel")
   g = group(c, N"Dungeons")
   -- moved from Settings (5.6.8, user 22.10.); on by default: only an explicit "off" turns it off
-  check(g, N"Dungeon map on M", N"Inside a dungeon, M opens OneForAll's dungeon map.", N"Inside a dungeon that has a map, the world map key (M) opens OneForAll's dungeon map instead of the world map. Press it again to close. Takes effect outside combat.", nil, nil,
+  check(g, N"Dungeon map on M", N"Inside a dungeon, M opens Untamed's dungeon map.", N"Inside a dungeon that has a map, the world map key (M) opens Untamed's dungeon map instead of the world map. Press it again to close. Takes effect outside combat.", nil, nil,
     function() return type(UntamedKitDB) == "table" and UntamedKitDB.dungeonMapKey ~= false end,
     function(v) if type(UntamedKitDB) == "table" then UntamedKitDB.dungeonMapKey = v and true or false end; if FLT.ApplyDungeonMapKey then FLT.ApplyDungeonMapKey() end end)
 
@@ -993,7 +993,7 @@ local function createQoLPanel(parent)
   g = group(c, N"General")
   check(g, N"Farther camera zoom", N"Lets you zoom the camera out further.", nil, "cameraZoom")
   check(g, N"Hide error messages", N"Hides the red messages in the middle of the screen.", N"Messages like \"Out of range\" or \"Not enough rage\" are no longer shown. Still shown: inventory or bags full, quest log full, not enough money, carrying too many of an item.", "hideErrors")
-  check(g, N"Flight times", N"A bar with the time left while you fly.", N"The time also shows in the tooltip of the destinations on the flight map. OneForAll measures your flights; routes you never flew are estimated (\"about\").", "flightTimes")
+  check(g, N"Flight times", N"A bar with the time left while you fly.", N"The time also shows in the tooltip of the destinations on the flight map. Untamed measures your flights; routes you never flew are estimated (\"about\").", "flightTimes")
   g = group(c, N"Chat windows")
   do -- chat font size: -, value, +
     local r = row(g, N"Chat font size", N"The same font size for every chat window.", N"Go below 10 to switch it off (then the game's own setting is kept).")
@@ -1010,7 +1010,7 @@ local function createQoLPanel(parent)
     refreshers[#refreshers + 1] = r.show
   end
   check(g, N"Copy chat button", N"Adds a button to every chat window to copy its text.", N"A small button at the top right of every chat window. It opens the chat text so you can select and copy it (Ctrl+C).", "copyChat")
-  check(g, N"Hide chat button", N"A button next to the chat hides and shows it.", N"It sits above the chat menu button. Also as a key: Key Bindings > OneForAll > Hide / show chat. Pressing Enter to type brings the chat back.", "chatHide")
+  check(g, N"Hide chat button", N"A button next to the chat hides and shows it.", N"It sits above the chat menu button. Also as a key: Key Bindings > Untamed > Hide / show chat. Pressing Enter to type brings the chat back.", "chatHide")
   choice(g, N"Hide chat after", N"Hides the chat after that long without a new message.", N"A new message or typing shows it again. Not while the mouse is on the chat.", "chatAutoHide", Q.CHAT_HIDE_OPTIONS)
   g = group(c, N"Typing")
   check(g, N"Message history", N"Arrow up / down in the chat box brings back your last 5 messages.", N"Type, send, open the chat again and press arrow up: the message is there again, Enter sends it. While typing, the arrow keys no longer turn your character.", "chatHistory")
@@ -1024,7 +1024,7 @@ local function createQoLPanel(parent)
   local GONE = {}
   for _, label in ipairs({ "Dungeon tracker", "Cheap Upgrade Scan button", "Best sell price on rewards", "Quest marks on nameplates",
     "Boss drops", "Gear Value", "Disenchant value", "Recipes: who knows it", "Quests on NPCs",
-    "Share recipes with other OneForAll users", "Nearby Library Book alerts", "Not while flying", "Pet ability alerts (Hunter)",
+    "Share recipes with other Untamed users", "Nearby Library Book alerts", "Not while flying", "Pet ability alerts (Hunter)",
     "Also lower ranks", "Quest share popup in dungeons", "Flight times" }) do GONE[label] = true end
   do
     local keep = {}

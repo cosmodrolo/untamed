@@ -54,7 +54,10 @@ local REAGENT = { WARLOCK = 6265, MAGE = 17020, PRIEST = 17029, DRUID = 17026, S
 local E = {}
 IB.E = E -- (tests)
 local ORDER = {}
-local function add(e) E[e.key] = e; ORDER[#ORDER + 1] = e.key end
+-- Untamed: elements of OneForAll features that are not in Untamed (the Library Books tab, the Gear Value spec, Guild
+-- Games) are not offered; a saved bar that had one simply doesn't show it
+local GONE_ELEMENTS = { books = true, spec = true, games = true }
+local function add(e) if GONE_ELEMENTS[e.key] then return end E[e.key] = e; ORDER[#ORDER + 1] = e.key end
 
 -- 12 or 24 hours like the game's clock (its "24-hour mode" setting; 6.2.10, asked 4 times in #help)
 local function clockText(h, m)
