@@ -6,8 +6,9 @@
 -- This file is Untamed's own: it measures the walks from where you stand and to where you're going (one many-target
 -- search each way), tells the planner what your character can use, and words the legs. Routes.lua follows them.
 --
--- Not here (yet): boat and zeppelin timetables (a wait is counted as half the round trip), the Hearthstone and mage
--- portals.
+-- Since 2.59: your Hearthstone (and a mage's or druid's teleports) when they get you there sooner, and the real
+-- departures of boats, zeppelins, lifts and the tram once Untamed has timed them (Timetable.lua; a route not timed
+-- yet still counts half its loop).
 local ADDON, R = ...
 local ns = _G.UntamedNS
 if not (ns and R.Path and R.Path.FindMany and R.Planner and R.Planner.Plan and R.TaxiNodes and R.Docks) then return end
@@ -58,6 +59,67 @@ function Travel.Known()
   return known, scanned
 end
 
+-- Your Hearthstone and teleports, as the planner takes them: where each lands, and when it can be cast (ms, in the
+-- planner's clock). The Hearthstone lands where Untamed last saw you bind or land (World/Hearth.lua); while that is
+-- unknown it isn't used. A teleport that needs a rune you don't carry isn't used either.
+local HEARTHSTONE = 6948
+local GCD = 1.5
+local function Plain(v) if v == nil or ns.IsSecret(v) then return nil end return v end
+local function Known(t)
+  if t.item then
+    local n = C_Item and C_Item.GetItemCount and Plain(C_Item.GetItemCount(t.item)) or (GetItemCount and Plain(GetItemCount(t.item)))
+    return (n or 0) > 0
+  end
+  if C_SpellBook and C_SpellBook.IsSpellKnown then local ok, k = pcall(C_SpellBook.IsSpellKnown, t.spell); if ok and k then return true end end
+  if IsSpellKnown then local ok, k = pcall(IsSpellKnown, t.spell); return ok and k or false end
+  return false
+end
+local function Stocked(t)
+  for item, count in pairs(t.reagents or EMPTY) do
+    local n = C_Item and C_Item.GetItemCount and Plain(C_Item.GetItemCount(item)) or (GetItemCount and Plain(GetItemCount(item)))
+    if (n or 0) < count then return false end
+  end
+  return true
+end
+-- seconds until it can be cast (0: now), nil while the game keeps it to itself
+local function CooldownLeft(t)
+  local start, duration
+  if t.item then
+    local get = (C_Item and C_Item.GetItemCooldown) or (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+    if get then local ok, a, b = pcall(get, t.item); if ok then start, duration = a, b end end
+  elseif C_Spell and C_Spell.GetSpellCooldown then
+    local ok, info = pcall(C_Spell.GetSpellCooldown, t.spell)
+    if ok and type(info) == "table" then start, duration = info.startTime, info.duration end
+  end
+  start, duration = Plain(start), Plain(duration)
+  if not (start and duration) then return nil end
+  if start > 0 and duration > GCD then return math.max(0, start + duration - GetTime()) end
+  return 0
+end
+local function CastTime(t)
+  if C_Spell and C_Spell.GetSpellInfo then
+    local ok, info = pcall(C_Spell.GetSpellInfo, t.spell)
+    local cast = ok and type(info) == "table" and Plain(info.castTime)
+    if cast and cast > 0 then return cast end
+  end
+  return t.cast or 10000
+end
+function Travel.Teleports(now)
+  local places, ready = {}, {}
+  if ns.db.routeHearth == false then return places, ready end
+  local hearth = ns.HearthSpot and ns.HearthSpot()
+  for _, t in ipairs(R.Teleports or EMPTY) do
+    local to = t.to or (t.bind and hearth)
+    if to and Known(t) then
+      places[#places + 1] = { map = to.map, x = to.x, y = to.y, z = to.z, label = t.bind and hearth and hearth.name or nil,
+        bind = t.bind, spell = t.spell, item = t.item, cast = CastTime(t) }
+      local left = Stocked(t) and CooldownLeft(t)
+      if left then ready[#places] = now + left * 1000 end
+    end
+  end
+  return places, ready
+end
+
 local lastSpeed = 7
 function Travel.Speed()
   if GetUnitSpeed then
@@ -91,7 +153,12 @@ function Travel.Plan(from, to, done)
   local my = seq
   local faction = UnitFactionGroup and UnitFactionGroup("player") or nil
   local class = UnitClass and select(2, UnitClass("player")) or nil
-  local places = Planner.Places({ docks = R.Docks, taxiNodes = R.TaxiNodes, portals = R.Portals, faction = faction, class = class })
+  local Timetable = R.Timetable
+  local clock = Timetable and Timetable.NowMs or function() return GetTime() * 1000 end
+  local teleports, teleportReady = Travel.Teleports(clock())
+  local anchors = Timetable and Timetable.Anchors() or EMPTY
+  local places = Planner.Places({ docks = R.Docks, taxiNodes = R.TaxiNodes, portals = R.Portals, faction = faction, class = class,
+    teleports = teleports })
   local batches, exact, failed = {}, {}, nil
   local known = Travel.Known()
   local routes = RoutesFor(faction)
@@ -129,10 +196,10 @@ function Travel.Plan(from, to, done)
     end
     local options = {
       class = class, faction = faction, otherFaction = false,
-      from = from, to = to, now = GetTime() * 1000, walkSpeed = Travel.Speed(),
-      taxiKnown = known, anchors = EMPTY,
+      from = from, to = to, now = clock(), walkSpeed = Travel.Speed(),
+      taxiKnown = known, anchors = anchors,
       docks = R.Docks, routes = routes, taxiNodes = R.TaxiNodes, taxiPaths = R.TaxiPaths, portals = R.Portals,
-      teleports = EMPTY, teleportReady = EMPTY, partyPortals = EMPTY,
+      teleports = teleports, teleportReady = teleportReady, partyPortals = EMPTY,
       landmasses = R.Landmasses, baked = R.Walks,
       walks = walks, exactMaps = exact, cache = cache,
     }
@@ -268,6 +335,11 @@ function Travel.LegText(leg, nextLeg, label)
     return string.format(L["Fly to %s"], Travel.TaxiName(leg.to.id))
   elseif mode == "lift" then
     return string.format(L["Ride the lift (%s)"], Travel.DockName(leg.to.id))
+  elseif mode == "teleport" then
+    local t = leg.teleport or EMPTY
+    if t.bind then return string.format(L["Hearthstone to %s"], t.label or (leg.to and leg.to.label) or L["your inn"]) end
+    local name = C_Spell and C_Spell.GetSpellName and Plain(C_Spell.GetSpellName(t.spell)) or (GetSpellInfo and Plain(GetSpellInfo(t.spell)))
+    return string.format(L["Cast %s"], name or L["your teleport"])
   elseif mode == "portal" or mode == "passage" then
     local portal = R.Portals[leg.portal]
     return string.format(L["Go through the %s"], portal and portal.name or L["portal"])
@@ -301,8 +373,11 @@ function Travel.Steps(legs, label)
     elseif leg.mode ~= "walk" then
       line = line .. ", " .. Clock(leg.arrive - leg.depart)
       local route = leg.route and R.Routes[leg.route]
-      if route and leg.mode ~= "lift" and (leg.wait or 0) > 0 then
-        line = line .. " " .. string.format(L["(one leaves about every %s)"], Clock(route.period))
+      if leg.mode == "teleport" and (leg.wait or 0) > 1000 then
+        line = line .. " " .. string.format(L["(ready in %s)"], Clock(leg.wait))
+      elseif route and leg.mode ~= "lift" and (leg.wait or 0) > 0 then
+        if leg.estimated then line = line .. " " .. string.format(L["(one leaves about every %s)"], Clock(route.period))
+        else line = line .. " " .. string.format(L["(leaves in %s)"], Clock(leg.wait)) end
       end
     end
     out[#out + 1] = line

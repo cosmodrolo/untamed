@@ -279,7 +279,7 @@ TripTick = function(r, map, x, y, now)
     elseif not r.aboard and not Near(leg.from, map, x, y, 120) and now - r.legAt > 10 then Replan(r) end
   else
     -- a boat, zeppelin, the tram, a portal: done when you're at its far end
-    local reach = (leg.mode == "portal" or leg.mode == "passage") and 120 or 50
+    local reach = (leg.mode == "portal" or leg.mode == "passage") and 120 or (leg.mode == "teleport" and 200) or 50
     if Near(leg.to, map, x, y, reach) then NextLeg(r)
     elseif map ~= leg.from.map and map ~= leg.to.map and now - r.legAt > 8 then r.legs = nil; Replan(r) end
   end
@@ -375,7 +375,17 @@ function Routes.Guide()
   if leg.mode ~= "walk" then
     local way = leg.route and R.Routes[leg.route]
     if r.flew then g.line = string.format(L["Flying to %s"], Travel.TaxiName(leg.to.id))
-    elseif way and leg.mode ~= "lift" then g.wait = string.format(L["one leaves about every %s"], Travel.Clock(way.period)) end
+    elseif leg.mode == "teleport" then
+      -- (the arrow has nothing to point at: cast it where you stand)
+      g.east, g.north, g.dist = nil, nil, nil
+      local left = leg.ready and R.Timetable and (leg.ready - R.Timetable.NowMs()) or 0
+      g.wait = left > 1000 and string.format(L["ready in %s"], Travel.Clock(left)) or L["use it now"]
+    elseif way and leg.mode ~= "lift" then
+      -- a timed route: its real next departure, counted down
+      local departIn = R.Timetable and leg.boarding and R.Timetable.DepartIn(leg.route, leg.boarding)
+      if departIn then g.wait = string.format(L["leaves in %s"], Travel.Clock(departIn))
+      else g.wait = string.format(L["one leaves about every %s"], Travel.Clock(way.period)) end
+    end
   end
   return g
 end

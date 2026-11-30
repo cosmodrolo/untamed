@@ -45,6 +45,10 @@ MOCK = r"""
 -- a small stand-in for the game and for Untamed's core, for Routes.lua and Draw.lua
 NOW, POS, LINES = 0, { -10628.9, 1036.7, 0 }, {}
 function GetTime() return NOW end
+function GetServerTime() return 1800000000 + math.floor(NOW) end
+UntamedDB = {}
+BAGS = {}
+C_Item = { GetItemCount = function(id) return BAGS[id] or 0 end, GetItemCooldown = function() return 0, 0, 1 end }
 function UnitPosition() return POS[1], POS[2], 0, POS[3] end
 ONTAXI, CHAT = false, {}
 function UnitOnTaxi() return ONTAXI end
@@ -86,8 +90,8 @@ end
 function SHOWN_LINES() local n = 0 for _, l in ipairs(LINES) do if l.shown then n = n + 1 end end return n end
 """
 t0 = time.time()
-for line in open(os.path.join(mod, "Files.txt")).read().split() + ["Travel.lua", "Routes.lua", "Draw.lua"]:
-    if line == "Travel.lua": lua.execute(MOCK)
+for line in open(os.path.join(mod, "Files.txt")).read().split() + ["Timetable.lua", "Travel.lua", "Routes.lua", "Draw.lua"]:
+    if line == "Timetable.lua": lua.execute(MOCK)
     path = os.path.join(mod, line.replace("\\", os.sep))
     G.LOAD(open(path, encoding="latin-1", newline="").read(), "@" + line)
 print("loaded in %.1fs" % (time.time() - t0))
@@ -185,12 +189,34 @@ TRIPS = [
     ("Menethil -> Feathermoon", (0, -3792, -783, 1, -4370, 3340), ["Take the boat to Theramore", "Fly to Feathermoon"]),
     ("short hop in Elwynn", (0, -9464.0, 62.0, 0, -9300.0, 300.0), ["On foot to"]),
 ]
+# the Hearthstone: bound in Stormwind, standing in Menethil Harbor, going to Stormwind
+lua.execute(r"""
+function HEARTH(on)
+  BAGS[6948] = on and 1 or nil
+  UntamedNS.HearthSpot = function() return on and { name = "Stormwind City", map = 0, x = -8867.8, y = 673.7 } or nil end
+end
+function TIMED(on)
+  UntamedDB.routeAnchors = {}
+  if on then for id in pairs(NS.Routes) do UntamedDB.routeAnchors[id] = { epoch = 0, seen = 1 } end end
+end
+""")
+TRIPS.append(("Hearth: Menethil -> Stormwind", (0, -3792, -783, 0, -8832.8, 478.6), ["Hearthstone to Stormwind City"]))
+TRIPS.append(("Hearth: Auberdine -> Stormwind", (1, 6343, 561, 0, -8832.8, 478.6), ["Hearthstone to Stormwind City"]))
 for name, args, want in TRIPS:
+    G.HEARTH(name.startswith("Hearth:"))
     t = time.time()
     res, frames = G.PLAN(*args, name.split(" -> ")[-1])
     ok = all(w in res for w in want) and ("short" not in name or ";" not in res)
     if not ok: bad += 1
     print("%-26s %s  [%d frames, %.1fs]%s" % (name, res, frames, time.time() - t, "" if ok else "   <-- expected " + ", ".join(want)))
+G.HEARTH(False)
+# a boat Untamed has timed: the trip waits for its real departure
+G.TIMED(True)
+res, frames = G.PLAN(0, -3792, -783, 1, -4370, 3340, "Feathermoon")
+ok = "(leaves in" in res or "Take the boat to Theramore, " in res
+print("%-26s %s%s" % ("timed: Menethil -> Feathermoon", res, "" if ok else "   <-- expected a timed boat"))
+if not ok: bad += 1
+G.TIMED(False)
 
 # following a trip: Auberdine to Ironforge, moved along leg by leg
 lua.execute(r"""

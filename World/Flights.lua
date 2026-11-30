@@ -20,11 +20,15 @@ local function Scan()
   cdb.flights, cdb.flightsSeen = cdb.flights or {}, cdb.flightsSeen or {}
   local count = NumTaxiNodes() or 0
   local learned = 0
+  -- (for the flight timer: which flight master each button of this map is, and where you stand)
+  ns.taxiSlots, ns.taxiHere = {}, nil
   for _, node in ipairs(nodes) do
     local id, slot = node.nodeID, node.slotIndex
     if type(id) == "number" and type(slot) == "number" and slot >= 1 and slot <= count then
       cdb.flightsSeen[id] = true
+      ns.taxiSlots[slot] = id
       local kind = TaxiNodeGetType(slot)
+      if kind == "CURRENT" then ns.taxiHere = id end
       if kind == "CURRENT" or kind == "REACHABLE" then
         if not cdb.flights[id] then learned = learned + 1 end
         cdb.flights[id] = true

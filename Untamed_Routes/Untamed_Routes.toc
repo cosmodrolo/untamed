@@ -79,6 +79,7 @@ Data\Transports.lua
 Data\Taxi.lua
 Data\Portals.lua
 Data\Walks.lua
+Data\Teleports.lua
 Engine\Model.lua
 Engine\Savings.lua
 Engine\PlanBounds.lua
@@ -87,6 +88,7 @@ Engine\PathCeiling.lua
 Engine\PathGrid.lua
 Engine\Path.lua
 Engine\PathJobs.lua
+Timetable.lua
 Travel.lua
 Routes.lua
 Draw.lua

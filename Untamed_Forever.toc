@@ -15,6 +15,7 @@ Core\Init.lua
 Data\Forever.lua
 Data\Beasts_ForeverNew.lua
 Data\Names_Forever.lua
+Data\FlightTimes_Forever.lua
 Data\Search_Forever.lua
 Data\Hunter_Forever.lua
 Hunter\GearLive.lua
@@ -61,6 +62,8 @@ World\Books.lua
 World\Chests.lua
 World\ProfRecorder.lua
 World\Flights.lua
+World\Hearth.lua
+World\FlightTimer.lua
 Map\OpenMap.lua
 Core\Doctor.lua
 Hunter\Character.lua

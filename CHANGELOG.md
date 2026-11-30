@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.59.0
+- Routes: your **Hearthstone**. When hearthing gets you there sooner, the trip starts with "Hearthstone to <your inn>" (and says so if it's still on cooldown). Untamed learns where your Hearthstone takes you when you set it at an inn or use it once; until then it isn't used. A mage's or druid's teleports count too. Off: Settings, Map and minimap, "Hearthstone and teleports on routes".
+- Routes: **boat, zeppelin, lift and tram timetables**. Once you've ridden a route, Untamed knows its schedule (a chat line says so), and trips wait for its real next departure: "Take the boat to Theramore, 2 min (leaves in 4 min)", with the arrow counting down "leaves in ...". Untimed routes still count half their loop. If Shortest Path Forever is on, its timings are used too.
+- **Flight timer**: while you're on a flight path, a small bar near the top of the screen says where you're flying and how long is left, with a progress line. Times start from measured flight times and every flight you finish is timed, so the next one between the same two flight masters is exact. Off: Settings, Map and minimap, "Flight timer".
+- Routes data updated to Shortest Path Forever 1.51.2.
+
 ## v2.58.2
 - Items Untamed recorded at a vendor or from a drop before the game had their name (shown as "item 17714" on the Gear Plan) now show their real name as soon as the game has it, on the Gear Plan, the Gear page and the item page.
 
