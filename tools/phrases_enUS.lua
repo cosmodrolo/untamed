@@ -62,6 +62,7 @@ L["(raid)"] = true
 L["(ready in %s)"] = true
 L["(ready)"] = true
 L["(showing %d)"] = true
+L["(specialty only)"] = true
 L["/untamed  open the window   |  /untamed plan, browse, care, settings  open a tab"] = true
 L["/untamed advice  what the quest reward box saw lately, and which addon took a reward for you"] = true
 L["/untamed alerts  toggle zone alerts   |  /untamed minimap  toggle the minimap button"] = true
