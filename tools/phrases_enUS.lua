@@ -427,6 +427,7 @@ L["Found it! Right-click to stop."] = true
 L["Freezes one mob."] = true
 L["Gear"] = true
 L["Gear Plan"] = true
+L["Gear check: %d worn and %d carried pieces written down. Type /reload so they're saved for Claude to read."] = true
 L["Gear scored so far: %d more items; %d still to look at (a few a second)."] = true
 L["Gear, spells and talents"] = true
 L["Get: "] = true
