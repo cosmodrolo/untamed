@@ -208,9 +208,9 @@ ev:SetScript("OnEvent", function() if active then Stop() end end)
 -- windows made later (the loot card on the first loot, the dungeon map module): hooked once they exist
 ns.On("LOGIN", function()
   C_Timer.After(3, HookAll)
-  C_Timer.NewTicker(5, function(t)
+  local function Again()
     HookAll()
-    for _, e in ipairs(FRAMES) do if not hooked[e[1]] then return end end
-    t:Cancel()
-  end)
+    for _, e in ipairs(FRAMES) do if not hooked[e[1]] then C_Timer.After(5, Again) return end end
+  end
+  C_Timer.After(5, Again)
 end)
