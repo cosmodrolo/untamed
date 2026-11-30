@@ -19,6 +19,7 @@ MODULES=$(ls -d Untamed_*/ | tr -d /)
 echo "== checks"
 python3 tests/run.py | grep -c PASS | grep -qx 7 || { echo "tests/run.py: not 7 PASS"; exit 1; }
 python3 tools/check_globals.py
+python3 tests/prof_plan.py | tail -1 | grep -qx PASS || { echo "tests/prof_plan.py failed"; exit 1; }
 python3 tools/extract_strings.py >/dev/null
 git diff --quiet -- tools/phrases_enUS.lua || echo "note: tools/phrases_enUS.lua changed, commit it"
 

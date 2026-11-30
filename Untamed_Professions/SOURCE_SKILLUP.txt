@@ -1,0 +1,4 @@
+Data/Thresholds.lua, Data/Trainer.lua and Data/Vendor.lua come from SkillUp Forever 1.15.6 by cjber
+(https://github.com/cjber/skillup-forever, GPL-3.0-or-later), made by tools/port_skillup.py.
+Do not edit them by hand: run the tool again on a newer SkillUp Forever.
+THIRD_PARTY_SKILLUP.md is its own list of sources for that data.

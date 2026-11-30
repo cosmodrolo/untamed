@@ -72,6 +72,9 @@ local function ScanRecipes()
       local name = type(info) == "table" and Plain(info.name)
       if name and not info.isDummyRecipe and not info.isGatheringRecipe and not info.isRecraft then
         local r = { n = name, l = info.learned and 1 or nil, d = Plain(info.relativeDifficulty), u = Plain(info.numSkillUps), i = Plain(info.icon) }
+        -- the skill at which it turns grey, as the game has it (the leveling plan trusts this over its own table)
+        local grey = Plain(info.maxTrivialLevel)
+        if type(grey) == "number" and grey > 0 then r.g = grey end
         local okS, sch = pcall(T.GetRecipeSchematic, rid, false)
         if okS and type(sch) == "table" then
           r.o, r.q = Plain(sch.outputItemID), Plain(sch.quantityMin)

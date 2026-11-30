@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.56.0
+- Professions: a **Leveling plan** (the page now opens on it). From your skill now to the top it lists, stretch by stretch, which recipe to craft, about how many times and what that costs, with the trainer visits in the right place ("See a trainer: Artisan" as soon as your skill allows it, recipes to learn first shown in orange). The first row is the whole plan: every material for all of it, how many you already have, what is still to buy and what that costs.
+- How it stays accurate: your recipes, their materials and which ones you know are read from your game; the skill at which each recipe turns yellow, green and grey comes from this game build's own tables (WoW Forever moved many of them from the old Classic numbers, which is why older guides send you wrong); and the page tells you how many of your known recipes show, in your game, the colour those numbers say they should. What a trainer you've talked to offered (skill, price) is used over any table.
+- Every recipe's page now shows its levels: "orange to 214, yellow to 224, green to 234, grey from 235".
+- Prices: materials vendors always stock (thread, dye, vials, flux) at the vendor's price, everything else at Auctionator's last price. Leather, cloth and ore are no longer priced from a vendor who only has a few.
+- Recipes you don't know that come from drops, vendors, quests or reputation aren't planned with (the page says how many); learn one and it is taken in. Counts are averages: a yellow or green recipe doesn't give a point every time.
+- The recipe levels, trainer tables and vendor material list are SkillUp Forever's data by cjber (GPL), carried unchanged; the plan and the page are Untamed's own.
+
 ## v2.55.2
 - Fixed: Window and info bar (under the cog, top right) was still an empty page. The page was being built hidden and never shown.
 - The Quality of Life tab has no star in front of it any more; like the other tabs it is just its name. Only the settings cog keeps its picture.

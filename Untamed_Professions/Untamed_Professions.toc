@@ -8,6 +8,10 @@
 ## LoadOnDemand: 1
 ## IconTexture: Interface\AddOns\Untamed\Media\Icon
 ## Category: Hunter
-## X-License: GPL-3.0
+## X-License: GPL-3.0-or-later
 
+Data\Thresholds.lua
+Data\Trainer.lua
+Data\Vendor.lua
+Plan.lua
 Professions.lua
