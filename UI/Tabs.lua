@@ -38,9 +38,8 @@ do
     page.empty = page:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     page.empty:SetPoint("CENTER")
     page.empty:SetText(L["Summon your pet to see its care info."])
-    local body = CreateFrame("Frame", nil, page)
-    body:SetAllPoints()
-    page.body = body
+    local body, fit = ns.ScrollBody(page)
+    page.body, page.fit = body, fit
     page.box = ns.MakeModelBox(body, 210)
     page.box:SetPoint("TOPLEFT", 12, -12)
     page.name = body:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
@@ -101,6 +100,7 @@ do
       end
     end
     page.level:SetText(table.concat(lines, "\n"))
+    page.fit()
   end
   ns.RegisterTab("care", L["Pet Care"], Build, Refresh)
 end

@@ -295,7 +295,7 @@ local function Refresh()
         if name then
           rows[#rows + 1] = { 0, ns.ItemIcon(id), C.GREY .. L["Worn: "] .. "|r" .. ns.QualityColor(id) .. name .. "|r",
             C.GREY .. G.WornAt(inv) .. "|r", click(id), j:RowHover(id) }
-          keys[#rows] = id; order[#order + 1] = id
+          keys[#rows] = id
         elseif inv == e.s[2] then
           rows[#rows + 1] = { 0, nil, C.GREY .. L["Nothing worn"] .. "|r", "" }
         end

@@ -321,8 +321,8 @@ do
     local nextM
     for _, m in ipairs(ns.BookMilestones) do if done < m[1] then nextM = m break end end
     local lib = ns.Librarians[MyFaction()]
-    add(0, ns.Icon("INV_Misc_Book_11"), string.format(L["%d of %d handed in"], done, total) .. (bags > 0 and (C.GREEN .. string.format(L["   %d in your bags"], bags) .. "|r") or ""),
-      C.GREY .. (nextM and string.format(L["next reward at %d"], nextM[1]) or L["all rewards earned"]) .. "|r",
+    add(0, ns.Icon("INV_Misc_Book_11"), string.format(L["%d of %d handed in"], done, total),
+      (bags > 0 and (C.GREEN .. string.format(L["%d in bags"], bags) .. "|r   ") or "") .. C.GREY .. (nextM and string.format(L["next reward at %d"], nextM[1]) or L["all rewards earned"]) .. "|r",
       function() ns.LibrarianArrow() end,
       { L["Library books"], string.format(L["Hand them in one at a time to %s (%s)."], lib.name, lib.where),
         L["Rewards at 10, 20 and 25 books."], L["Click for an arrow to the librarian."] }, { header = true })

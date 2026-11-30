@@ -10,7 +10,7 @@ ns.RegisterModulePage("dungeonmap", "Untamed_Dungeons", L["Dungeon Map"], "world
   L["Rooms, bosses and the entrance of each dungeon, and where you are inside"])
 
 ns.RegisterModulePage("professions", "Untamed_Professions", L["Professions"], "world", 0.6, "Trade_BlackSmithing",
-  L["The cheapest skill-ups right now, what each recipe takes and costs, and where the trainers are"])
+  L["Your leveling plan to the top, what each recipe takes and costs, and where the trainers are"])
 
 -- load a module now (for its slash commands and windows); true when it's loaded
 function ns.LoadModule(addon)

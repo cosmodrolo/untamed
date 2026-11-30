@@ -197,6 +197,7 @@ end
 local CHILD_W = 770          -- scroll child inside the right frame (body 814 - margins - scroll bar; ht6: +16)
 local ROW_W = CHILD_W - 8
 local function createQoLPanel(parent)
+  local ns_untamed = _G.UntamedNS
   local Q = FLT.QoL
   local panel = CreateFrame("Frame", nil, parent)
   UI.PlacePanel(panel, parent)
@@ -206,6 +207,8 @@ local function createQoLPanel(parent)
   local nav, navTop = UI.SideNav(panel, -74, "emblem_qol", L["Quality of Life"]) -- ht8: the same side list in every tab
   local body = CreateFrame("Frame", nil, panel)
   body:SetPoint("TOPLEFT", 182, -74); body:SetPoint("BOTTOMRIGHT", -8, 4)
+  -- Untamed: the same dark page behind the switches as Untamed's own pages (it was see-through to the game)
+  if ns_untamed and ns_untamed.Skin and ns_untamed.Theme then ns_untamed.Skin(body, ns_untamed.Theme.deep, 0.92, ns_untamed.Theme.line, 0.6) end
 
   -- header of the right side: icon, group name, one line about it, search (UI.PageHeader, shared with Dungeons / Hunter Pets)
   local onSearch -- below
@@ -324,6 +327,9 @@ local function createQoLPanel(parent)
     refreshers[#refreshers + 1] = function() cb:SetChecked(get()) end
     if r.tip then hint(cb, r.name, r.tip, r.label) end
     g.cat.checks[#g.cat.checks + 1] = get
+    local owner = r.ownerRow or r
+    owner.gets = owner.gets or {}
+    owner.gets[#owner.gets + 1] = get
     if key then
       if newTag(r, cb, key, 4) then g.cat.new = true end
       if PREVIEWS[key] then -- small preview button behind the name for features with a picture
@@ -356,6 +362,7 @@ local function createQoLPanel(parent)
     h.name, h.tip = b[1], b[3]
     if b[3] then hint(h, b[1], b[3], h.label) end
     r.find = r.find .. " " .. findText(b[1], b[2], b[3])
+    h.ownerRow = r
     switch(h, g, b[4])
     return r
   end
@@ -1009,9 +1016,53 @@ local function createQoLPanel(parent)
 
   ---------------------------------------------------------------------------------------------------
 
+  -- Untamed: switches for features that are no longer in Untamed (OneForAll's dungeon, recipe, guild, map and
+  -- spellbook features, its own alerts that Untamed has replaced) are taken out; a group or a whole section left
+  -- empty goes with them.
+  local GONE_CATS = { guild = true, map = true, spells = true }
+  local GONE = {}
+  for _, label in ipairs({ "Dungeon tracker", "Cheap Upgrade Scan button", "Best sell price on rewards", "Quest marks on nameplates",
+    "Boss drops", "Gear Value", "Disenchant value", "Recipes: who knows it", "Quests on NPCs",
+    "Share recipes with other OneForAll users", "Nearby Library Book alerts", "Not while flying", "Pet ability alerts (Hunter)",
+    "Also lower ranks", "Quest share popup in dungeons", "Flight times" }) do GONE[label] = true end
+  do
+    local keep = {}
+    for _, cat in ipairs(cats) do
+      if not GONE_CATS[cat.key] then
+        local groups, checks = {}, {}
+        for _, gr in ipairs(cat.groups) do
+          local rows, cut = {}, false
+          for _, r in ipairs(gr.rows) do
+            -- (rows indented under one that's gone belong to it: "Gear Value shows", "Kept ranks")
+            if GONE[r.name] then cut = true; r:Hide()
+            elseif cut and (r.indent or 0) > 0 then r:Hide() -- goes with the one above
+            else
+              cut = false
+              rows[#rows + 1] = r
+              for _, get in ipairs(r.gets or {}) do checks[#checks + 1] = get end
+            end
+          end
+          gr.rows = rows
+          if #rows > 0 then groups[#groups + 1] = gr else gr.title:Hide(); gr.title.divider:Hide() end
+        end
+        cat.groups, cat.checks = groups, checks
+        if #groups > 0 then keep[#keep + 1] = cat end
+      end
+      if not keep[#keep] or keep[#keep] ~= cat then -- a section that goes: hide what it built
+        cat.title:Hide(); cat.title.divider:Hide()
+        for _, gr in ipairs(cat.groups) do gr.title:Hide(); gr.title.divider:Hide(); for _, r in ipairs(gr.rows) do r:Hide() end end
+      end
+    end
+    for i = #cats, 1, -1 do cats[i] = nil end
+    for i, cat in ipairs(keep) do cats[i] = cat end
+  end
+
   -- left: one button per group with "on / switches"
   local navButtons = {}
   local function selectCat(key)
+    local found
+    for _, c in ipairs(cats) do if c.key == key then found = true end end
+    if not found then key = cats[1].key end -- a section that's gone (or a typo) opens the first one
     current = key
     for _, b in ipairs(navButtons) do b:SetActive(b.key == key) end
     layout()

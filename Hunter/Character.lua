@@ -143,6 +143,10 @@ do
           for _, e in ipairs(byLevel[lvl]) do SpellRow(e, lvl) end
         end
       end
+      if missingNow == 0 and shown == 0 then
+        add(14, nil, C.GREEN .. L["You know every hunter spell for your level."] .. "|r", "")
+        add(14, nil, C.GREY .. L["Pick \"Every level, 1 to 60\" above to see them all."] .. "|r", "")
+      end
       local skipped = {}
       for _, lvl in ipairs(levels) do
         if lvl <= playerLevel then

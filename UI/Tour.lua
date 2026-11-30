@@ -59,7 +59,7 @@ local function Stops()
   -- the Quality of Life tab, group by group
   local K = ns.Kit
   if K and K.OpenPanel then
-    for _, cat in ipairs({ "iface", "loot", "quests", "tips", "social", "guild", "map", "frames", "spells", "alerts", "misc" }) do
+    for _, cat in ipairs({ "iface", "loot", "quests", "tips", "social", "frames", "alerts", "misc" }) do
       add(L["Quality of Life"] .. " > " .. cat, function()
         K:OpenPanel("qol")
         if K.UI and K.UI.QoLSelect then K.UI.QoLSelect(cat) end

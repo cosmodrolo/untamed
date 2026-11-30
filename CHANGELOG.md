@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.56.3
+- Layout cleanup after a look at every page (`/ut tour`):
+  - Pages that ran off the bottom of the window (Abilities' "Good to know", the Pet Care zone list) now scroll, and open at the top when you pick something else.
+  - The feed button on Pet Care is in Untamed's look instead of the game's red button.
+  - The "Click a beast..." hint along the bottom shows on the Bestiary only.
+  - Spells at level 60 no longer opens empty: it says you know every spell for your level and how to see them all.
+  - Gear Plan opens on your first upgrade, not on an item you already wear with empty fields.
+  - Library: the header is no longer cut off (the count in your bags moved to the right side).
+  - Professions: shorter subtitle, and the view menu shows the view you picked.
+  - Quality of Life has a solid page behind its switches (the game showed through), and switches for features that aren't in Untamed are gone (dungeon tracker, cheap upgrade scan, best sell price, quest marks on nameplates, boss drops, Gear Value, disenchant value, recipe sharing and "who knows it", quests on NPCs, Library Book alerts, pet ability alerts, quest share popup, flight times), with the Guild, Map and Spells sections that had nothing left.
+  - Settings > Window: the dungeon section, "Tell me about new versions", "Noteworthy changes" and "Welcome setup" are gone (nothing behind them any more).
+
 ## v2.56.2
 - Every tab is the same size now: Quality of Life no longer opens smaller than the others.
 - `/ut tour`: takes a screenshot of every page of the window, one after the other (about a minute and a half; each picture says at the top which page it is). For checking the layout of the whole add-on in one go. `/ut tour stop` ends it.

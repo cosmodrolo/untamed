@@ -143,6 +143,14 @@ function ns.CreateFeedButton(parent, name, w, h)
   local b = CreateFrame("Button", name, parent, "SecureActionButtonTemplate,UIPanelButtonTemplate")
   b:SetSize(w or 150, h or 22)
   b:RegisterForClicks("AnyUp", "AnyDown")
+  -- Untamed's button look, not the game's red one (only the art changes; it's built out of a fight)
+  for _, k in ipairs({ "Left", "Middle", "Right", "LeftSeparator", "RightSeparator" }) do local t = b[k]; if type(t) == "table" and t.SetAlpha then t:SetAlpha(0) end end
+  for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture" }) do
+    local t = b[get] and b[get](b)
+    if type(t) == "table" and t.SetAlpha then t:SetAlpha(0) end
+  end
+  if ns.Skin and ns.Theme then ns.Skin(b, ns.Theme.accent, 1, ns.Theme.accent, 1, 0.12) end
+  if b.SetNormalFontObject and _G.UntamedFontOnAmber then b:SetNormalFontObject(_G.UntamedFontOnAmber); b:SetHighlightFontObject(_G.UntamedFontOnAmber) end
   b.food = false
   local minW = w or 150
   if ns.OneLine then ns.OneLine(b:GetFontString()) end

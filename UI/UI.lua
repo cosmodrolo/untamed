@@ -524,6 +524,37 @@ function ns.MakeButton(parent, text, w, onClick, plain)
   return b
 end
 
+-- The right side of a page as a scrolling area: content taller than the page scrolls (mouse wheel, the thin bar)
+-- instead of running past the page's bottom edge. Returns the body to build on and Fit(), which measures what's
+-- shown and sets the height (call it after filling the page; it also runs a moment later, once text has laid out).
+function ns.ScrollBody(page)
+  local scroll = ns.MakeScroll(page, 0, 0, -2, 2)
+  local body = CreateFrame("Frame", nil, scroll)
+  body:SetSize(400, 400)
+  scroll:SetScrollChild(body)
+  local function Fit()
+    local w = scroll:GetWidth()
+    if type(w) == "number" and w > 10 then body:SetWidth(w) end
+    local top = body:GetTop()
+    local h = scroll:GetHeight()
+    if not top or type(h) ~= "number" then return end
+    local low = top
+    local function look(x)
+      if x and x.IsShown and x:IsShown() and x.GetBottom then
+        local b = x:GetBottom()
+        if type(b) == "number" and b < low then low = b end
+      end
+    end
+    for _, r in ipairs({ body:GetRegions() }) do look(r) end
+    for _, c in ipairs({ body:GetChildren() }) do look(c) end
+    body:SetHeight(math.max(h, top - low + 16))
+    if scroll.Sync then scroll.Sync() end
+  end
+  scroll:SetScript("OnSizeChanged", function() Fit() end)
+  local function Later() Fit(); if C_Timer and C_Timer.After then C_Timer.After(0, Fit) end end
+  return body, Later, function() scroll:SetVerticalScroll(0) end
+end
+
 -- A dark box with a slowly turning 3D model, for journal pages. box:Beast(npcId, icon) shows a
 -- creature, box:Unit("pet", icon) a unit; the icon stands in while the game has no model to show
 -- (the first look at a beast comes up empty: it asks again until it's there).
@@ -619,9 +650,9 @@ function ns.MakeJournal(panel, emptyText)
   j.empty:SetPoint("CENTER")
   j.empty:SetWidth(300)
   j.empty:SetText(emptyText or "")
-  local body = CreateFrame("Frame", nil, page)
-  body:SetAllPoints()
-  j.body = body
+  -- (the page scrolls when what it says is longer than the page)
+  local body, fit, toTop = ns.ScrollBody(page)
+  j.body, j.Fit = body, fit
   j.box = ns.MakeModelBox(body, 210)
   j.box:SetPoint("TOPLEFT", 12, -12)
   j.name = body:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
@@ -693,11 +724,14 @@ function ns.MakeJournal(panel, emptyText)
     elseif (i - 1) % 2 == 0 then r.bg:SetColorTexture(1, 1, 1, 0.04); r.bg:Show()
     else r.bg:Hide() end
   end
+  local shownKey
   local function Fill()
     local has = j.selected ~= nil
     j.empty:SetShown(not has)
     body:SetShown(has)
+    if shownKey ~= j.selected then shownKey = j.selected; toTop() end
     if has and j.onSelect then j.onSelect(j.selected) end
+    fit()
   end
   function j:Select(key)
     if j.selected == key then return end
@@ -1674,8 +1708,9 @@ function ns.UI_Refresh()
     statusText:SetText(C.ORANGE .. L["Tip: open Beast Training once so Untamed knows which ranks you already have."] .. "|r")
   else
     local fl = ns.Pins_GetFocusLabel()
+    local beasts = activeTab and tabs[activeTab] and tabs[activeTab].meta.sec == "bestiary"
     statusText:SetText(fl and (C.GOLD .. L["Map focus: "] .. "|r" .. fl .. C.GREY .. L["   (/untamed clear to reset)"] .. "|r")
-      or (C.GREY .. L["Click a beast for an arrow and map pins. Right-click opens the map."] .. "|r"))
+      or (beasts and (C.GREY .. L["Click a beast for an arrow and map pins. Right-click opens the map."] .. "|r") or ""))
   end
   local tab = activeTab and tabs[activeTab]
   if tab and tab.panel and tab.refresh then tab.refresh(tab.panel, t) end

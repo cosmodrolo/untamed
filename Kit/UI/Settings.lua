@@ -166,6 +166,8 @@ local function createSettingsPanel(parent)
       if (d.minLevel or 0) >= br.min and (d.minLevel or 0) <= br.max then used[br.id] = true end
     end
   end
+  -- Untamed: the dungeon list these switches were for is gone (its dungeon pages are Untamed's own)
+  if FLT.DUNGEONS then
   local dun = section(1, L["Dungeons | Raids"], "Interface\\Icons\\INV_Misc_Map_01")
   -- Left: the level brackets one below the other. Right: the other switches.
   local left, right = {}, {}
@@ -194,12 +196,11 @@ local function createSettingsPanel(parent)
     dun:nextRow()
   end
   dun:finish()
+  end
 
   -- RIGHT COLUMN ---------------------------------------------------------------
   local gen = section(2, L["General"], "Interface\\Icons\\INV_Misc_Gear_01")
-  gen:check(L["Tell me about new versions"], L["Prints a short note in the chat when another OneForAll user (guild, group or recipe sharing) runs a newer version."],
-    function() return db().versionNotice ~= false end,
-    function(v) db().versionNotice = v end); gen:nextRow()
+  -- Untamed: no "tell me about new versions" (nothing sends it any more)
   -- "Share recipes with other OneForAll users" moved to Quality of Life > Social (6.1.0, user 03.11.)
   -- the language (6.2.0, user 07.11.: a drop-down with every language, in every client, default English; a change
   -- offers a reload in a popup)
@@ -243,11 +244,8 @@ local function createSettingsPanel(parent)
   end)
   rb:SetScript("OnLeave", function() GameTooltip:Hide() end)
   -- next to it by the real width (GoldButton grows with its text: German ran into it, user 07.11.)
-  win:button(L["Noteworthy changes"], 160, function() if FLT.ShowNews then FLT.ShowNews() end end, (rb:GetWidth() or 180) + 12)
   win:nextRow()
-  -- the welcome setup again (5.7.3, user 27.10.)
-  local sb = win:button(L["Welcome setup"], 180, function() if FLT.ShowWelcome then FLT.ShowWelcome() end end)
-  win:nextRow()
+  -- Untamed: "Noteworthy changes" and "Welcome setup" are gone with the windows they opened
   -- window opacity (backgrounds only, applies at once)
   local function opacityRow(label, tip, minV, get, set)
     local box = win.box
