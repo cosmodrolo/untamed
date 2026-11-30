@@ -87,7 +87,18 @@ do
       local ok, f = pcall(kitCreate, panel)
       if not ok or not f then ns.Print("Window settings: " .. tostring(f)) return end
       kitPanel = f
-      f:ClearAllPoints(); f:SetPoint("TOPLEFT", -6, 4); f:SetPoint("BOTTOMRIGHT", 0, 0)
+      -- The Kit's page keeps room at its top for a title band it no longer draws, and is two columns (about 1010
+      -- wide): moved up by that room, and scaled down a little where our page is narrower, so nothing is cut off.
+      local up = UI.TITLE_BAND_H or 0
+      local function Fit()
+        local w = panel:GetWidth() or 0
+        local sc = (type(w) == "number" and w > 300) and math.min(1, (w + 6) / 1016) or 1
+        f:SetScale(sc)
+        f:ClearAllPoints(); f:SetPoint("TOPLEFT", panel, "TOPLEFT", -6, 4 + up); f:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
+      end
+      panel:HookScript("OnSizeChanged", Fit)
+      panel:HookScript("OnShow", Fit)
+      Fit()
     end, function() if kitPanel and kitPanel.Refresh then pcall(kitPanel.Refresh, kitPanel) end end)
     spec.combatLock = nil
     spec.create = function(parent)

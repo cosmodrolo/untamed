@@ -49,7 +49,7 @@ function Untamed_DungeonMap() ns.DungeonMapCommand("") end
 
 -- Vista (graphics settings, the Untamed_Vista module): a page under the gear; /vista and /fv open it
 ns.RegisterModulePage("vista", "Untamed_Vista", L["Graphics"], "settings", 3, "INV_Misc_Spyglass_03",
-  L["Graphics settings in plain words: four looks, every setting explained, your original settings one press away"])
+  L["Graphics in plain words: five looks to pick from, every setting explained, your original settings one press away"])
 function ns.VistaToggle() ns.UI_Show("vista") end
 local vista = CreateFrame("Frame")
 vista:RegisterEvent("PLAYER_LOGIN")

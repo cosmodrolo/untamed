@@ -10,7 +10,11 @@ local _, ns = ...
 
 ns.queue = {}
 
-function ns.Print(msg) DEFAULT_CHAT_FRAME:AddMessage("|cff73bfffForever Vista|r: " .. msg) end
+-- (chat lines come from Untamed, as "Graphics: ...")
+function ns.Print(msg)
+	local U = _G.UntamedNS
+	if U and U.Print then U.Print("Graphics: " .. msg) else DEFAULT_CHAT_FRAME:AddMessage("Graphics: " .. msg) end
+end
 
 local function Get(cvar)
 	local ok, v = pcall(C_CVar and C_CVar.GetCVar or GetCVar, cvar)
@@ -197,7 +201,7 @@ function ns.GameDefaults()
 		if ok and d ~= nil and ns.Exists(c) then list[#list + 1] = { c, d } end
 	end
 	ns.ApplyList(list, "Game defaults")
-	ns.Print("The game's default values are back for every setting Vista manages.")
+	ns.Print("The game's default values are back for every setting on this page.")
 end
 
 -- Part of Untamed since 2.52 (the Untamed_Vista module, loaded the first time you open it): the settings live in

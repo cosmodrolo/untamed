@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.54.2
+- Graphics (under the gear) is rebuilt as a real Untamed page: Untamed's own panels, buttons and colors, the full width of the page, the open page lit along the top (Looks, World, Light, Picture, Clarity, Camera), your frame rate at the top right. Its second title, blue frame and its own row of controller hints are gone; the window's controller support reaches every look, arrow and button. It follows whichever look you chose for Untamed.
+- Window and info bar (under the gear): the page sits at the top of its space and is scaled to fit, so its right column isn't cut off.
+- Graphics' chat lines now come from Untamed ("Graphics: ...").
+
 ## v2.54.1
 - Fixed: 2.54.0 broke the window. One misplaced line stopped the window's own file from loading, so Untamed fell back to its old plain window: the Quality of Life tab was gone, Window and info bar was an empty page, and the loot roll window page was missing. All three are back.
 - Fixed: the first time after logging in, opening a specific page (/rm, /vista, a button that leads to a page) could land on another page of that tab.
