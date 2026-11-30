@@ -6,12 +6,14 @@ local C = ns.C
 -- The index is a Lua source string from Data\Search_*.lua, loaded the first time it's needed.
 
 local DB
+local FillGaps   -- (below)
 function ns.SearchDB()
   if DB then return DB end
   if not ns.SearchSource then return nil end
   local fn = (loadstring or load)(ns.SearchSource)
   DB = fn and fn() or nil
   if DB and ns.MergeRecorded then ns.MergeRecorded(DB) end
+  if DB and FillGaps then pcall(FillGaps, DB) end
   ns.SearchSource = nil
   return DB
 end
@@ -62,6 +64,104 @@ function ns.ItemName(id)
     pcall(C_Item.RequestLoadItemDataByID, id)
   end
   return "item " .. id
+end
+
+---------------------------------------------------------------------------
+-- Items the list doesn't have. Untamed's item list (Data/Search_*.lua) was made from the old game's item data, so
+-- gear new in WoW Forever (and some it scores) is missing from it, and searching for it found nothing. Those are
+-- added when the list loads: every item Untamed scores as gear, and every item you've seen in a tooltip or a chat
+-- link. Their names come from the game (kept in UntamedDB.itemNames once known, asked for a few at a time).
+---------------------------------------------------------------------------
+local WEAPON_SLOTS = { WEAPON = true, RANGED = true, OFFHAND = true }
+local unnamed, namer = {}, nil
+local function Plainv(v) if v == nil or ns.IsSecret(v) then return nil end return v end
+local function AddItem(db, id, g, name)
+  if db.I[id] then return db.I[id] end
+  local names = type(UntamedDB) == "table" and UntamedDB.itemNames
+  name = name or (names and names[id]) or GameName(id)
+  local q = C_Item and C_Item.GetItemQualityByID and Plainv(C_Item.GetItemQualityByID(id))
+  local cls = (g and WEAPON_SLOTS[g[1]]) and 2 or 4
+  if not g and C_Item and C_Item.GetItemInfoInstant then
+    local ok, _, _, _, _, _, c, sc = pcall(C_Item.GetItemInfoInstant, id)
+    if ok and c then cls = c end
+  end
+  local it = { name or ("item " .. id), g and g[2] or 0, 0, cls, 0, nil, nil, 0, nil, nil, 0, 0, q or 2, 0, 0, 0, nil, "", nil, 0, 0, nil }
+  db.I[id] = it
+  if name and type(UntamedDB) == "table" then UntamedDB.itemNames = UntamedDB.itemNames or {}; UntamedDB.itemNames[id] = name end
+  if not name then unnamed[#unnamed + 1] = id end
+  return it
+end
+-- the names still missing: asked for ten at a time, healed as they arrive
+local function Namer()
+  if namer then return end
+  namer = CreateFrame("Frame")
+  namer:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+  namer:SetScript("OnEvent", function(_, _, id)
+    id = Plainv(id)
+    local it = id and DB and DB.I[id]
+    if it and type(it[1]) == "string" and it[1]:find("^item %d+$") then
+      local name = GameName(id)
+      if name then
+        it[1] = name
+        local q = C_Item and C_Item.GetItemQualityByID and Plainv(C_Item.GetItemQualityByID(id))
+        if q then it[13] = q end
+        UntamedDB.itemNames = UntamedDB.itemNames or {}
+        UntamedDB.itemNames[id] = name
+      end
+    end
+  end)
+  local acc = 0
+  namer:SetScript("OnUpdate", function(self, e)
+    acc = acc + e
+    if acc < 1 then return end
+    acc = 0
+    if #unnamed == 0 then self:SetScript("OnUpdate", nil) return end
+    for _ = 1, 10 do
+      local id = table.remove(unnamed)
+      if not id then break end
+      if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    end
+  end)
+end
+FillGaps = function(db)
+  for id, g in pairs(ns.GearItems or {}) do if not db.I[id] then AddItem(db, id, g) end end
+  for id, name in pairs(type(UntamedDB) == "table" and UntamedDB.seenItems or {}) do
+    if not db.I[id] then AddItem(db, id, nil, type(name) == "string" and name or nil) end
+  end
+  if #unnamed > 0 then Namer() end
+end
+
+-- an item you've seen (a tooltip, a chat link): found by the search from now on
+local function Seen(id, name)
+  if type(id) ~= "number" or type(UntamedDB) ~= "table" then return end
+  if DB then
+    if DB.I[id] then return end
+    AddItem(DB, id, ns.GearItems and ns.GearItems[id], name)
+    if #unnamed > 0 then Namer() end
+  end
+  UntamedDB.seenItems = UntamedDB.seenItems or {}
+  if not UntamedDB.seenItems[id] then UntamedDB.seenItems[id] = name or true end
+end
+ns.ItemSeen = Seen
+
+do
+  local chat = CreateFrame("Frame")
+  for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER",
+    "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_WHISPER", "CHAT_MSG_CHANNEL", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER" }) do
+    pcall(chat.RegisterEvent, chat, e)
+  end
+  chat:SetScript("OnEvent", function(_, _, msg)
+    if type(msg) ~= "string" or ns.IsSecret(msg) or not msg:find("|Hitem:", 1, true) then return end
+    for id, name in msg:gmatch("|Hitem:(%d+)[^|]*|h%[(.-)%]|h") do pcall(Seen, tonumber(id), name ~= "" and name or nil) end
+  end)
+  ns.On("LOGIN", function()
+    if TooltipDataProcessor and Enum and Enum.TooltipDataType then
+      TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt, data)
+        local id = type(data) == "table" and Plainv(data.id)
+        if id and DB and not DB.I[id] then pcall(Seen, id, GameName(id)) end
+      end)
+    end
+  end)
 end
 
 local FOOD = { "Meat", "Fish", "Cheese", "Bread", "Fungus", "Fruit", "Meat", "Fish" }  -- foodType 7 raw meat, 8 raw fish

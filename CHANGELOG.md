@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.59.2
+- Search finds gear new in WoW Forever. Untamed's item list came from the old game's data, so about 1,800 items it scores as gear (like Dawn Armor) weren't in it. They're added now, with their names from the game (filled in over the first minutes, then kept). Any item you see in a tooltip or that someone links in chat is added too, so the next search finds it. Items without a known source say so on their page.
+
 ## v2.59.1
 - Professions: the plan no longer sends you to a specialty trainer (Dragonscale, Elemental or Tribal Leatherworking, the Armorsmith and Weaponsmith masters, Gnomish and Goblin Engineering) unless you've learned that specialty. Those trainers only teach their own specialty, which takes a quest. Recipes and "See a trainer" steps now point at a regular trainer, and a specialty trainer's window you opened no longer counts as a place to learn. The trainers list marks them "(specialty only)".
 
