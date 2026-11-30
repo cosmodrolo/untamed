@@ -45,6 +45,19 @@ local function Clip(ax, ay, bx, by, r)
   return ax + dx * t0, ay + dy * t0, ax + dx * t1, ay + dy * t1
 end
 
+-- dots along the way (setting routeDots, on until switched off): cleaner than lines on the small round minimap
+local dots, dotsUsed = {}, 0
+local function Dot(n)
+  local d = dots[n]
+  if not d then
+    d = mini:CreateTexture(nil, "ARTWORK")
+    d:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+    d:SetVertexColor(COLOR[1], COLOR[2], COLOR[3], 0.95)
+    dots[n] = d
+  end
+  return d
+end
+
 local function ViewRadius()
   if C_Minimap and C_Minimap.GetViewRadius then
     local ok, v = pcall(C_Minimap.GetViewRadius)
@@ -56,7 +69,7 @@ end
 
 local function DrawMini()
   local r = R.Route()
-  used = 0
+  used, dotsUsed = 0, 0
   if r and r.pts and r.i and r.pmap == r.map and r.px and ns.db.routeMinimap ~= false then
     local radiusYd = ViewRadius()
     local radiusPx = Minimap:GetWidth() / 2
@@ -77,7 +90,35 @@ local function DrawMini()
     local thick = math.max(2, radiusPx / 28)
     local pe, pn = 0, 0          -- the line starts at you
     local out = 0
-    for i = r.i + 1, math.min(#pts, r.i + 400) do
+    if ns.db.routeDots ~= false then
+      -- a dot every few pixels' worth of yards, from you along the way, up to the minimap's edge
+      local gap = radiusYd / 11
+      local size = math.max(4, radiusPx / 16)
+      local carry = gap * 0.5
+      for i = r.i + 1, math.min(#pts, r.i + 400) do
+        local e, n = At(pts[i])
+        local dx, dy = e - pe, n - pn
+        local len = math.sqrt(dx * dx + dy * dy)
+        local at = carry
+        while len > 0.01 and at <= len do
+          local x, y = pe + dx * at / len, pn + dy * at / len
+          if x * x + y * y > limit * limit then break end
+          dotsUsed = dotsUsed + 1
+          local d = Dot(dotsUsed)
+          d:SetSize(size, size)
+          d:ClearAllPoints()
+          d:SetPoint("CENTER", mini, "CENTER", x * k, y * k)
+          d:Show()
+          if dotsUsed >= 60 then break end
+          at = at + gap
+        end
+        if len > 0.01 then carry = at - len end
+        if dotsUsed >= 60 or (e * e + n * n) > (limit * 1.5) ^ 2 then break end
+        pe, pn = e, n
+      end
+      pe, pn = nil, nil
+    end
+    for i = r.i + 1, (pe and math.min(#pts, r.i + 400) or 0) do
       local e, n = At(pts[i])
       local ax, ay, bx, by = Clip(pe, pn, e, n, limit)
       if ax then
@@ -97,6 +138,7 @@ local function DrawMini()
     end
   end
   for i = used + 1, #lines do lines[i]:Hide() end
+  for i = dotsUsed + 1, #dots do dots[i]:Hide() end
 end
 
 -- its own driver, so the route keeps following you while the minimap is hidden
@@ -113,6 +155,7 @@ local mapLines, mapUsed = {}, 0
 function R.Hide()
   mini:Hide(); driver:Hide()
   for i = 1, #lines do lines[i]:Hide() end
+  for i = 1, #dots do dots[i]:Hide() end
   for i = 1, #mapLines do mapLines[i]:Hide() end
 end
 

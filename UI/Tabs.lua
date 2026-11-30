@@ -226,6 +226,7 @@ local SECTIONS = {
       { "check", L["Assume flight points I haven't shown Untamed"], "routeAssumeFlights", L["Untamed learns your flight points each time you open a flight master's map. Until it has seen one on a continent, it plans as if you have every flight point there. Off: it only uses flights it has seen."], on = true },
       { "check", L["Say the trip's steps in chat"], "routeSay", L["When a route uses a flight or a boat, list its steps in chat once. /ut route shows them any time."], on = true },
       { "check", L["Route line on the minimap"], "routeMinimap", L["The way ahead as a line on your minimap, redrawn as you move."], on = true },
+      { "check", L["Dots instead of a line on the minimap"], "routeDots", L["The way ahead on the minimap as a trail of dots, like OpenMap's controller map. Off: a solid line."], on = true },
       { "check", L["Route line on the world map"], "routeMap", L["The whole way as a line on the world map."], on = true, after = Repaint },
     } },
   { key = "treasure", title = L["Treasure and books"], icon = "INV_Box_02",
