@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.58.2
+- Items Untamed recorded at a vendor or from a drop before the game had their name (shown as "item 17714" on the Gear Plan) now show their real name as soon as the game has it, on the Gear Plan, the Gear page and the item page.
+
 ## v2.58.1
 - Gear Plan: the menus fit on two rows again ("On your own" is the short name now; its tooltip says what it covers), and the "Top 3" menu no longer hides behind the character view. The character view and the list always start below the menus.
 

@@ -1219,7 +1219,7 @@ do
           { L["Weakest slot"], L["The slot where what you wear ranks lowest among everything you could wear at your level, and where there is something better to get."] }, { header = true } }
         rows[#rows + 1] = { 0, nil, C.WHITE .. (wornName and string.format(L["%s is rank %d of %d"], wornName, weak.rank, weak.total)
           or string.format(L["Nothing worn: rank %d of %d"], weak.rank, weak.total)) .. "|r", "" }
-        rows[#rows + 1] = { 0, ns.ItemIcon(weak.fix), C.GREY .. L["Get: "] .. "|r" .. ns.QualityColor(weak.fix) .. (it and it[1] or "?") .. "|r",
+        rows[#rows + 1] = { 0, ns.ItemIcon(weak.fix), C.GREY .. L["Get: "] .. "|r" .. ns.QualityColor(weak.fix) .. ns.ItemName(weak.fix) .. "|r",
           C.GREEN .. "+" .. weak.gain .. "|r", j:RowClick(weak.fix, function(k) ns.ItemClick(k)() end, function(k) if ns.Wishlist_Toggle then ns.Wishlist_Toggle(k) end end),
           j:RowHover(weak.fix) }
       end
@@ -1239,7 +1239,7 @@ do
           rows[#rows + 1] = { 0, nil, b[1], C.GREY .. ((bi == 1) and "" or (L["lvl "] .. b[2] .. "-" .. b[3])) .. "|r", nil, nil, { header = true } }
           for _, id in ipairs(found) do
             local it = db and db.I[id]
-            rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. (it and it[1] or "?") .. "|r",
+            rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. ns.ItemName(id) .. "|r",
               C.GREY .. SLOT_LABEL[info[id].slot] .. "|r   " .. C.GREEN .. "+" .. info[id].gain .. "|r", j:RowClick(id, function(k) ns.ItemClick(k)() end, function(k) if ns.Wishlist_Toggle then ns.Wishlist_Toggle(k) end end),
               j:RowHover(id) }
             keys[#rows] = id

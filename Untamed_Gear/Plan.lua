@@ -422,7 +422,7 @@ local function Refresh()
         local it = db.I[uid]
         local gain = ns.GearItems[uid][3] - e.beat
         info[uid] = { slot = e.slot, gain = gain }
-        rows[#rows + 1] = { 0, ns.ItemIcon(uid), ns.QualityColor(uid) .. (it and it[1] or "?") .. "|r",
+        rows[#rows + 1] = { 0, ns.ItemIcon(uid), ns.QualityColor(uid) .. ns.ItemName(uid) .. "|r",
           C.GREEN .. "+" .. gain .. "|r " .. KindWord(uid), click(uid), j:RowHover(uid) }
         keys[#rows] = uid; order[#order + 1] = uid
       end
@@ -472,7 +472,7 @@ local function Refresh()
         local it = db.I[id]
         local gain = ns.GearItems[id][3] - e.beat
         if not info[id] then info[id] = { slot = e.slot, gain = gain } end
-        rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. (it and it[1] or "?") .. "|r",
+        rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. ns.ItemName(id) .. "|r",
           C.GREEN .. "+" .. gain .. "|r " .. KindWord(id), click(id), j:RowHover(id) }
         keys[#rows] = id; order[#order + 1] = id
       end

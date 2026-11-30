@@ -41,9 +41,11 @@ end
 function ns.ItemName(id)
   local db = ns.SearchDB()
   local it = db and db.I[id]
-  if it and it[1] then return it[1] end
+  -- (an item recorded at a vendor or a drop before the game had its name stands as "item 17714": heal it)
+  local placeholder = it and type(it[1]) == "string" and it[1]:find("^item %d+$")
+  if it and it[1] and not placeholder then return it[1] end
   local name = GameName(id)
-  if name then return name end
+  if name then if placeholder then it[1] = name end return name end
   local kept = type(UntamedDB) == "table" and UntamedDB.itemNames and UntamedDB.itemNames[id]
   if kept then return kept end
   if not asked[id] and C_Item and C_Item.RequestLoadItemDataByID then
@@ -177,7 +179,7 @@ ns.DistTo = DistTo
 
 local function ContainerName(db, id)
   local it = db.I[id]
-  return (it and it[1]) or (db.C and db.C[id]) or ("#" .. id)
+  return (it and it[1] and ns.ItemName(id)) or (db.C and db.C[id]) or ("#" .. id)
 end
 
 -- Every source of an item, nearest first. Each: { kind, name, map, x, y, inst, dist, ... }
@@ -425,7 +427,7 @@ function ns.ItemPageSetup(j)
     end
     local srcs, it = ns.ItemSources(id)
     j.box:Picture(ItemIcon(id))
-    j.name:SetText(QualityColor(id) .. ((it and it[1]) or ns.ItemName(id)) .. "|r")
+    j.name:SetText(QualityColor(id) .. ns.ItemName(id) .. "|r")
     local level = UnitLevel("player")
     local have = ns.HaveItem and ns.HaveItem(id)
     j.sub:SetText(((it and it[3] > 0) and (((it[3] > level) and C.RED or C.WHITE) .. L["Requires level "] .. it[3] .. "|r") or "")
