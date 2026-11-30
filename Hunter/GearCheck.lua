@@ -57,7 +57,7 @@ local function Entry(where, link, tip)
     local ok, _, _, _, loc, _, c, s = pcall(instant, id)
     if ok then equipLoc, classID, subclassID = Plain(loc), Plain(c), Plain(s) end
   end
-  if not equipLoc or equipLoc == "" or equipLoc == "INVTYPE_BAG" or equipLoc == "INVTYPE_AMMO" or equipLoc == "INVTYPE_QUIVER" then return nil end
+  if not equipLoc or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP_IGNORE" or equipLoc == "INVTYPE_BAG" or equipLoc == "INVTYPE_AMMO" or equipLoc == "INVTYPE_QUIVER" then return nil end
   local e = { where = where, id = id, link = link, loc = equipLoc, class = classID, sub = subclassID }
   local g = ns.GearItems and ns.GearItems[id]
   if g then

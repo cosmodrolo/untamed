@@ -29,10 +29,15 @@ local ARMOR_OK = { [0] = true, [1] = true, [2] = true, [3] = true }
 local WEIGHT = {
   ITEM_MOD_AGILITY_SHORT = 2.6, ITEM_MOD_ATTACK_POWER_SHORT = 1.05, ITEM_MOD_RANGED_ATTACK_POWER_SHORT = 1.05,
   ITEM_MOD_STAMINA_SHORT = 0.6, ITEM_MOD_INTELLECT_SHORT = 0.3,
-  ITEM_MOD_CRIT_RATING_SHORT = 28, ITEM_MOD_CRIT_RANGED_RATING_SHORT = 28,
+  -- The game's stats call gives crit and hit as ratings, not percent: on WoW Forever 14 crit rating is 1% crit and
+  -- 10 hit rating is 1% hit (checked on Ka Zar's gear, Nov 30: Blademaster Leggings 14 / 10 for "1.0%", Defias
+  -- Enforcer's Shoulderpads 7 for "0.5%"). Before 2.69.2 the rating was weighed as if it were percent, so every
+  -- live-scored item with crit or hit counted 10 to 14 times too much (a 1% hit neck scored 180).
+  ITEM_MOD_CRIT_RATING_SHORT = 28 / 14, ITEM_MOD_CRIT_RANGED_RATING_SHORT = 28 / 14,
   RESISTANCE0_NAME = 0.02,
-  ITEM_MOD_HIT_RATING_SHORT = 18, ITEM_MOD_HIT_RANGED_RATING_SHORT = 18,
+  ITEM_MOD_HIT_RATING_SHORT = 18 / 10, ITEM_MOD_HIT_RANGED_RATING_SHORT = 18 / 10,
 }
+local SCORE_VERSION = 2   -- bump when the weights change: items learned with older weights are scored again
 
 local live, never, asked = {}, {}, {}
 
@@ -185,7 +190,15 @@ function ns.GearScoreOf(id, link, tdata)
   local ranged = g[1] == "RANGED"
   local add, settled = 0, false
   if link then
-    local full, plain = LinkStats(link), Stats(id)
+    -- the very item's own stats (suffix included, enchant not) are scored whole: the same weights as everything
+    -- else, but from what the game says about this item now, not the shipped number
+    local full = LinkStats(link)
+    if full and next(full) then
+      local score = math.floor(Weighted(full, ranged) + 0.5)
+      if key then linkScore[key] = score end
+      return score, g
+    end
+    local plain = Stats(id)
     if full and plain then add = Weighted(full, ranged) - Weighted(plain, ranged); settled = true end
   end
   local shown = LineStats(tdata or (link and Tip("GetHyperlink", link)))
@@ -250,6 +263,9 @@ end
 ---------------------------------------------------------------------------
 local function Learned()
   if type(UntamedDB) ~= "table" then return nil end
+  if UntamedDB.gearScoreVersion ~= SCORE_VERSION then
+    UntamedDB.gearLearned, UntamedDB.gearLearnedFor, UntamedDB.gearScoreVersion = {}, nil, SCORE_VERSION
+  end
   UntamedDB.gearLearned = UntamedDB.gearLearned or {}
   UntamedDB.gearNever = UntamedDB.gearNever or {}
   return UntamedDB.gearLearned, UntamedDB.gearNever

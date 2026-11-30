@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.69.2
+- Gear scores fixed: the game reports crit and hit on an item as ratings (14 for 1% crit, 10 for 1% hit on WoW Forever), and Untamed weighed them as if they were percent. Every item scored from the game itself (the new Forever items, and the ones learned in the background) with crit or hit counted 10 to 14 times too much: Sentimental Locket scored 180 instead of 18, Ironweave Bracers 103 instead of 22 (so they showed as an upgrade). Learned scores are worked out again once after this update.
+- Gear you wear or carry is now scored from the game's own stats for that exact item (suffix included, enchant not), the same way for every piece, instead of the shipped number. That fixes Blademaster Leggings (62, now 74) and Blade of Reckoning (46, now 19).
+- `/ut gearcheck` skips things that aren't gear.
+
 ## v2.69.1
 - New: `/ut gearcheck` writes down what the game says about every piece of gear you wear and carry (its stats, its tooltip with enchants, suffixes and "Use:" effects) next to Untamed's score for it, so the scoring can be checked by hand. Type `/reload` after it so it's saved. Nothing in your bags is moved or changed.
 
