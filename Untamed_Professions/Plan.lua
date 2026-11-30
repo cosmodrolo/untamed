@@ -77,6 +77,18 @@ local NOMINAL = 30000    -- copper stood in for a material with no price (3 gold
 local STAY = 1.08        -- a recipe in use is kept unless another is this much cheaper per point
 local KEEP = 0.25        -- with sell-back counted, a craft still costs at least this share of its materials
 local WORTH = 0.25       -- a recipe this close to grey (a point from fewer than one craft in four) isn't planned with
+-- Materials that are always bought, never made on the way: the leathers, each made from the leather below it
+-- (Thick from 6 Heavy, Heavy from 5 Medium ... down to Ruined Leather Scraps). With cheap scraps at the auction house a
+-- chain like that looks cheaper on paper and puts thousands of scraps on the shopping list: one Thick Leather is 360 of
+-- them. OneForAll ran into the same thing (its 6.6.0). Their own recipes (to level on) are still planned normally.
+P.BUY_ONLY = {
+  [2318] = true,  -- Light Leather
+  [2319] = true,  -- Medium Leather
+  [4234] = true,  -- Heavy Leather
+  [4304] = true,  -- Thick Leather
+  [8170] = true,  -- Rugged Leather
+}
+
 function P.MakePlan(args)
   local skill, cap = args.skill, args.cap or args.skill
   local ranks = args.ranks or {}
@@ -86,7 +98,7 @@ function P.MakePlan(args)
   local makes = {}
   if args.make then
     for rid, r in pairs(args.recipes or {}) do
-      if r.o and r.r and #r.r > 0 then
+      if r.o and r.r and #r.r > 0 and not P.BUY_ONLY[r.o] then
         local ok, fee = r.l == 1, 0
         if not ok and args.learn then
           local th = P.Levels(rid, r)

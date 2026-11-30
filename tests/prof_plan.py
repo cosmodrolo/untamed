@@ -98,6 +98,20 @@ local dear = {
 local dp = P.MakePlan({ skill = 210, cap = 225, recipes = dear, ranks = {}, target = 215, price = function(id) return SB[id] end,
   learn = function() end, value = function(id) return id == 88002 and 1000000 or 0 end })
 check("an item that sells for a fortune doesn't make a dear recipe free", dp.steps[1].rid == 9101)
+-- leathers are bought, never made from the leather below (cheap scraps once put thousands on the list)
+local lc = {
+  [20648] = { n = "Thick Leather", l = 1, d = 0, g = 200, o = 4304, q = 1, r = { 4234, 6 } },
+  [20649] = { n = "Heavy Leather", l = 1, d = 0, g = 160, o = 4234, q = 1, r = { 2319, 5 } },
+  [20650] = { n = "Medium Leather", l = 1, d = 0, g = 100, o = 2319, q = 1, r = { 2318, 4 } },
+  [2881] = { n = "Light Leather", l = 1, d = 0, g = 40, o = 2318, q = 1, r = { 2934, 3 } },
+  [9201] = { n = "Thick Belt", l = 1, d = 0, g = 260, o = 88003, r = { 4304, 2 } },
+}
+P.Thresholds[9201] = { 200, 230, 240, 250 }
+P.Thresholds[20648], P.Thresholds[20649], P.Thresholds[20650], P.Thresholds[2881] = { 150, 180, 190, 200 }, { 100, 140, 150, 160 }, { 50, 80, 90, 100 }, { 1, 20, 30, 40 }
+local LC = { [4304] = 2000, [4234] = 500, [2319] = 100, [2318] = 20, [2934] = 1 }
+local lp = P.MakePlan({ skill = 210, cap = 225, recipes = lc, ranks = {}, target = 215, make = true,
+  price = function(id) return LC[id] end, learn = function() end })
+check("Thick Leather is bought, not made from Ruined Leather Scraps", next(lp.made) == nil and (lp.mats[4304] or 0) > 0 and lp.mats[2934] == nil)
 return table.concat(out, "\n"), bad
 """)
 print(res[0])

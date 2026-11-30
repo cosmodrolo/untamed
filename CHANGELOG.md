@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.71.5
+- Weapons are compared hand by hand. A two-hander against what both hands hold now. A one-hander against your main hand only (before, your off-hand was taken off it too), or, while you hold a two-hander, together with the best item you carry for the other hand: an off-hand item, or a second one-hander once you can dual wield. An off-hand item while you hold a two-hander counts together with the best one-hander you carry (no one-hander: the tooltip says it needs one). The tooltip names the item it was counted with. Bag upgrade arrows and quest reward advice use the same comparison.
+- Professions, "make materials": leathers are always bought, never made from the leather below. With cheap Ruined Leather Scraps the plan could make Thick Leather from Heavy, Heavy from Medium and so on down, 360 scraps for each Thick Leather.
+
 ## v2.71.4
 - Following RestedXP: quest lines count too. "Accept ..." leads to the quest's giver (and "Turn in ..." to the giver, as a last try), from Untamed's quest data. A step like "Talk to Mux Manascrambler / Turn in A Supernatural Device / Accept The Ectoplasmic Distiller" now points at Mux in Gadgetzan instead of the next zone in the guide.
 

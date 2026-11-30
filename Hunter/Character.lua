@@ -959,21 +959,98 @@ local function WornScore(slot)
   return 0
 end
 
+-- Weapons are compared hand by hand (2.71.5, the idea from OneForAll 6.4.0):
+--   a two-hander       against what both hands hold now;
+--   a one-hander       against your main hand, or, while you hold a two-hander, together with the best item you
+--                      carry for the other hand (an off-hand item, or a second one-hander once you can dual wield);
+--   an off-hand item   against your off hand, or, while you hold a two-hander, together with the best one-hander you
+--                      carry (none: it can't be used, so it's not for you).
+local function Loc(id)
+  local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+  if not (id and instant) then return nil end
+  local ok, _, _, _, loc = pcall(instant, id)
+  return ok and loc or nil
+end
+local MAIN_OK = { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true }
+local OFF_OK = { INVTYPE_WEAPONOFFHAND = true, INVTYPE_HOLDABLE = true }
+
+-- the best item in your bags for a hand: { score, link } (cached a moment; the candidate itself left out)
+local carried, carriedAt = nil, -10
+local function Carried()
+  local now = GetTime()
+  if carried and now - carriedAt < 2 then return carried end
+  carried, carriedAt = {}, now
+  if not (C_Container and C_Container.GetContainerNumSlots and ns.GearScoreOf) then return carried end
+  local level = UnitLevel("player") or 1
+  for bag = 0, (NUM_BAG_SLOTS or 4) do
+    for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+      local info = C_Container.GetContainerItemInfo(bag, slot)
+      local id, link = info and info.itemID, info and info.hyperlink
+      if id and not ns.IsSecret(id) and ns.GearItems[id] then
+        local loc = Loc(id)
+        if MAIN_OK[loc] or OFF_OK[loc] then
+          local sc, g = ns.GearScoreOf(id, link)
+          if g and sc and sc > 0 and g[2] <= level then carried[#carried + 1] = { sc, link, loc, id } end
+        end
+      end
+    end
+  end
+  table.sort(carried, function(a, b) return a[1] > b[1] end)
+  return carried
+end
+local function CanDualWield()
+  return (IsPlayerSpell and IsPlayerSpell(674)) or (IsSpellKnown and IsSpellKnown(674)) or false
+end
+-- the best carried partner for the other hand: off = true for an off-hand partner
+local function Partner(off, notLink, notId)
+  local dual = CanDualWield()
+  for _, c in ipairs(Carried()) do
+    if c[2] ~= notLink and not (notLink == nil and c[4] == notId) then
+      if off and (OFF_OK[c[3]] or (dual and c[3] == "INVTYPE_WEAPON")) then return c[1], c[2] end
+      if not off and MAIN_OK[c[3]] then return c[1], c[2] end
+    end
+  end
+end
+
+-- what an item gains over what you wear, and the partner it was counted with (a link), for the hands;
+-- nil when it can't be used now (an off-hand while you hold a two-hander and carry no one-hander)
+local function HandGain(id, link, score, g)
+  local loc = Loc(id)
+  local mainLoc = Loc(GetInventoryItemID("player", 16))
+  local twoHanded = mainLoc == "INVTYPE_2HWEAPON"
+  local main, off = WornAt(16), WornAt(17)
+  if loc == "INVTYPE_2HWEAPON" then return score - main - off end
+  if MAIN_OK[loc] then
+    if twoHanded then
+      local ps, pl = Partner(true, link, id)
+      return score + (ps or 0) - main, pl
+    end
+    return score - main
+  end
+  if OFF_OK[loc] or g[1] == "OFFHAND" then
+    if twoHanded then
+      local ps, pl = Partner(false, link, id)
+      if not ps then return nil end
+      return score + ps - main, pl
+    end
+    return score - off
+  end
+  return score - WornScore(g[1])
+end
+
 -- How much better an item is than what you wear, or nil when it isn't for you (not hunter gear,
--- mail before 40, level too high, an off-hand while you hold a two-hander).
+-- mail before 40, level too high, an off-hand while you hold a two-hander and carry no one-hander).
+-- A third value: the item it was counted with, for weapons (see HandGain).
 function ns.GearGain(id, link, tdata)
   if not ns.GearScoreOf then return nil end
   local score, g = ns.GearScoreOf(id, link, tdata)
   if not g then return nil end
   local level = UnitLevel("player") or 1
   if g[2] > level or (g[4] == 1 and level < 40) then return nil end
-  if g[1] == "OFFHAND" then
-    local main = GetInventoryItemID("player", 16)
-    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
-    if main and instant then
-      local ok, _, _, _, loc = pcall(instant, main)
-      if ok and loc == "INVTYPE_2HWEAPON" then return nil end
-    end
+  if g[1] == "WEAPON" or g[1] == "OFFHAND" then
+    local gain, partner = HandGain(id, link, score, g)
+    if gain == nil then return nil end
+    return gain, g, partner
   end
   return score - WornScore(g[1]), g
 end
@@ -1318,6 +1395,16 @@ local function OnItemTooltip(tt, id, data)
   local diff = mine - worn
   local level = UnitLevel("player")
   local note = (g[4] == 1 and level < 40) and (" " .. L["(mail at 40)"]) or ""
+  local partner
+  if (g[1] == "WEAPON" or g[1] == "OFFHAND") and g[2] <= level then
+    local hd, pl = HandGain(id, link, mine, g)
+    if hd == nil then
+      tt:AddLine("|cffabd473Untamed:|r " .. C.GREY .. L["needs a one-hand weapon to go with it (you hold a two-hander)"] .. "|r")
+      return
+    end
+    diff, partner = hd, pl
+  end
+  if partner then note = note .. " " .. C.GREY .. string.format(L["(with %s)"], partner) .. "|r" end
   if diff > 0 then
     tt:AddLine(string.format("|cffabd473Untamed:|r %s+%d %s|r%s", C.GREEN, diff, L["upgrade for you"], note))
   elseif diff < 0 then
