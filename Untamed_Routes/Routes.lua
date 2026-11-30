@@ -42,11 +42,63 @@ local function Changed()
   if ns.Pins_Refresh then ns.Pins_Refresh() end
 end
 
+-- The path finder walks a grid, so its line comes in small stair steps. For the line you see and follow: the steps
+-- straightened (points within TOL yards of a straight stretch go), then the corners rounded (Chaikin, two passes),
+-- never moving the line more than a couple of yards from the way the path finder found.
+local TOL = 2.5
+local function Simplify(pts)
+  local n = #pts
+  if n < 3 then return pts end
+  local keep = { [1] = true, [n] = true }
+  local stack = { { 1, n } }
+  while #stack > 0 do
+    local seg = table.remove(stack)
+    local a, b = seg[1], seg[2]
+    local ax, ay, bx, by = pts[a][1], pts[a][2], pts[b][1], pts[b][2]
+    local dx, dy = bx - ax, by - ay
+    local len = math.sqrt(dx * dx + dy * dy)
+    local far, at = 0, nil
+    for i = a + 1, b - 1 do
+      local px, py = pts[i][1] - ax, pts[i][2] - ay
+      local d = len > 0.001 and math.abs(px * dy - py * dx) / len or math.sqrt(px * px + py * py)
+      if d > far then far, at = d, i end
+    end
+    if at and far > TOL then
+      keep[at] = true
+      stack[#stack + 1] = { a, at }
+      stack[#stack + 1] = { at, b }
+    end
+  end
+  local out = {}
+  for i = 1, n do if keep[i] then out[#out + 1] = pts[i] end end
+  return out
+end
+local function Round(pts)
+  if #pts < 3 then return pts end
+  local out = { pts[1] }
+  for i = 1, #pts - 1 do
+    local a, b = pts[i], pts[i + 1]
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    -- short pieces stay as they are (a doorway, a bridge's end)
+    if dx * dx + dy * dy < 9 then
+      if i > 1 then out[#out + 1] = a end
+    else
+      if i > 1 then out[#out + 1] = { a[1] + dx * 0.25, a[2] + dy * 0.25 } end
+      if i < #pts - 1 then out[#out + 1] = { a[1] + dx * 0.75, a[2] + dy * 0.75 } end
+    end
+  end
+  out[#out + 1] = pts[#pts]
+  return out
+end
+R.Smooth = function(pts) return Round(Round(Simplify(pts))) end
+
 local function Adopt(points, cost)
-  local pts, cum, total = {}, {}, 0
-  for i, p in ipairs(points) do
-    pts[i] = { p.x, p.y }
-    if i > 1 then total = total + math.sqrt((p.x - pts[i - 1][1]) ^ 2 + (p.y - pts[i - 1][2]) ^ 2) end
+  local raw = {}
+  for i, p in ipairs(points) do raw[i] = { p.x, p.y } end
+  local pts = R.Smooth(raw)
+  local cum, total = {}, 0
+  for i = 1, #pts do
+    if i > 1 then total = total + math.sqrt((pts[i][1] - pts[i - 1][1]) ^ 2 + (pts[i][2] - pts[i - 1][2]) ^ 2) end
     cum[i] = total
   end
   route.pts, route.cum, route.total, route.i = pts, cum, total, 1

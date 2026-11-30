@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.67.2
+- Routes: the line is smooth now. The path finder walks a grid, so its line came in small stair steps; they're straightened and the corners rounded, staying within a couple of yards of the way it found. The arrow follows the smoother line too.
+
 ## v2.67.1
 - Following RestedXP: when the guide's step has no spot of its own (a "Travel to Winterspring" step, so RestedXP shows no arrow), Untamed's arrow already heads for the first spot in the guide's next few steps ("RestedXP: ahead: ..."), with the route there across the sea.
 
