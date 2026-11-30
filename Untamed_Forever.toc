@@ -64,6 +64,7 @@ World\ProfRecorder.lua
 World\Flights.lua
 World\Hearth.lua
 World\FlightTimer.lua
+World\FollowRXP.lua
 Map\OpenMap.lua
 Core\Doctor.lua
 Hunter\Character.lua

@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.67.0
+- The arrow follows RestedXP: while a RestedXP guide shows its arrow, Untamed's arrow points at the same spot, plans a route there (flights, boats, your Hearthstone) and moves on when the guide's step does. Something you send the arrow to yourself (a beast, a search, a trainer) comes first; clear it (right-click the arrow) and RestedXP's spot comes back. Clearing the arrow while it's on RestedXP's spot leaves it off until the guide moves on. Switch: Settings (the cog) > Map and minimap > "Follow RestedXP's arrow", or `/ut rxp`.
+
 ## v2.66.0
 - New: Untamed's own damage meter (`/ut dmg`), built on the game's own meter, to replace Skill Damage Meter.
   - Tabs: Damage, Taken, Heal, Group and PvP, each with Total (until you reset) or Last fight. Columns: skill, amount, per second and %. All ranks of a skill are one row.
