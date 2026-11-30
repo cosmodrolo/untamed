@@ -655,5 +655,6 @@ end
 
 -- (for the offline tests: open a view by its key)
 function P.SetMode(mode) opt.mode = mode; if j then j.selected = nil end; Refresh() end
+ns.ProfessionsModes, ns.ProfessionsMode = MODES, P.SetMode
 
 ns.ProvidePage("professions", Build, Refresh)

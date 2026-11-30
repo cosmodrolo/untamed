@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.56.2
+- Every tab is the same size now: Quality of Life no longer opens smaller than the others.
+- `/ut tour`: takes a screenshot of every page of the window, one after the other (about a minute and a half; each picture says at the top which page it is). For checking the layout of the whole add-on in one go. `/ut tour stop` ends it.
+
 ## v2.56.1
 - Leveling plan: it stopped short (261 for Leatherworking) because it only used recipes a trainer teaches, and past about 250 nearly every recipe is taught by a pattern. It now also plans with patterns you already carry, patterns a vendor of your side sells (not reputation quartermasters) and patterns Auctionator has a price for, with the pattern's own price and skill counted. The recipe's page says how to learn it and has a "Find the pattern" button. If it still stops before the top, the whole-plan page says where and why.
 - A recipe that needs a material with no known price is now a last resort, not a bargain.

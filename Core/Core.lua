@@ -665,6 +665,8 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.PetMeterCommand then ns.PetMeterCommand(msg:match("^meter%s*(.*)$")) end
   elseif msg == "dmap" or msg:match("^dmap ") then
     if ns.DungeonMapCommand then ns.DungeonMapCommand(msg:match("^dmap%s*(.*)$")) end
+  elseif msg:match("^tour%f[%s%z]") then
+    if ns.TourCommand then ns.TourCommand(msg:match("^tour%s*(.*)$")) end
   elseif msg:match("^routes?%f[%s%z]") then
     if ns.RouteCommand then ns.RouteCommand(msg:match("^routes?%s*(.*)$")) end
   elseif msg == "vista" or msg == "graphics" then

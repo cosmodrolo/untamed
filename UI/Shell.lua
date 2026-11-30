@@ -69,7 +69,7 @@ for i, sec in ipairs(ns.UI_SectionList()) do
     if UI.PlacePanel then UI.PlacePanel(panel, parent, UI.TITLE_BAND_H or 0) else panel:SetAllPoints(parent) end
     panel.title = sec.title
     panel:SetScript("OnShow", function(self) Host(self, sec.key, self.wantKey); self.wantKey = nil end)
-    panel:SetScript("OnHide", function() if current == sec.key then current = nil; ns.KitTall(false) end end)
+    panel:SetScript("OnHide", function() if current == sec.key then current = nil; ns.KitClosed() end end)
     panels[sec.key] = panel
     return panel
   end })
@@ -108,15 +108,15 @@ do
       if UI.PlacePanel then UI.PlacePanel(panel, parent, UI.TITLE_BAND_H or 0) else panel:SetAllPoints(parent) end
       panel.title = L["Settings"]
       panel:SetScript("OnShow", function(self) Host(self, "settings", self.wantKey); self.wantKey = nil end)
-      panel:SetScript("OnHide", function() if current == "settings" then current = nil; ns.KitTall(false) end end)
+      panel:SetScript("OnHide", function() if current == "settings" then current = nil; ns.KitClosed() end end)
       panels.settings = panel
       return panel
     end
   end
 end
 
--- Untamed's tabs take more room than the Kit's pages: on them the window grows (ns.db.kitTabH, default 830 high,
--- set by dragging its bottom edge there; 1200 wide), on the Kit's tabs it goes back to the Kit's own size.
+-- The window is bigger than the Kit's own (ns.db.kitTabH, default 830 high, set by dragging its bottom edge; 1200
+-- wide) on every tab; KitTall(false) hands the Kit's size back when the window closes.
 local BASE_H, UNTAMED_H, UNTAMED_W = 690, 830, 1200
 local kitH, kitW
 function ns.KitTall(on)
@@ -140,6 +140,29 @@ function ns.KitTall(on)
     win:SetHeight(kitH)
     if kitW then win:SetWidth(kitW) end
     kitH, kitW = nil, nil
+  end
+end
+
+-- A tab's page was hidden. Going to another tab keeps the window's size (every tab is the same size, Quality of Life
+-- too); only when the window itself closes is the size remembered and handed back.
+function ns.KitClosed()
+  local win = _G.UntamedKitFrame
+  if win and win:IsShown() then return end
+  ns.KitTall(false)
+end
+-- the Kit's own tab (Quality of Life) opens at the same size as Untamed's tabs
+for _, sp in ipairs(UI.panels) do
+  if sp.key == "qol" and not sp.untamedSized then
+    sp.untamedSized = true
+    local create = sp.create
+    sp.create = function(parent)
+      local panel = create(parent)
+      if panel and panel.HookScript then
+        panel:HookScript("OnShow", function() ns.KitTall(true) end)
+        panel:HookScript("OnHide", function() ns.KitClosed() end)
+      end
+      return panel
+    end
   end
 end
 

@@ -76,6 +76,7 @@ World\Reputation.lua
 UI\Home.lua
 UI\Tabs.lua
 UI\Modules.lua
+UI\Tour.lua
 Extras\TakeOver.lua
 Extras\RollMover.lua
 # Kit: the window, settings, info bar and everyday extras (from OneForAll by Smoergi, GPL-3.0-or-later; ours since 2.49)

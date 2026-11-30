@@ -389,6 +389,8 @@ local function Build(panel)
 	root:SetScript("OnSizeChanged", function() Refresh() end)
 	page = math.max(1, math.min(ns.db.page or 1, #names))
 	SetPage(page)
+	-- (for /ut tour: open a page by its number)
+	U.VistaPageNames, U.VistaPage = names, function(i) if pages[i] then SetPage(i) end end
 end
 
 function ns.ToggleWindow() U.UI_Show("vista") end
