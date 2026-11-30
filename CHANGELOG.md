@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.69.1
+- New: `/ut gearcheck` writes down what the game says about every piece of gear you wear and carry (its stats, its tooltip with enchants, suffixes and "Use:" effects) next to Untamed's score for it, so the scoring can be checked by hand. Type `/reload` after it so it's saved. Nothing in your bags is moved or changed.
+
 ## v2.69.0
 - Dungeon tracker, OneForAll's look: the same dark rounded window with the bronze frame, gold buttons and the dungeon's picture across the top, Time / Mobs / XP (Gold at your level cap) in three columns under the name, and a grid of round boss portraits with a gold ring (rare bosses smaller, silver ring, under "Rare"). A dead boss gets a red X and greys out. Drag the corner to make it bigger or smaller (it remembers); `/ut runs reset` puts it back.
 - Dungeon quests on the tracker, like Dungeon Journal: under the bosses, this dungeon's quests in your log with each goal's progress, finished goals dimmed and finished quests in green. The quest button at the top turns the list on or off; hover it for the quests you could still pick up there and how many you've done.

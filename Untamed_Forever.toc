@@ -19,6 +19,7 @@ Data\FlightTimes_Forever.lua
 Data\Search_Forever.lua
 Data\Hunter_Forever.lua
 Hunter\GearLive.lua
+Hunter\GearCheck.lua
 Data\Books_Forever.lua
 Data\Chests_Forever.lua
 Data\Looks_Forever.lua
