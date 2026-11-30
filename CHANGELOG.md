@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.71.1
+- The button bag (Untamed's minimap button that holds the other addons' buttons) closes by itself 10 seconds after you open it. Pointing at it or at the button starts the 10 seconds again.
+- Damage meter, Last fight: during a fight the bottom line now adds up the fight you're in, live (your damage, damage per second and damage taken), instead of still showing the fight before.
+
 ## v2.71.0
 - Removed: the dungeon tracker (the window in dungeons, World > Dungeon runs, `/ut runs`) and the dungeon quest share window. Dungeon Journal does both, with controller support. Their saved runs and settings are cleared once. The dungeon map stays.
 - Removed: the leftover "Dungeons & Raids" switch on the Quality of Life page (it belonged to OneForAll's own tracker, which Untamed never had).

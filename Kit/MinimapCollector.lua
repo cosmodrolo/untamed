@@ -220,6 +220,15 @@ local function create()
   else
     UI.FramedPanel(bar)
   end
+  -- Untamed 2.71.1 (Alejandro, Nov 30: "I always open it and forget to close it"): the bar closes by itself after 10 s
+  -- with the cursor off it and off the button; pointing at either starts the 10 s again
+  local idle = 0
+  bar:SetScript("OnShow", function() idle = 0 end)
+  bar:SetScript("OnUpdate", function(self, e)
+    if self:IsMouseOver() or (collector and collector:IsMouseOver()) then idle = 0 return end
+    idle = idle + e
+    if idle >= 10 then self:Hide() end
+  end)
   bar.empty = FLT.NewFS(bar, nil, "OVERLAY", "GameFontDisableSmall"); bar.empty:SetPoint("CENTER")
   bar.empty:SetText(L["No minimap buttons of other addons found."])
 

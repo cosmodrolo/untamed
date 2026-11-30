@@ -625,9 +625,30 @@ Refresh = function()
         if ok then footLeft = nil end
       end
     end
-    if footLeft then win.foot.left:SetText(footLeft) end
     footRight = L["Taken"] .. " " .. WHITE .. M.Num(taken) .. "|r"
-    win.foot.right.text:SetText(footRight)
+    if live and sub == "last" then
+      -- Last fight during a fight: the bottom line adds up this fight live (the game's own sums, passed through
+      -- untouched since they're secret in combat), not the fight before it (2.71.1)
+      local word = tab == "heal" and L["Healing"] or L["Damage"]
+      local src = LiveSource(tab == "heal" and "heal" or "dmg")
+      if src and AbbreviateLargeNumbers then
+        local ok = pcall(function()
+          win.foot.left:SetFormattedText("%s %s%s|r %s(%s/s)|r", word, WHITE, AbbreviateLargeNumbers(src.totalAmount), MUTED,
+            AbbreviateLargeNumbers(src.amountPerSecond))
+        end)
+        if not ok then ok = pcall(function() win.foot.left:SetFormattedText("%s %s%s|r", word, WHITE, AbbreviateLargeNumbers(src.totalAmount)) end) end
+        if ok then footLeft = nil end
+      else
+        footLeft = word .. " " .. WHITE .. "0|r"
+      end
+      local tk = LiveSource("taken")
+      if tk and AbbreviateLargeNumbers then
+        local ok = pcall(function() win.foot.right.text:SetFormattedText("%s %s%s|r", L["Taken"], WHITE, AbbreviateLargeNumbers(tk.totalAmount)) end)
+        if ok then footRight = nil end
+      end
+    end
+    if footLeft then win.foot.left:SetText(footLeft) end
+    if footRight then win.foot.right.text:SetText(footRight) end
     win.foot.right:SetWidth((win.foot.right.text:GetStringWidth() or 60) + 2)
     win.foot.right.bucket = b
   end
