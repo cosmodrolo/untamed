@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.68.0
+- New: the dungeon tracker, Untamed's own (the idea follows OneForAll's). In a dungeon or raid a small window shows:
+  - the run's clock, your best time there, and how far ahead or behind your best run you are at the last boss;
+  - each boss in order, crossed off with the moment it died and the gap to your best run's time for it (green ahead, red behind); a green arrow on bosses that drop an upgrade for you, a star for your wishlist, "!" when a quest in your log needs it (hover a boss for which);
+  - mobs, XP (or gold at level 60), deaths and items looted, and the dungeons you've entered this hour (the game allows five) with when the next one frees up.
+  - Lower and Upper Blackrock Spire (and the other shared dungeons) are told apart by the first boss that dies. A corpse run or a hearth goes on with the same run; a reset dungeon starts a new one.
+  - Drag it to move, "-" folds it to one line, "x" hides it until the next dungeon. `/ut runs` shows it again (or opens your runs outside).
+- World > Dungeon runs: your last 50 runs, by dungeon, each with its time against your best, every boss's time, mobs, XP, gold, reputation gained, deaths, loot and your damage there (from the damage meter).
+- Switch: Settings (the cog) > Map and minimap > Dungeon tracker.
+
 ## v2.67.5
 - Dungeon map: hovering a boss's number keeps its name up. The map no longer slides to follow you while the mouse is on it, a pin is only moved when it really moves, and the name shows in a small box of the map's own.
 

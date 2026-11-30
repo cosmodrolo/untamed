@@ -65,6 +65,9 @@ World\Flights.lua
 World\Hearth.lua
 World\FlightTimer.lua
 World\FollowRXP.lua
+World\RunTracker.lua
+World\RunWindow.lua
+World\RunPage.lua
 Map\OpenMap.lua
 Core\Doctor.lua
 Hunter\Character.lua

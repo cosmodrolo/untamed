@@ -661,6 +661,8 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.HUDCommand then ns.HUDCommand(msg:match("^hud%s*(.*)$")) end
   elseif msg == "range" or msg:match("^range ") then
     if ns.RangeCommand then ns.RangeCommand(msg:match("^range%s*(.*)$")) end
+  elseif msg == "runs" or msg:match("^runs ") then
+    if ns.RunsCommand then ns.RunsCommand(msg:match("^runs%s*(.*)$")) end
   elseif msg == "rxp" then
     if ns.FollowRXPCommand then ns.FollowRXPCommand() end
   elseif msg == "dmg" or msg:match("^dmg ") then
@@ -702,6 +704,7 @@ SlashCmdList.UNTAMED = function(msg)
     ns.Print(L["/ut clear  clear the arrow and the map focus"])
     ns.Print(L["/ut hud move  drag the display under your character"])
     ns.Print(L["/ut meter  your pet's share of your damage (new = new session, move, lock, size 120, reset, off, on)"])
+    ns.Print(L["/ut runs  the dungeon tracker (in a dungeon), or your runs (reset: back to its place)"])
     ns.Print(L["/ut rxp  the arrow follows RestedXP's destination, or stops"])
     ns.Print(L["/ut dmg  the damage meter (history, pvp, taken, heal, group, total, last, compact, reset world|dungeon|all)"])
     ns.Print(L["/ut kit  the Kit window (OneForAll's armory, professions, books and extras; also /ofa)"])

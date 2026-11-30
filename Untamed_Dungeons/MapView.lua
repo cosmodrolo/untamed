@@ -50,6 +50,19 @@ function D.NamesForInstance(id)
   table.sort(list)
   return list
 end
+-- for the dungeon tracker (World/RunTracker.lua in Untamed): the wings of an instance with their bosses in order
+-- { { wing = name, bosses = { names } } }
+function ns.DungeonWings(id)
+  local out = {}
+  for _, name in ipairs(D.NamesForInstance(id)) do
+    local m = D.MAPS[name]
+    local list = {}
+    for _, b in ipairs(m.bosses or {}) do list[#list + 1] = b[1] end
+    if #list > 0 then out[#out + 1] = { wing = name, bosses = list } end
+  end
+  return out
+end
+
 -- the wing you're in (Dire Maul, Scarlet Monastery, Blackrock Spire share one map): the one whose area holds u, v
 function D.WingAt(id, u, v)
   for _, name in ipairs(D.NamesForInstance(id)) do
