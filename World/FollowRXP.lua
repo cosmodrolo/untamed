@@ -2,7 +2,8 @@ local _, ns = ...
 local L = ns.L
 
 ---------------------------------------------------------------------------
--- RestedXP's destination on Untamed's arrow (setting "followRXP", on until switched off).
+-- RestedXP's destination on Untamed's arrow (setting "followRXP", on until switched off). When RestedXP shows no
+-- arrow (a "Travel to <zone>" step), the arrow already heads for the first spot of the guide's next steps.
 -- While a RestedXP guide shows its arrow, Untamed's arrow points at the same spot and plans a route there (on foot,
 -- flights, boats, the Hearthstone), and moves on when RestedXP's step does. Read only: RestedXP's arrow frame
 -- (RXPG_ARROW) keeps its target in .element: zone (the map), x and y (0 to 100) and its title.
@@ -25,18 +26,50 @@ local function Clean(s)
   return s ~= "" and s or nil
 end
 
+-- When RestedXP's arrow is hidden (a "Travel to Winterspring" step has no spot to point at): the first spot in
+-- the guide's next few steps, so the arrow (and its route) already heads there.
+local function Ahead()
+  local R = _G.RXP
+  local guide = type(R) == "table" and R.currentGuide
+  if type(guide) ~= "table" or type(guide.steps) ~= "table" then return nil end
+  local first
+  local frame = R.RXPFrame
+  if type(frame) == "table" and type(frame.activeSteps) == "table" then
+    for _, st in pairs(frame.activeSteps) do
+      if type(st) == "table" and st.index and (not first or st.index < first) then first = st.index end
+    end
+  end
+  if not first and R.GetGuideProgress then
+    local ok, n = pcall(R.GetGuideProgress)
+    if ok then first = tonumber(n) end
+  end
+  if not first then return nil end
+  for i = first, math.min(#guide.steps, first + 8) do
+    local st = guide.steps[i]
+    if type(st) == "table" and not st.completed and not st.skip and type(st.elements) == "table" then
+      for _, el in ipairs(st.elements) do
+        if type(el) == "table" and el.arrow and not el.completed and not el.skip and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then
+          return el, i > first
+        end
+      end
+    end
+  end
+end
+
 local function RXPTarget()
   local af = _G.RXPG_ARROW
   if type(af) ~= "table" or not af.IsShown then return nil end
   local ok, shown = pcall(af.IsShown, af)
-  if not ok or not shown then return nil end
-  local el = af.element
+  local el, ahead
+  if ok and shown then el = af.element else el, ahead = Ahead() end
   if type(el) ~= "table" then return nil end
   local zone, x, y = tonumber(el.zone), tonumber(el.x), tonumber(el.y)
   if not (zone and x and y) then return nil end
   local step = type(el.step) == "table" and el.step or nil
-  local label = Clean(el.title) or (step and (Clean(step.arrowtext) or Clean(step.title)))
-  if not label and af.text and af.text.GetText then label = Clean(af.text:GetText()) end
+  local label = Clean(el.title) or (step and (Clean(step.arrowtext) or Clean(step.title))) or Clean(el.text)
+  if label and #label > 60 then label = label:sub(1, 57) .. "..." end
+  if not label and not ahead and af.text and af.text.GetText then label = Clean(af.text:GetText()) end
+  if ahead then label = L["ahead:"] .. " " .. (label or L["next step"]) end
   return el, zone, x, y, label
 end
 ns.RXPTarget = RXPTarget

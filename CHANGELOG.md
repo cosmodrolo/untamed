@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.67.1
+- Following RestedXP: when the guide's step has no spot of its own (a "Travel to Winterspring" step, so RestedXP shows no arrow), Untamed's arrow already heads for the first spot in the guide's next few steps ("RestedXP: ahead: ..."), with the route there across the sea.
+
 ## v2.67.0
 - The arrow follows RestedXP: while a RestedXP guide shows its arrow, Untamed's arrow points at the same spot, plans a route there (flights, boats, your Hearthstone) and moves on when the guide's step does. Something you send the arrow to yourself (a beast, a search, a trainer) comes first; clear it (right-click the arrow) and RestedXP's spot comes back. Clearing the arrow while it's on RestedXP's spot leaves it off until the guide moves on. Switch: Settings (the cog) > Map and minimap > "Follow RestedXP's arrow", or `/ut rxp`.
 
