@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.67.3
+- Boats and zeppelins: departures stay right over time. The game's tables give each boat's loop to the millisecond, but the real loop can be a tiny bit longer or shorter, and after a week that adds up to about a minute (the Stormwind to Auberdine boat left while the arrow still said 70 seconds). Each ride is timed again, and from two timings far apart Untamed now works out the boat's real loop and counts with that. The boat you just rode is already corrected; the others correct themselves the next time you ride them.
+
 ## v2.67.2
 - Routes: the line is smooth now. The path finder walks a grid, so its line came in small stair steps; they're straightened and the corners rounded, staying within a couple of yards of the way it found. The arrow follows the smoother line too.
 

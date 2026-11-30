@@ -39,8 +39,32 @@ local SEEDS = {
   [11616] = { epoch = 34396.78690769361, seen = 1795848842 },
 }
 
--- every timing known: Untamed's own, and Shortest Path Forever's when it is loaded, the newer of the two
-function Timetable.Anchors()
+-- A timing is a moment the route was at the start of its loop (ms, reduced to one loop) plus when it was seen. The
+-- game's tables give each loop's length to the millisecond, but the server's real loop can be a few hundredths of a
+-- second longer or shorter: after a week of loops that adds up to a minute. Two timings of the same route far apart
+-- show by how much, and the loop's real length is kept with the newer one (period).
+local function AbsEpoch(a, period)
+  -- the loop start nearest the moment it was seen
+  local seenMs = (a.seen or 0) * 1000
+  return a.epoch + math.floor((seenMs - a.epoch) / period + 0.5) * period
+end
+local function LearnPeriod(id, old, new)
+  local route = R.Routes[id]
+  if not (route and old and new) or (new.seen - old.seen) < 3600 then return nil end
+  local P = route.period
+  local eo, en = AbsEpoch(old, old.period or P), AbsEpoch(new, P)
+  local loops = math.floor((en - eo) / (old.period or P) + 0.5)
+  if loops < 10 then return nil end
+  local real = (en - eo) / loops
+  if math.abs(real - P) > P * 0.01 then return nil end   -- (a timing that doesn't fit at all: keep the table's)
+  return real
+end
+Timetable.LearnPeriod = LearnPeriod
+
+-- every timing known: Untamed's own, and Shortest Path Forever's when it is loaded, the newer of the two. What it
+-- hands out is moved to now (epoch = when the loop started last, by the real loop length), so everything that counts
+-- with the table's loop length (the planner, the arrow) gets the right departures.
+local function Raw()
   local out = {}
   for id, a in pairs(SEEDS) do if R.Routes[id] then out[id] = a end end
   for id, a in pairs(Store()) do if Model.Newer(a, out[id]) then out[id] = a end end
@@ -50,6 +74,21 @@ function Timetable.Anchors()
       if type(id) == "number" and type(a) == "table" and a.epoch and a.seen and R.Routes[id] and Model.Newer(a, out[id]) then
         out[id] = { epoch = a.epoch, seen = a.seen }
       end
+    end
+  end
+  return out
+end
+Timetable.Raw = Raw
+function Timetable.Anchors()
+  local out, now = {}, Timetable.NowMs()
+  for id, a in pairs(Raw()) do
+    local route = R.Routes[id]
+    local own = Store()[id]
+    local real = (own and own.seen == a.seen and own.period) or route.period
+    if real == route.period then out[id] = a
+    else
+      local phase = (now - AbsEpoch(a, route.period)) % real
+      out[id] = { epoch = (now - phase) % route.period, seen = a.seen, period = real }
     end
   end
   return out
@@ -96,6 +135,13 @@ local function Record()
   local id = Model.RideRoute(fits)
   if not id then return end
   local anchor = { epoch = fits[id].epoch, seen = GetServerTime() }
+  -- the loop's real length, from the last timing a while ago (or the one carried from before)
+  local before = Raw()[id]
+  if before and before.seen < anchor.seen - 3600 then
+    anchor.period = LearnPeriod(id, before, anchor) or before.period
+  elseif before then
+    anchor.period = before.period
+  end
   if Model.Newer(anchor, Store()[id]) then
     local quiet = Store()[id] and anchor.seen - Store()[id].seen < 600
     Store()[id] = anchor
