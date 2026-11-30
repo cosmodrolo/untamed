@@ -21,14 +21,7 @@ local function Faction() return (UnitFactionGroup("player") == "Horde") and "H" 
 ---------------------------------------------------------------------------
 -- prices and counts
 ---------------------------------------------------------------------------
-local function ItemName(id)
-  local db = ns.SearchDB()
-  local it = db and db.I[id]
-  if it then return it[1] end
-  local name = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)) or (GetItemInfo and GetItemInfo(id))
-  if type(name) == "string" and not ns.IsSecret(name) then return name end
-  return "item " .. id
-end
+local function ItemName(id) return ns.ItemName(id) end
 local function Have(id)
   local f = (C_Item and C_Item.GetItemCount) or GetItemCount
   local ok, n = pcall(f, id, true)

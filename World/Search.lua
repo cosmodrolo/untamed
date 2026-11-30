@@ -18,6 +18,34 @@ end
 
 function ns.SearchDBLoaded() return DB end
 
+-- An item's name: from Untamed's own list, else from the game (items new in WoW Forever, or left out of the list).
+-- The game may not have the item in memory yet: it is asked for, and open pages are redrawn when it arrives, so
+-- "item 8154" turns into its name a moment later.
+local asked, redraw = {}, false
+local waiter
+function ns.ItemName(id)
+  local db = ns.SearchDB()
+  local it = db and db.I[id]
+  if it and it[1] then return it[1] end
+  local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+  if name == nil and GetItemInfo then name = GetItemInfo(id) end
+  if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then return name end
+  if not asked[id] and C_Item and C_Item.RequestLoadItemDataByID then
+    asked[id] = true
+    if not waiter then
+      waiter = CreateFrame("Frame")
+      waiter:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+      waiter:SetScript("OnEvent", function()
+        if redraw then return end
+        redraw = true
+        C_Timer.After(0.3, function() redraw = false; if ns.UI_Refresh then ns.UI_Refresh() end end)
+      end)
+    end
+    pcall(C_Item.RequestLoadItemDataByID, id)
+  end
+  return "item " .. id
+end
+
 local FOOD = { "Meat", "Fish", "Cheese", "Bread", "Fungus", "Fruit", "Meat", "Fish" }  -- foodType 7 raw meat, 8 raw fish
 
 local function MyFaction()
@@ -381,7 +409,7 @@ function ns.ItemPageSetup(j)
     end
     local srcs, it = ns.ItemSources(id)
     j.box:Picture(ItemIcon(id))
-    j.name:SetText(QualityColor(id) .. ((it and it[1]) or ("item " .. id)) .. "|r")
+    j.name:SetText(QualityColor(id) .. ((it and it[1]) or ns.ItemName(id)) .. "|r")
     local level = UnitLevel("player")
     local have = ns.HaveItem and ns.HaveItem(id)
     j.sub:SetText(((it and it[3] > 0) and (((it[3] > level) and C.RED or C.WHITE) .. L["Requires level "] .. it[3] .. "|r") or "")

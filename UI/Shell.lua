@@ -97,8 +97,10 @@ do
         f:ClearAllPoints(); f:SetPoint("TOPLEFT", panel, "TOPLEFT", -6, 4 + up); f:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
       end
       panel:HookScript("OnSizeChanged", Fit)
-      panel:HookScript("OnShow", Fit)
+      -- (the Kit builds its page hidden and fills in its switches when it is shown: show it with ours)
+      panel:HookScript("OnShow", function() Fit(); f:Hide(); f:Show() end)
       Fit()
+      f:Show()
     end, function() if kitPanel and kitPanel.Refresh then pcall(kitPanel.Refresh, kitPanel) end end)
     spec.combatLock = nil
     spec.create = function(parent)

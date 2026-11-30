@@ -72,7 +72,7 @@ end
 function ns.Wishlist_Toggle(id)
   local w = List()
   local db = ns.SearchDB and ns.SearchDB()
-  local name = db and db.I[id] and db.I[id][1] or ("item " .. id)
+  local name = db and db.I[id] and db.I[id][1] or ns.ItemName(id)
   if w[id] then
     w[id] = nil
     ns.Print(string.format(L["Removed %s from your wishlist."], name))
@@ -250,7 +250,7 @@ do
     for _, id in ipairs(ids) do
       local it = db and db.I[id]
       local have = ns.HaveItem and ns.HaveItem(id)
-      rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. (it and it[1] or ("item " .. id)) .. "|r" .. (have and (C.GREEN .. "  " .. L["you have it"] .. "|r") or ""),
+      rows[#rows + 1] = { 0, ns.ItemIcon(id), ns.QualityColor(id) .. (it and it[1] or ns.ItemName(id)) .. "|r" .. (have and (C.GREEN .. "  " .. L["you have it"] .. "|r") or ""),
         it and it[3] > 0 and (((it[3] > level) and C.RED or C.GREY) .. it[3] .. "|r") or "",
         j:RowClick(id, function(k) ns.ItemClick(k)() end, function(k) ns.Wishlist_Toggle(k) end), j:RowHover(id) }
       keys[#rows] = id

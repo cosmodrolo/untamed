@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.55.2
+- Fixed: Window and info bar (under the cog, top right) was still an empty page. The page was being built hidden and never shown.
+- The Quality of Life tab has no star in front of it any more; like the other tabs it is just its name. Only the settings cog keeps its picture.
+- Item names that Untamed's own list doesn't have (items new in WoW Forever, like Shapeshifter's Helm, and a few materials like Scorpid Scale) now come from the game, so "item 270117" and "item 8154" show their real names a moment after the page opens.
+
 ## v2.55.1
 - Fixed: several things added since 2.52 were shipped but never loaded, because the list of files the game loads (the TOC) on your computers had stopped being updated. Now loading for the first time: the Loot roll window page under the gear (and /rm), the profession recorder (so the Professions page works: open each profession once to fill it), the 47 beasts new in WoW Forever (Ta'shkal among them), the flight point recorder for routes, and the one-time takeover of the old Roll Mover and Forever Vista settings.
 - Routes: a place no path reaches (a cliff top, an island, somewhere past a teleporter) no longer sits on "finding a way ..." forever. The search is run once, not over and over, and the trip takes you to your flight point nearest to it, with the arrow pointing straight for the last stretch.

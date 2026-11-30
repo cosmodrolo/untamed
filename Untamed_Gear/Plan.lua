@@ -210,8 +210,7 @@ local function WornName(inv)
   if not id then return nil end
   local link = GetInventoryItemLink and GetInventoryItemLink("player", inv)
   if type(link) == "string" and not ns.IsSecret(link) then return link:match("%[(.-)%]"), id end
-  local db = ns.SearchDB()
-  return db and db.I[id] and db.I[id][1] or ("item " .. id), id
+  return ns.ItemName(id), id
 end
 
 local opt = { slot = "all", way = "noraid", count = 3 }

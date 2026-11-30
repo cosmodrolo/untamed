@@ -361,7 +361,8 @@ end
 
 -- Tab button: same plate skin as the gold buttons; the active tab glows.
 -- header test: a small glyph in front of each tab name (Assets/tab_icons, 4x2 atlas, own art: tools/art/tab_icons.py)
-local TAB_GLYPH = { settings = 7, armory = 0, dungeons = 1, professions = 2, qol = 3, talents = 4, books = 5, pets = 6 }
+-- Untamed: only the gear keeps its picture; the star in front of Quality of Life is gone, the other tabs are words
+local TAB_GLYPH = { settings = 7 }
 -- header test (ht2, user 30.10.: "die Haupt-Tabs so wie im Refined"): browser-style tabs that stand on one line.
 -- Every tab has an edge on the left, top and right and none at the bottom; inactive tabs end 1 above the line, the
 -- active one reaches over it: dark warm plate, a gold sheen from the top, a gold edge, a soft glow around it and the
