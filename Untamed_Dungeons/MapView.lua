@@ -120,8 +120,13 @@ function D.NewMapView(parent)
     for _, p in ipairs(pins) do
       if p:IsShown() then
         local sx, sy = ToScreen(p.u, p.v, k)
-        p:SetScale(pinScale); p.label:SetShown(pinScale >= 0.7)
-        p:ClearAllPoints(); p:SetPoint("CENTER", vp, "TOPLEFT", (w / 2 + sx) / pinScale, (-h / 2 + sy) / pinScale)
+        local x, y = (w / 2 + sx) / pinScale, (-h / 2 + sy) / pinScale
+        -- moved only when it really moves: a pin set again under the mouse loses its tooltip
+        if p.atScale ~= pinScale or not p.atX or math.abs(p.atX - x) > 0.5 or math.abs(p.atY - y) > 0.5 then
+          p:SetScale(pinScale); p.label:SetShown(pinScale >= 0.7)
+          p:ClearAllPoints(); p:SetPoint("CENTER", vp, "TOPLEFT", x, y)
+          p.atX, p.atY, p.atScale = x, y, pinScale
+        end
       end
     end
     PlaceMe()
@@ -161,13 +166,24 @@ function D.NewMapView(parent)
     p.label:SetShadowColor(0, 0, 0, 1); p.label:SetShadowOffset(1, -1)
     local hl = p:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints(); hl:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"); hl:SetVertexColor(1, 0.85, 0.4, 0.35)
+    -- the name in a small box of our own (the game's tooltip can be taken over by other things while you hover)
     p:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-      GameTooltip:AddLine(self.title, 1, 0.82, 0)
-      if self.tip then GameTooltip:AddLine(self.tip, 1, 1, 1, true) end
-      GameTooltip:Show()
+      local t = f.pinTip
+      if not t then
+        t = CreateFrame("Frame", nil, f)
+        t:SetFrameStrata("TOOLTIP")
+        ns.Skin(t, ns.Theme.deep, 0.95, ns.Theme.line, 1)
+        t.text = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        t.text:SetPoint("TOPLEFT", 8, -6)
+        t.text:SetJustifyH("LEFT")
+        f.pinTip = t
+      end
+      t.text:SetText(self.title .. (self.tip and ("\n|cffffffff" .. self.tip .. "|r") or ""))
+      t:SetSize((t.text:GetStringWidth() or 100) + 16, (t.text:GetStringHeight() or 14) + 12)
+      t:ClearAllPoints(); t:SetPoint("BOTTOMLEFT", self, "TOPRIGHT", 4, 2)
+      t:Show()
     end)
-    p:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    p:SetScript("OnLeave", function() if f.pinTip then f.pinTip:Hide() end end)
     pins[i] = p
     return p
   end
@@ -221,7 +237,7 @@ function D.NewMapView(parent)
       if b[2] == f.floor then
         n = n + 1; here = here + 1
         local p = Pin(n)
-        p.u, p.v, p.title, p.tip = b[3] * PIC_W, b[4] * PIC_H, b[1], nil
+        p.u, p.v, p.title, p.tip, p.atX = b[3] * PIC_W, b[4] * PIC_H, b[1], nil, nil
         p.icon:Hide(); p.disc:Show(); p.ring:Show(); p.num:Show(); p.num:SetText(i); p.label:SetText(b[1]); p:SetSize(24, 24)
         p:Show()
       end
@@ -251,6 +267,7 @@ function D.NewMapView(parent)
     map = m
     for _, x in ipairs(tex) do x:Hide() end
     for _, p in ipairs(pins) do p:Hide() end
+    if f.pinTip then f.pinTip:Hide() end
     nTex, items = 0, {}
     zoom, ox, oy = 1, 0, 0
     if not m then f.note:SetText(L["No room map for this dungeon yet."]) return end
@@ -303,14 +320,14 @@ function D.NewMapView(parent)
     for i, b in ipairs(m.bosses or {}) do
       n = n + 1
       local p = Pin(n)
-      p.u, p.v, p.title, p.tip = b[2], b[3], b[1], nil
+      p.u, p.v, p.title, p.tip, p.atX = b[2], b[3], b[1], nil, nil
       p.icon:Hide(); p.disc:Show(); p.ring:Show(); p.num:Show(); p.num:SetText(i); p.label:SetText(b[1]); p:SetSize(24, 24)
       p:Show()
     end
     if m.entrance then
       n = n + 1
       local p = Pin(n)
-      p.u, p.v, p.title, p.tip = m.entrance[1], m.entrance[2], L["Entrance"], nil
+      p.u, p.v, p.title, p.tip, p.atX = m.entrance[1], m.entrance[2], L["Entrance"], nil, nil
       p.num:Hide(); p.label:SetText(""); p.disc:Hide(); p.ring:Hide(); p.icon:Show(); p:SetSize(34, 34)
       if not (p.icon.SetAtlas and pcall(p.icon.SetAtlas, p.icon, "dungeon")) then p.icon:SetTexture("Interface\\Minimap\\POIIcons") end
       p:Show()
@@ -390,7 +407,8 @@ function D.NewMapView(parent)
     me.u, me.v, me.at = u, v, GetTime()
     me:Show(); me:SetAlpha(1)
     if f.note:GetText() == L["Finding where you are ..."] then f.note:SetText("") end
-    if follow then f:CenterOnMe() else PlaceMe() end
+    -- (while the mouse is on the map it holds still, so a boss's name under it doesn't slide away)
+    if follow and not vp:IsMouseOver() then f:CenterOnMe() else PlaceMe() end
   end
   function f:Locate()
     local id = map and map.map

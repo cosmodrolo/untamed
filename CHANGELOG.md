@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.67.5
+- Dungeon map: hovering a boss's number keeps its name up. The map no longer slides to follow you while the mouse is on it, a pin is only moved when it really moves, and the name shows in a small box of the map's own.
+
 ## v2.67.4
 - Routes on the minimap: the way ahead is a trail of dots now, like OpenMap's controller map, evenly spaced from you to the minimap's edge. Settings (the cog) > Map and minimap > "Dots instead of a line on the minimap" switches back to the solid line.
 
