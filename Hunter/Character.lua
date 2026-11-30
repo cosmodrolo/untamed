@@ -258,9 +258,34 @@ local BUILDS = {
     },
   },
   {
-    key = "raid", label = L["Raid (Marksmanship)"], split = "7/32/12",
+    key = "bm", label = L["Endgame Beast Mastery"], split = "31/20/0", icon = "Ability_Hunter_BeastWithin",
+    short = "Icy Veins, Warcraft Tavern, RankedBoost (Nov 2026)",
+    source = "The 31/20/0 Beast Mastery raid build the endgame guides agree on (Icy Veins Oct 31, Warcraft Tavern, RankedBoost Nov 21 2026, game build 70862): all the pet damage in Beast Mastery with Bestial Wrath, then Lethal Attacks, Careful Aim and Mortal Shots in Marksmanship. Efficiency instead of Improved Stings and Rapid Killing helps on long fights where you can't drink. Pathfinding is skipped.",
+    steps = {
+      { 1, "Deadly Aspects", 5 }, { 1, "Focused Fire", 2 }, { 1, "Endurance Training", 3 },
+      { 1, "Unleashed Fury", 5 }, { 1, "Bestial Swiftness", 1 }, { 1, "Summon Hawk", 1 }, { 1, "Ferocity", 5 },
+      { 1, "Bestial Discipline", 2 }, { 1, "Intimidation", 1 }, { 1, "Frenzy", 5 }, { 1, "Bestial Wrath", 1 },
+      { 2, "Lethal Attacks", 5 }, { 2, "Careful Aim", 5 }, { 2, "Improved Stings", 3 }, { 2, "Rapid Killing", 2 },
+      { 2, "Mortal Shots", 5 },
+    },
+  },
+  {
+    -- (key kept as "raid" so a character that had the old Marksmanship pick stays on Marksmanship)
+    key = "raid", label = L["Endgame Marksmanship"], split = "5/41/5", icon = "Ability_TrueShot",
+    short = "RankedBoost (Nov 21 2026), Icy Veins, Warcraft Tavern",
+    source = "The 5/41/5 Marksmanship raid build without a pet (RankedBoost Nov 21 2026, game build 70862; Icy Veins and Warcraft Tavern give the same shape): Lone Wolf (20% more damage with no pet out), Trueshot Aura and Sniper Shot, Deadly Aspects in Beast Mastery, Improved Tracking in Survival (track your target's creature type). Progress' guide (Oct 31) is the same but skips Sniper Shot for 2 more points in Efficiency. Play this one without a pet out.",
+    steps = {
+      { 2, "Lethal Attacks", 5 }, { 2, "Careful Aim", 5 }, { 2, "Improved Stings", 3 }, { 2, "Rapid Killing", 2 },
+      { 2, "Lone Wolf", 1 }, { 2, "Trueshot Aura", 1 }, { 2, "Mortal Shots", 5 }, { 2, "Rapid Recuperation", 2 },
+      { 2, "Barrage", 3 }, { 2, "Ranged Weapon Specialization", 5 }, { 2, "Sniper Shot", 1 },
+      { 2, "Improved Arcane Shot", 5 }, { 2, "Efficiency", 3 },
+      { 1, "Deadly Aspects", 5 }, { 3, "Improved Tracking", 5 },
+    },
+  },
+  {
+    key = "mmpet", label = L["Marksmanship with a pet"], split = "7/32/12", icon = "Ability_Hunter_Pet_Cat",
     short = "Feor's guide, mobalytics.gg",
-    source = "Feor, Marksmanship Hunter Guide (mobalytics.gg, WoW Forever, Nov 2026)",
+    source = "Feor, Marksmanship Hunter Guide (mobalytics.gg, WoW Forever, Nov 2026): Marksmanship that keeps its pet (no Lone Wolf)",
     steps = {
       { 2, "Lethal Attacks", 5 }, { 2, "Careful Aim", 5 }, { 2, "Improved Stings", 3 }, { 2, "Rapid Killing", 2 },
       { 2, "Mortal Shots", 5 }, { 2, "Trueshot Aura", 1 }, { 2, "Rapid Recuperation", 2 }, { 2, "Barrage", 3 },
@@ -807,10 +832,10 @@ do
   local function Build(panel)
     local x = 4
     for _, b in ipairs(BUILDS) do
-      local btn = ns.MakeButton(panel, b.label, 170, function() ns.cdb.talentBuild = b.key; RefreshGlow(); ns.UI_Refresh() end)
+      local btn = ns.MakeButton(panel, b.label, 186, function() ns.cdb.talentBuild = b.key; RefreshGlow(); ns.UI_Refresh() end)
       btn:SetPoint("TOPLEFT", x, -2)
       buttons[b.key] = btn
-      x = x + 174
+      x = x + 190
     end
     -- left: the order to take them in. right: the talent trees, as in the talent window.
     local left = CreateFrame("Frame", nil, panel)
@@ -839,7 +864,7 @@ do
     local steps, nextStep = BuildProgress(build)
     local free = ns.FreeTalentPoints()
     -- the list is narrow (the trees sit beside it): the build's short name and its split
-    add(0, ns.Icon(build.key == "raid" and "Ability_TrueShot" or "Ability_Druid_FerociousBite"), (build.label:gsub("%s*%(.-%)", "")) .. "  " .. C.GREY .. build.split .. "|r",
+    add(0, ns.Icon(build.icon or "Ability_Druid_FerociousBite"), (build.label:gsub("%s*%(.-%)", "")) .. "  " .. C.GREY .. build.split .. "|r",
       free and free > 0 and (C.GREEN .. ns.Count(free, L["point to spend"], L["points to spend"]) .. "|r") or "", nil,
       { build.label, L["Source: "] .. build.source, L["Open your talent window: the next talent in this build glows green."] }, { header = true })
     -- where the build comes from, and that it's only a suggestion

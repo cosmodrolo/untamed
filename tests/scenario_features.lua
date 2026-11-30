@@ -672,6 +672,13 @@ do
   check(ns.talentTreeError == nil, "talent tree draws: " .. tostring(ns.talentTreeError))
   ns.cdb.talentBuild = "raid"; ns.UI_Refresh()
   check(ns.talentTreeError == nil, "talent tree draws for the raid build: " .. tostring(ns.talentTreeError))
+  for _, key in ipairs({ "bm", "mmpet" }) do
+    ns.cdb.talentBuild = key; ns.UI_Refresh()
+    check(ns.talentTreeError == nil, "talent tree draws for " .. key .. ": " .. tostring(ns.talentTreeError))
+  end
+  for _, b in ipairs(ns.CharacterTest.Builds) do
+    check(ns.CharacterTest.BuildProblem(b) == nil, "build " .. b.key .. " is legal: " .. tostring(ns.CharacterTest.BuildProblem(b)))
+  end
   ns.cdb.talentBuild = nil
 end
 print("DONE")

@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.57.0
+- Talents: endgame builds from the current WoW Forever guides, as buttons on the Talents page (the next talent still glows in your talent window):
+  - **Endgame Beast Mastery** 31/20/0: the build Icy Veins, Warcraft Tavern and RankedBoost agree on. All the pet damage and Bestial Wrath, then Lethal Attacks, Careful Aim, Improved Stings, Rapid Killing and Mortal Shots. Compared with the leveling build: Deadly Aspects 5 and Endurance Training 3, and Mortal Shots instead of Efficiency.
+  - **Endgame Marksmanship** 5/41/5 (RankedBoost Nov 21, game build 70862): Lone Wolf (no pet out), Trueshot Aura, Sniper Shot, Ranged Weapon Specialization, plus Deadly Aspects and Improved Tracking. Characters that had "Raid (Marksmanship)" picked are moved to this one.
+  - **Marksmanship with a pet** 7/32/12: the old raid pick (Feor's guide), for keeping your pet.
+  - Leveling (Beast Mastery) is unchanged.
+
 ## v2.56.4
 - From the second look at every page:
   - Spells: when everything for your level is trained, the right side explains how to see all spells instead of a bare "The spell guide", and the list's text is no longer cut off.
