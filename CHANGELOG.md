@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.73.0
+- Flight timer: a Stop button on the bar lands you at the next flight master on the way (the game's own "Request Stop"; the idea from OneForAll).
+- Restock your own list: Settings > Restock list. Any items this character keeps in its bags (food, drink, potions, reagents...) with the amount to keep; "Add something from your bags" picks them. At every merchant that sells one for gold, Untamed buys what's missing when the window opens (hold Shift to skip), or press Restock. Works on every class, not only hunters. Ammo and pet food stay as before.
+- The Restock button is now Untamed's own button beside the merchant window instead of one made inside it (which the gamepad UI doesn't forgive).
+- New: Settings > Leftover quest items. Quest items in your bags that no quest in your log needs any more (the game's own tooltip says which quest an item is for), with a Delete button that asks a second press. Something you're collecting for a quest you haven't picked up yet shows there too, so look before you delete.
+
 ## v2.72.0
 - Damage meter: fixed an error in fights ("attempt to perform arithmetic on a secret number value", Meter/Window.lua:654). The live damage-taken text is secret during a fight and so is its width; measuring it stopped the window's refresh, which also left the window too short for its rows after the fight. The hawks are one line on Last fight, whether the game named one "Hawk" or they were added up as "Hawks".
 - New: the walk recorder. The route finder knows only the outdoor ground, so inside Ironforge, Undercity and caves its line crosses walls (in Ironforge it runs over the mountain above the city). While you walk indoors (not in dungeons), Untamed now writes down where you go, so those places can get real paths in a later version. On by default (Settings > Map and minimap > "Record my walks indoors"). `/ut record` shows what's kept; `/ut record on` records everywhere until `/ut record off`; `/ut record clear` forgets it.

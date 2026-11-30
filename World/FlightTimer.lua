@@ -9,6 +9,8 @@ local L, C = ns.L, ns.C
 -- Where you're flying: the flight master's map says which button is which flight master (World/Flights.lua), and
 -- the game's TakeTaxiNode is watched (hooksecurefunc: after the game's own call, nothing of it changed).
 -- The bar is Untamed's own frame; no Blizzard window is touched. Off: Settings, Map and minimap.
+-- Since 2.72.0 its Stop button asks the game to land at the next flight master on the way (TaxiRequestEarlyLanding,
+-- the call behind the game's own "Request Stop"; the idea from OneForAll 6.3.0).
 ---------------------------------------------------------------------------
 local flight       -- { from, to, name, start, total (seconds, or nil), timed = true when it's your own time }
 local pending      -- the flight master picked, until the game puts you on the taxi
@@ -58,9 +60,10 @@ local function Clock(s)
 end
 
 local bar
+local Show
 local function Build()
   bar = CreateFrame("Frame", "UntamedFlightTimer", UIParent)
-  bar:SetSize(280, 30)
+  bar:SetSize(330, 30)
   bar:SetPoint("TOP", 0, -150)
   bar:SetFrameStrata("MEDIUM")
   if ns.Skin and ns.Theme then ns.Skin(bar, ns.Theme.deep, 0.85, ns.Theme.line, 0.8) end
@@ -71,19 +74,37 @@ local function Build()
   bar.fill:SetColorTexture(a[1], a[2], a[3], 0.9)
   bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   bar.text:SetPoint("LEFT", 10, 1)
-  bar.text:SetPoint("RIGHT", -60, 1)
   bar.text:SetJustifyH("LEFT")
   bar.text:SetWordWrap(false)
+  bar.stop = ns.MakeButton(bar, L["Stop"], 46, function()
+    if not (flight and TaxiRequestEarlyLanding) then return end
+    TaxiRequestEarlyLanding()
+    flight.stopping = true
+    Show()
+  end)
+  bar.stop:SetPoint("RIGHT", -4, 0)
+  if bar.stop.SetHeight then bar.stop:SetHeight(22) end
+  bar.stop:SetScript("OnEnter", function(self) if ns.ShowTooltip then ns.ShowTooltip(self, { L["Request stop"], L["Land at the next flight master on the way."] }) end end)
+  bar.stop:SetScript("OnLeave", function() GameTooltip:Hide() end)
   bar.time = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  bar.time:SetPoint("RIGHT", -10, 1)
+  bar.time:SetPoint("RIGHT", bar.stop, "LEFT", -8, 1)
+  bar.text:SetPoint("RIGHT", bar.time, "LEFT", -6, 0)
   bar:Hide()
 end
 
-local function Show()
+Show = function()
   if ns.db and ns.db.flightTimer == false then if bar then bar:Hide() end return end
   if not bar then Build() end
   local elapsed = GetTime() - flight.start
   bar.text:SetText(string.format(L["Flying to %s"], flight.name))
+  bar.stop:SetShown(TaxiRequestEarlyLanding ~= nil and not flight.stopping)
+  if flight.stopping then
+    bar.text:SetText(L["Landing at the next flight master"])
+    bar.time:SetText("")
+    bar.fill:Hide()
+    bar:Show()
+    return
+  end
   if flight.total and flight.total > 0 then
     local left = flight.total - elapsed
     bar.time:SetText(left > 0 and Clock(left) or (C.GREY .. L["landing"] .. "|r"))
