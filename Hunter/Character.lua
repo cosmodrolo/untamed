@@ -63,7 +63,7 @@ do
   local list, j
   local showAll = false
   local function Build(panel)
-    j = ns.TipJournal(panel, L["The spell guide"], L["Arrow to trainer"], function() ns.NavigateService("T", L["Hunter trainer"]) end)
+    j = ns.TipJournal(panel, L["Pick a spell on the left: what it does, its rank and what it costs."], L["Arrow to trainer"], function() ns.NavigateService("T", L["Hunter trainer"]) end)
     j.maxRight = 28
     local tb = ns.Toolbar(j.left)
     tb:Dropdown(190, { { false, L["What's next"] }, { true, L["Every level, 1 to 60"] } }, function() return showAll end, function(v) showAll = v end)
@@ -74,6 +74,7 @@ do
   local function Refresh()
     local rows = {}
     local function add(...) rows[#rows + 1] = { ... } end
+    if j.empty then j.empty:SetText(L["Pick a spell on the left: what it does, its rank and what it costs."]) end
     if not ns.TrainerSpells then NoData(add, L["The spell guide"]); j:SetTipRows(rows) return end
     local playerLevel = UnitLevel("player")
     -- Highest rank per spell name the player knows.
@@ -144,8 +145,8 @@ do
         end
       end
       if missingNow == 0 and shown == 0 then
-        add(14, nil, C.GREEN .. L["You know every hunter spell for your level."] .. "|r", "")
-        add(14, nil, C.GREY .. L["Pick \"Every level, 1 to 60\" above to see them all."] .. "|r", "")
+        add(14, nil, C.GREEN .. L["All trained for your level."] .. "|r", "")
+        if j.empty then j.empty:SetText(L["You know every hunter spell for your level. Pick \"Every level, 1 to 60\" at the top left to see them all, with their ranks and costs."]) end
       end
       local skipped = {}
       for _, lvl in ipairs(levels) do

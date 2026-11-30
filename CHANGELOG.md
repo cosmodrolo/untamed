@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.56.4
+- From the second look at every page:
+  - Spells: when everything for your level is trained, the right side explains how to see all spells instead of a bare "The spell guide", and the list's text is no longer cut off.
+  - Rotation: the last tip fits on its line.
+  - Settings > Window and info bar: the line about a Discord and a bug button (from the add-on the window came from) is gone.
+  - Settings > Look of the window: the "Kit" look is now called "Dusk (slate and gold)".
+  - Quality of Life > Social: its description no longer mentions recipe sharing.
+  - `/ut tour` labels the Quality of Life pages by their names.
+  - Professions: material names the game only gives while the profession window is open (one showed as "item 8154") are now kept. Open the profession window once to fill them in.
+
 ## v2.56.3
 - Layout cleanup after a look at every page (`/ut tour`):
   - Pages that ran off the bottom of the window (Abilities' "Good to know", the Pet Care zone list) now scroll, and open at the top when you pick something else.

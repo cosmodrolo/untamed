@@ -85,6 +85,8 @@ local function ScanRecipes()
             -- the plain materials (not optional or finishing extras)
             if item and need and need > 0 and (slot.reagentType == nil or slot.reagentType == 1) and slot.required ~= false then
               mats[#mats + 1] = item; mats[#mats + 1] = need
+              -- its name while the game has it at hand (some materials never load later, "item 8154")
+              if ns.RememberItemName then ns.RememberItemName(item) end
             end
           end
           r.r = mats

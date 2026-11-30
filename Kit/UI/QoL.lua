@@ -704,7 +704,7 @@ local function createQoLPanel(parent)
   check(g, N"Quests on NPCs", N"Quests you can take (!) or turn in (?) at the NPC under your mouse.", N"The same quests as the quest icons on the world map: for your level, side, race and class, pre-quests done. Off while Questie is loaded (it shows its own).", "npcQuestTip")
 
   -- SOCIAL
-  c = category("social", N"Social", "Interface\\Icons\\INV_Letter_15", N"Group invites, thanks for buffs, duels and recipe sharing.")
+  c = category("social", N"Social", "Interface\\Icons\\INV_Letter_15", N"Group invites, thanks for buffs and duels.")
   g = group(c, N"Groups")
   choice(g, N"Group invites from", N"Accepts group invites from the players you choose.", N"Off: OneForAll does nothing with invites.", "inviteMode", Q.WHO_OPTIONS, "inviteOn")
   choice(g, N"Keyword invites from", N"Invites players who whisper you the keyword.", N"Off: OneForAll does nothing with whispers.", "keywordMode", Q.WHO_OPTIONS, "keywordOn")

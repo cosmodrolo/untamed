@@ -23,13 +23,29 @@ function ns.SearchDBLoaded() return DB end
 -- "item 8154" turns into its name a moment later.
 local asked, redraw = {}, false
 local waiter
+local function GameName(id)
+  local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+  if name == nil and GetItemInfo then name = GetItemInfo(id) end
+  if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then return name end
+end
+-- names the game gave us once, kept for items it doesn't hand out again later (seen with some crafting materials)
+function ns.RememberItemName(id)
+  if type(id) ~= "number" or type(UntamedDB) ~= "table" then return end
+  local names = UntamedDB.itemNames
+  if names and names[id] then return end
+  local db = ns.SearchDB and ns.SearchDB()
+  if db and db.I[id] and db.I[id][1] then return end
+  local name = GameName(id)
+  if name then UntamedDB.itemNames = names or {}; UntamedDB.itemNames[id] = name end
+end
 function ns.ItemName(id)
   local db = ns.SearchDB()
   local it = db and db.I[id]
   if it and it[1] then return it[1] end
-  local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
-  if name == nil and GetItemInfo then name = GetItemInfo(id) end
-  if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then return name end
+  local name = GameName(id)
+  if name then return name end
+  local kept = type(UntamedDB) == "table" and UntamedDB.itemNames and UntamedDB.itemNames[id]
+  if kept then return kept end
   if not asked[id] and C_Item and C_Item.RequestLoadItemDataByID then
     asked[id] = true
     if not waiter then

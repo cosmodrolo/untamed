@@ -37,7 +37,7 @@ ns.THEMES = {
   { key = "blizzard", name = L["Blizzard (like the game's windows)"], art = true,
     window = { 0.050, 0.048, 0.052 }, bar = { 0.030, 0.028, 0.030 }, panel = { 0.095, 0.088, 0.082 }, deep = { 0.032, 0.030, 0.034 },
     button = { 0.170, 0.135, 0.100 }, line = { 0.430, 0.345, 0.200 }, accent = { 1.000, 0.820, 0.000 }, ink = { 0.160, 0.100, 0.000 } },
-  { key = "kit",      name = L["Kit (matches the Kit's window)"],
+  { key = "kit",      name = L["Dusk (slate and gold)"],
     window = { 0.045, 0.045, 0.058 }, bar = { 0.030, 0.030, 0.040 }, panel = { 0.072, 0.070, 0.088 }, deep = { 0.036, 0.035, 0.046 },
     button = { 0.125, 0.115, 0.125 }, line = { 0.320, 0.270, 0.180 }, accent = { 0.960, 0.780, 0.300 }, ink = { 0.200, 0.130, 0.000 } },
   { key = "midnight", name = L["Midnight (navy and ice blue)"],

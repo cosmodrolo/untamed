@@ -59,8 +59,10 @@ local function Stops()
   -- the Quality of Life tab, group by group
   local K = ns.Kit
   if K and K.OpenPanel then
+    local NAMES = { iface = L["Interface"], loot = L["Loot & Vendors"], quests = L["Quests"], tips = L["Tooltips"], social = L["Social"],
+      frames = L["Unit Frames"], alerts = L["Popups & Alerts"], misc = L["Miscellaneous"] }
     for _, cat in ipairs({ "iface", "loot", "quests", "tips", "social", "frames", "alerts", "misc" }) do
-      add(L["Quality of Life"] .. " > " .. cat, function()
+      add(L["Quality of Life"] .. " > " .. NAMES[cat], function()
         K:OpenPanel("qol")
         if K.UI and K.UI.QoLSelect then K.UI.QoLSelect(cat) end
       end)

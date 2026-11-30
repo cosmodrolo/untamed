@@ -103,7 +103,7 @@ local STEPS = {
   } },
   { L["Between fights"], {
     { "Aspect of the Cheetah", L["Cheetah to run, Hawk before the pull (you're dazed if hit in Cheetah)."] },
-    { "Arcane Shot", L["Mana: Summon Hawk and Arcane Shot cost 11% of base mana each, so drink before you're empty; Bestial Discipline (31) and Efficiency (46) help."] },
+    { "Arcane Shot", L["Mana: Summon Hawk and Arcane Shot cost 11% of base mana each, so drink before you run dry. Talents that help: Bestial Discipline, Efficiency."] },
   } },
 }
 
