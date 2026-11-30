@@ -1,0 +1,52 @@
+"""Build Untamed_Routes' engine from an installed copy of Shortest Path Forever (GPL-3.0-or-later, by cjber).
+
+    python3 tools/port_routes.py "<...>/Interface/AddOns/ShortestPathForever"
+
+Copies the walking path finder (Routing/PathCeiling, PathGrid, Path, PathJobs), the baked terrain (Nav/*.lua) and
+the road data (Data/RoadCells, RoadEdges) into Untamed_Routes/, unchanged except for one thing: the global the
+terrain lives in is renamed (ShortestPathForeverPathData -> UntamedRoutesNavData), so Untamed's copy and an installed
+Shortest Path Forever never share or overwrite each other's data. Writes Untamed_Routes/Files.txt (the TOC's file
+list) and SOURCE.txt (the version taken). Nothing of its windows, tracker, settings or journeys is taken.
+"""
+import os, re, shutil, sys
+
+src = sys.argv[1]
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+out = os.path.join(root, "Untamed_Routes")
+OLD, NEW = "ShortestPathForeverPathData", "UntamedRoutesNavData"
+NOTE = "-- Untamed_Routes: from Shortest Path Forever %s (GPL-3.0-or-later, by cjber); the terrain global is renamed (tools/port_routes.py).\n"
+
+toc = open(os.path.join(src, "ShortestPathForever.toc"), encoding="utf-8").read()
+version = re.search(r"## Version: (\S+)", toc).group(1)
+
+def port(rel, dest):
+    text = open(os.path.join(src, rel), encoding="utf-8", newline="").read()
+    text = text.replace(OLD, NEW)
+    os.makedirs(os.path.dirname(os.path.join(out, dest)), exist_ok=True)
+    # the note goes last: the first line opens the chunk the file's last line closes
+    with open(os.path.join(out, dest), "w", encoding="utf-8", newline="") as f:
+        f.write(text.rstrip("\n") + "\n" + NOTE % version)
+
+for d in ("Engine", "Nav", "Data"):
+    shutil.rmtree(os.path.join(out, d), ignore_errors=True)
+
+files = []
+nav = re.findall(r'<Script file="([^"]+)"', open(os.path.join(src, "Nav", "Nav.xml"), encoding="utf-8").read())
+for name in nav:
+    port(os.path.join("Nav", name), os.path.join("Nav", name))
+    files.append("Nav\\" + name)
+for name in ("RoadCells.lua", "RoadEdges.lua"):
+    port(os.path.join("Data", name), os.path.join("Data", name))
+    files.append("Data\\" + name)
+for name in ("PathCeiling.lua", "PathGrid.lua", "Path.lua", "PathJobs.lua"):
+    port(os.path.join("Routing", name), os.path.join("Engine", name))
+    files.append("Engine\\" + name)
+
+open(os.path.join(out, "Files.txt"), "w").write("\n".join(files) + "\n")
+open(os.path.join(out, "SOURCE.txt"), "w").write(
+    "Engine/, Nav/ and Data/ come from Shortest Path Forever %s by cjber\n"
+    "(https://github.com/cjber/shortest-path-forever, GPL-3.0-or-later), made by tools/port_routes.py.\n"
+    "Do not edit them by hand: run the tool again on a newer Shortest Path Forever.\n"
+    "THIRD_PARTY_SPF.md is its own list of sources for that data and code.\n" % version)
+shutil.copy(os.path.join(src, "THIRD_PARTY.md"), os.path.join(out, "THIRD_PARTY_SPF.md"))
+print("Shortest Path Forever", version, "->", out, len(files), "files")

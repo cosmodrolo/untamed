@@ -665,6 +665,8 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.PetMeterCommand then ns.PetMeterCommand(msg:match("^meter%s*(.*)$")) end
   elseif msg == "dmap" or msg:match("^dmap ") then
     if ns.DungeonMapCommand then ns.DungeonMapCommand(msg:match("^dmap%s*(.*)$")) end
+  elseif msg == "route" or msg == "routes" then
+    if ns.RouteCommand then ns.RouteCommand() end
   elseif msg == "vista" or msg == "graphics" then
     if ns.VistaToggle then ns.VistaToggle() end
   elseif msg == "rolls" then

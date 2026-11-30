@@ -1,0 +1,4 @@
+Engine/, Nav/ and Data/ come from Shortest Path Forever 1.50.4 by cjber
+(https://github.com/cjber/shortest-path-forever, GPL-3.0-or-later), made by tools/port_routes.py.
+Do not edit them by hand: run the tool again on a newer Shortest Path Forever.
+THIRD_PARTY_SPF.md is its own list of sources for that data and code.

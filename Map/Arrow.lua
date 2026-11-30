@@ -167,9 +167,19 @@ local function Create()
     target.arrived = false
     -- Spotted on the way there: stop hopping.
     if hop and not target.found and d < 120 and Spotted(target.npcId) then target.found = true end
+    -- a route over the ground (Untamed_Routes): point along it, and count the yards left on it
+    local se, sn, left, note = target.east, target.north, nil, nil
+    if ns.Routes and ns.Routes.Steer then
+      local okR, e2, n2, l2 = pcall(ns.Routes.Steer)
+      if okR and e2 then se, sn, left = e2, n2, l2
+      else
+        local st, why = ns.Routes.Status()
+        if st == "searching" then note = L["finding a way ..."] elseif st == "none" then note = L["straight line"] .. ": " .. (why or "") end
+      end
+    end
     local facing = GetPlayerFacing and GetPlayerFacing()
     if facing and not ns.IsSecret(facing) then
-      local bearing = math.atan2(-(target.east - pe), target.north - pn)
+      local bearing = math.atan2(-(se - pe), sn - pn)
       local turn = bearing - facing
       arrow:SetRotation(turn)
       -- Green when you're heading at it, yellow off to the side, red when it's behind you.
@@ -183,7 +193,9 @@ local function Create()
     else
       arrow:SetVertexColor(0.35, 0.95, 0.35)
     end
-    dist:SetText(ns.FormatDistance(d))
+    if left then dist:SetText(ns.FormatDistance(left) .. " |cff4de6ff" .. L["on foot"] .. "|r")
+    elseif note then dist:SetText(ns.FormatDistance(d) .. " |cff909090(" .. note .. ")|r")
+    else dist:SetText(ns.FormatDistance(d)) end
   end)
 end
 
@@ -197,6 +209,7 @@ function ns.Arrow_Set(mapID, x, y, label, npcId)
   target = { mapID = mapID, x = x, y = y, label = label, npcId = npcId, cont = c, east = e, north = n, checked = {} }
   title:SetText(label)
   frame:Show()
+  if ns.Route_Start then ns.Route_Start(target) end
 end
 
 -- Move to the next unchecked spawn spot (auto after looking around, or on Shift-right-click).
@@ -226,6 +239,7 @@ Advance = function(auto)
   end
   t.mapID, t.x, t.y, t.cont, t.east, t.north = spot[1], spot[2], spot[3], spot[4], spot[5], spot[6]
   t.arrived, t.arrivedAt, t.found = false, nil, false
+  if ns.Route_Start then ns.Route_Start(t) end
 end
 
 function ns.Arrow_NextSpot()
@@ -250,6 +264,7 @@ end
 
 function ns.Arrow_Clear()
   target = nil
+  if ns.Route_Stop then ns.Route_Stop() end
   if frame then frame:Hide() end
 end
 

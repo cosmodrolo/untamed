@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.53.0
+- Routes that follow the ground (the new Untamed Routes module). Whenever Untamed's arrow points somewhere on your continent, Untamed finds a way there on foot over the game's real terrain: around mountains, through passes, along roads. The arrow leads you along it and counts the yards left "on foot"; the way ahead is a line on your minimap, and the whole way a line on the world map. Leave the line and it finds a new one from where you are.
+- The path finder and its terrain data are Shortest Path Forever's (by cjber, GPL), carried inside the module, so Shortest Path Forever itself isn't needed. Nothing is added to Blizzard's Settings or quest tracker; the line is drawn on Untamed's own frames.
+- The module is big (every continent's terrain), so it loads with your first route, not at login: expect a short pause the first time the arrow is used in a session.
+- Settings, under Map and minimap: routes on or off, the minimap line, the world map line. /ut route switches routes on or off. With no way found (or another continent) the arrow points straight there, as before.
+- Not yet: flights, boats and the tram as part of a route, and the line on OpenMap's controller map.
+
 ## v2.52.1
 - With OneForAll still turned on, Untamed says so at login: its window stays in the old look until OneForAll is off (the tabs, info bar and everyday extras come with OneForAll off; settings carry over).
 

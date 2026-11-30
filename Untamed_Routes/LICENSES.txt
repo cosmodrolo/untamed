@@ -1,0 +1,7 @@
+Untamed Routes is free software under the GNU General Public License, version 3 or (at your option) any later
+version (the full text is in Untamed's LICENSE file).
+
+It carries the walking path finder and the baked terrain and road data of Shortest Path Forever by cjber
+(https://github.com/cjber/shortest-path-forever, GPL-3.0-or-later): the folders Engine/, Nav/ and Data/, unchanged
+except for the name of one global (see SOURCE.txt and tools/port_routes.py in Untamed's repository).
+THIRD_PARTY_SPF.md is Shortest Path Forever's own list of the sources behind that code and data.

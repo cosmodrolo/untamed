@@ -1,0 +1,82 @@
+## Interface: 16001
+## Title: |cffabd473Untamed|r Routes
+## Notes: Walking routes that follow the real ground, on your minimap and map, for wherever Untamed's arrow points. Path finder and terrain from Shortest Path Forever by cjber (GPL). Loads with your first route.
+## Author: Alejandro Angulo
+## Version: @project-version@
+## Dependencies: Untamed
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\Untamed\Media\Icon
+## Category: Hunter
+## X-License: GPL-3.0-or-later
+
+Nav\Nav0.lua
+Nav\Nav0_1.lua
+Nav\Nav0_2.lua
+Nav\Nav0_3.lua
+Nav\Nav0_4.lua
+Nav\Nav0_5.lua
+Nav\Nav0_6.lua
+Nav\Nav0_7.lua
+Nav\Nav0_8.lua
+Nav\Nav0_9.lua
+Nav\Nav0_10.lua
+Nav\Nav0_11.lua
+Nav\Nav0_12.lua
+Nav\Nav0_13.lua
+Nav\Nav0_14.lua
+Nav\Nav0_15.lua
+Nav\Nav0_16.lua
+Nav\Nav0_17.lua
+Nav\Nav0_18.lua
+Nav\Nav0_19.lua
+Nav\Nav0_20.lua
+Nav\Nav0_21.lua
+Nav\Nav0_22.lua
+Nav\Nav0_23.lua
+Nav\Nav0_24.lua
+Nav\Nav0_25.lua
+Nav\Nav0_26.lua
+Nav\Nav1.lua
+Nav\Nav1_1.lua
+Nav\Nav1_2.lua
+Nav\Nav1_3.lua
+Nav\Nav1_4.lua
+Nav\Nav1_5.lua
+Nav\Nav1_6.lua
+Nav\Nav1_7.lua
+Nav\Nav1_8.lua
+Nav\Nav1_9.lua
+Nav\Nav1_10.lua
+Nav\Nav1_11.lua
+Nav\Nav1_12.lua
+Nav\Nav1_13.lua
+Nav\Nav1_14.lua
+Nav\Nav1_15.lua
+Nav\Nav1_16.lua
+Nav\Nav1_17.lua
+Nav\Nav1_18.lua
+Nav\Nav1_19.lua
+Nav\Nav1_20.lua
+Nav\Nav1_21.lua
+Nav\Nav1_22.lua
+Nav\Nav1_23.lua
+Nav\Nav1_24.lua
+Nav\Nav1_25.lua
+Nav\Nav1_26.lua
+Nav\Nav1_27.lua
+Nav\Nav1_28.lua
+Nav\Nav1_29.lua
+Nav\Nav1_30.lua
+Nav\Nav1_31.lua
+Nav\Nav1_32.lua
+Nav\Nav1_33.lua
+Nav\Nav2991.lua
+Nav\Nav2991_1.lua
+Data\RoadCells.lua
+Data\RoadEdges.lua
+Engine\PathCeiling.lua
+Engine\PathGrid.lua
+Engine\Path.lua
+Engine\PathJobs.lua
+Routes.lua
+Draw.lua

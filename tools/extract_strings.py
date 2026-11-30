@@ -5,7 +5,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 keys = set()
 # every code folder (not the generated data, the translations, the tests or the tools)
 files = []
-for d in ("Core", "Map", "Pets", "Hunter", "World", "UI", "Extras", "Untamed_Gear", "Untamed_Dungeons", "Untamed_Professions"):
+for d in ("Core", "Map", "Pets", "Hunter", "World", "UI", "Extras", "Untamed_Gear", "Untamed_Dungeons", "Untamed_Routes", "Untamed_Professions"):
     files += glob.glob(os.path.join(root, d, "*.lua"))
 for f in sorted(files):
     keys |= set(re.findall(r'L\["((?:[^"\\]|\\.)*)"\]', open(f, encoding="utf-8").read()))

@@ -66,3 +66,29 @@ vista:SetScript("OnEvent", function()
   SlashCmdList.FOREVERVISTA = Slash
   ns.VistaToggle = function() Slash("") end
 end)
+
+-- Routes (the Untamed_Routes module): a walking route over the real ground for wherever the arrow points. The module
+-- is big (the terrain of every continent), so it loads with your first route, not at login.
+function ns.Route_Start(target)
+  if ns.db.routes == false then return end
+  if not ns.Routes then
+    if not ns.LoadModule("Untamed_Routes") or not ns.Routes then
+      if not ns.routesMissing then
+        ns.routesMissing = true
+        ns.Print(L["Routes need the Untamed_Routes add-on (turn it on in the AddOns list and /reload). The arrow points straight there meanwhile."])
+      end
+      return
+    end
+  end
+  local ok, err = pcall(ns.Routes.Start, target)
+  if not ok then ns.Print("Routes: " .. tostring(err)) end
+end
+function ns.Route_Stop()
+  if ns.Routes then pcall(ns.Routes.Stop) end
+end
+function ns.RouteCommand()
+  ns.db.routes = ns.db.routes == false
+  ns.Print(ns.db.routes and L["Routes over the ground: on."] or L["Routes over the ground: off. The arrow points straight there."])
+  local t = ns.Arrow_Target and ns.Arrow_Target()
+  if ns.db.routes and t then ns.Route_Start(t) else ns.Route_Stop() end
+end

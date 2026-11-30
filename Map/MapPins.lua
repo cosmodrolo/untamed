@@ -66,6 +66,8 @@ local function Layout()
     p.border:ClearAllPoints(); p.border:SetPoint("CENTER", overlay, "TOPLEFT", x, y); p.border:SetSize(s + e * 2, s + e * 2)
   end
   view.width, view.height, view.scale = width, height, scale
+  -- the route's line (Untamed_Routes), on the same overlay
+  if ns.Routes and ns.Routes.DrawMap then pcall(ns.Routes.DrawMap, overlay, canvas, WorldMapFrame:GetMapID()) end
 end
 
 local function AddBeastPins(mapID, npcId, isFocus, need, cap)
