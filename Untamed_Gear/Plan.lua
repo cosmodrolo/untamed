@@ -147,7 +147,7 @@ end
 
 local WAYS = {
   { "noraid", L["Everything but raids"] }, { "all", L["Everything"] }, { "dungeon", L["Dungeons (5 players)"] },
-  { "raid", L["Raids"] }, { "solo", L["On your own (quests, vendors, crafting, AH)"] }, { "rep", L["Reputation"] },
+  { "raid", L["Raids"] }, { "solo", L["On your own"] }, { "rep", L["Reputation"] },
   { "pvp", L["PvP rewards"] },
 }
 local function WayOK(id, way)
@@ -230,7 +230,8 @@ local DOLL = {
   { 11, "FINGER", "Finger", 2, 5 }, { 12, "FINGER", "Finger", 2, 6 }, { 13, "TRINKET", "Trinket", 2, 7 }, { 14, "TRINKET", "Trinket", 2, 8 },
   { 16, "WEAPON", "MainHand", 3, 1 }, { 17, "OFFHAND", "SecondaryHand", 3, 2 }, { 18, "RANGED", "Ranged", 3, 3 },
 }
-local doll, dollSlot = nil, nil   -- dollSlot: the inventory slot picked
+local doll, dollSlot = nil, nil
+local top = 72   -- where the list starts under the menus (set from the toolbar's rows)   -- dollSlot: the inventory slot picked
 local SLOT_SIZE, SLOT_STEP = 38, 47
 
 local function Hex(code)
@@ -241,7 +242,7 @@ end
 
 local function BuildDoll()
   doll = CreateFrame("Frame", nil, j.left)
-  doll:SetPoint("TOPLEFT", 0, -72)
+  doll:SetPoint("TOPLEFT", 0, -top)
   doll:SetPoint("BOTTOMLEFT", 0, 4)
   doll:SetWidth(DOLL_W)
   ns.Skin(doll, ns.Theme.deep, 0.55, ns.Theme.line, 0.6)
@@ -293,7 +294,7 @@ local function Layout()
   j.left:SetWidth(isDoll and (DOLL_W + LIST_W + 8) or 340)
   local sc = list.scroll
   sc:ClearAllPoints()
-  sc:SetPoint("TOPLEFT", isDoll and (DOLL_W + 8) or 2, -72)
+  sc:SetPoint("TOPLEFT", isDoll and (DOLL_W + 8) or 2, -top)
   sc:SetPoint("BOTTOMRIGHT", -14, 4)
 end
 
@@ -310,11 +311,13 @@ local function Build(panel)
   tb:Dropdown(110, VIEWS, View, function(v) ns.cdb.gearPlanView = v end,
     { L["Character or every slot"], L["Character: your gear as in the character window; pick a slot to see its upgrades beside it. Every slot: one long list."] })
   tb:Dropdown(150, WAYS, function() return opt.way end, function(v) opt.way = v end,
-    { L["Where it comes from"], L["Everything but raids is the default: what you can get with a group of five or on your own."] })
+    { L["Where it comes from"], L["Everything but raids is the default: what you can get with a group of five or on your own."],
+      L["On your own: quests, vendors, crafting, drops and the Auction House."] })
   tb:Row()
   tb:Dropdown(100, COUNTS, function() return opt.count end, function(v) opt.count = v end)
   slotDrop = tb:Dropdown(140, SlotOptions, function() return opt.slot end, function(v) opt.slot = v end)
   list = tb:List()
+  top = (tb.row + 1) * 32 + 8
   j.list = list
   fill = ns.ItemPageSetup(j)
   j.onSelect = function(id)

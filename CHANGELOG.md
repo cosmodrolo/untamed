@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.58.1
+- Gear Plan: the menus fit on two rows again ("On your own" is the short name now; its tooltip says what it covers), and the "Top 3" menu no longer hides behind the character view. The character view and the list always start below the menus.
+
 ## v2.58.0
 - Gear Plan: a **character view** (the page now opens on it). Your gear laid out like the character window, with you in the middle: each slot shows what you wear, its quality as the edge, and a green +N when there's an upgrade to get. Pick a slot (click, or Cross on the controller) and its upgrades are listed beside it, best first, with where they come from; the item page on the right follows the list as before. "Every slot" in the first menu brings back the long list. The off hand is shown but not ranked.
 
