@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.71.3
+- Following RestedXP: "Talk to <someone>" steps now count. The arrow heads for that person (from Untamed's creature data), so "Travel to Gadgetzan" then "Talk to Mux Manascrambler" leads to Mux in Gadgetzan instead of skipping ahead to a later step (it was sending you to Morgan's Vigil in Burning Steppes).
+- When the step you're on gives no place at all, the next steps are tried one by one the same way (a spot, then the people or creatures they name, then their zone), and the first that gives a place wins.
+
 ## v2.71.2
 - Damage meter, Last fight: one line each for you, your pet (by name) and the hawks, each the sum of all its damage (or healing) in the fight, with its share and per second. Hover a line for its skills. During the fight itself the list stays skill by skill, because the game keeps the numbers secret until the fight ends. Settings > Damage meter > "Last fight shows" switches back to every skill.
 

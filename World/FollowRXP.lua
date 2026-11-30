@@ -79,27 +79,20 @@ local function Steps(R, guide)
   return idx
 end
 
--- When RestedXP's arrow is hidden (a "Travel to Winterspring" step, or "kill these" with no spot), in this order:
---   1. a spot in the steps you're on now;
---   2. the creatures those steps name (the nearest, on the step's zone first);
---   3. the zone those steps send you to (its middle);
---   4. only then the first spot in the guide's next few steps.
--- Before 2.70.1 it went straight to 4: "Travel to Winterspring" pointed at a later step back in Ironforge.
-local function Ahead()
-  local R = _G.RXP
-  local guide = type(R) == "table" and R.currentGuide
-  if type(guide) ~= "table" or type(guide.steps) ~= "table" then return nil end
-  local active = Steps(R, guide)
-  if #active == 0 then return nil end
+-- What a set of steps points at, in this order: a spot of theirs; the creatures they name (the nearest, on their zone
+-- first; RestedXP's "Talk to Mux Manascrambler" and "Kill Shardtooth Bears"); the zone they send you to (its middle).
+local function Resolve(guide, indices)
   local zone, mobs = nil, {}
-  for _, i in ipairs(active) do
+  for _, i in ipairs(indices) do
     local st = guide.steps[i]
-    if type(st) == "table" and not st.completed and type(st.elements) == "table" then
+    if type(st) == "table" and not st.completed and not st.skip and type(st.elements) == "table" then
       for _, el in ipairs(st.elements) do
         if type(el) == "table" and not el.completed and not el.skip then
-          if el.arrow and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then return el, false end
+          if el.arrow and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then return el end
           if tonumber(el.map) and not zone then zone = tonumber(el.map) end
-          for _, list in ipairs({ el.mobs, el.unitlist, el.targets }) do
+          -- (not ipairs over { el.mobs, el.unitlist, el.targets }: a nil first field ends ipairs right there)
+          for _, field in ipairs({ "mobs", "unitlist", "targets" }) do
+            local list = el[field]
             if type(list) == "table" then for _, m in ipairs(list) do mobs[#mobs + 1] = m end end
           end
         end
@@ -108,22 +101,30 @@ local function Ahead()
   end
   if #mobs > 0 then
     local map, x, y, name = CreatureSpot(mobs, zone)
-    if map then return { zone = map, x = x, y = y, title = name }, false end
+    if map then return { zone = map, x = x, y = y, title = name } end
   end
   if zone then
     local info = C_Map.GetMapInfo and C_Map.GetMapInfo(zone)
-    return { zone = zone, x = 50, y = 50, title = info and info.name or nil }, false
+    return { zone = zone, x = 50, y = 50, title = info and info.name or nil }
   end
-  local first = active[1]
-  for i = first + 1, first + 8 do
-    local st = guide.steps[i]
-    if type(st) == "table" and not st.completed and not st.skip and type(st.elements) == "table" then
-      for _, el in ipairs(st.elements) do
-        if type(el) == "table" and el.arrow and not el.completed and not el.skip and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then
-          return el, true
-        end
-      end
-    end
+end
+
+-- When RestedXP's arrow is hidden: what the steps you're on point at (Resolve); if they give nothing at all (a
+-- "Travel to Gadgetzan" step: RestedXP keeps a town as a name, not a place), the next steps one by one, the same way,
+-- the first that gives a place. Before 2.71.3 the next steps counted only with a spot of their own, so "Talk to Mux
+-- Manascrambler" (in Gadgetzan) was passed over for a spot two steps on, in Burning Steppes.
+local function Ahead()
+  local R = _G.RXP
+  local guide = type(R) == "table" and R.currentGuide
+  if type(guide) ~= "table" or type(guide.steps) ~= "table" then return nil end
+  local active = Steps(R, guide)
+  if #active == 0 then return nil end
+  local hit = Resolve(guide, active)
+  if hit then return hit, false end
+  local last = active[#active]
+  for i = last + 1, last + 8 do
+    hit = Resolve(guide, { i })
+    if hit then return hit, true end
   end
 end
 
