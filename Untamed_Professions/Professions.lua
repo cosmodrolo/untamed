@@ -411,13 +411,38 @@ local function Learn(prof, rid, r)
   return LearnFromPattern(rid)
 end
 
+-- What one crafted item brings back: the vendor's price for it, or Auctionator's last price (the vendor's when
+-- Auctionator has none). Setting profSellBack: "vendor" (default), "ah" or "off".
+local function VendorValue(id)
+  local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+  if get then
+    local ok, name, _, _, _, _, _, _, _, _, _, sell = pcall(get, id)
+    if ok and name and type(sell) == "number" and not ns.IsSecret(sell) then return sell end
+  end
+  local db = ns.SearchDB()
+  local it = db and db.I[id]
+  if it and (it[16] or 0) > 0 then return math.floor(it[16] / 4) end
+end
+local function SellBackMode() return ns.db.profSellBack or "vendor" end
+local function Value(id)
+  local mode = SellBackMode()
+  if mode == "off" then return nil end
+  if mode == "ah" then
+    local p = AuctionPrice(id)
+    if p then return p end
+  end
+  return VendorValue(id)
+end
+local function Making() return ns.db.profMake ~= false end
+
 local planCache = {}
 local function PlanFor(prof, data, rank, max)
-  local key = prof.id .. ":" .. rank .. ":" .. (max or 0) .. ":" .. (data.at or 0)
+  local key = prof.id .. ":" .. rank .. ":" .. (max or 0) .. ":" .. (data.at or 0) .. ":" .. SellBackMode() .. ":" .. tostring(Making())
   local c = planCache[prof.id]
   if c and c.key == key then return c.plan end
   local plan = P.MakePlan({ skill = rank, cap = max or rank, recipes = data.recipes, ranks = P.TrainerRanks and P.TrainerRanks[prof.id],
-    price = function(id) return (Price(id)) end, learn = function(rid, r) return Learn(prof, rid, r) end })
+    price = function(id) return (Price(id)) end, learn = function(rid, r) return Learn(prof, rid, r) end,
+    make = Making(), value = SellBackMode() ~= "off" and Value or nil })
   plan.same, plan.checked, plan.off = P.CheckColors(data.recipes, data.skill or rank)
   planCache[prof.id] = { key = key, plan = plan }
   return plan
@@ -480,6 +505,16 @@ local function FillPlan(prof, plan)
   else
     lines[#lines + 1] = C.WHITE .. string.format(L["%d different materials, %d of them still short."], kinds, short) .. "|r"
     lines[#lines + 1] = C.GOLD .. L["Still to buy:"] .. "|r " .. ns.Money(buy)
+    if (plan.back or 0) > 0 then
+      lines[#lines + 1] = C.GOLD .. L["Selling what you craft brings back about:"] .. "|r " .. ns.Money(plan.back)
+        .. C.GREY .. "   " .. L["so it costs you about"] .. " |r" .. ns.Money(math.max(0, plan.cost + (plan.fees or 0) - plan.back))
+    end
+    local made = {}
+    for id, e in pairs(plan.made or {}) do made[#made + 1] = C.WHITE .. ItemName(id) .. "|r" .. C.GREY .. " x" .. e[1] .. "|r" end
+    if #made > 0 then
+      table.sort(made)
+      lines[#lines + 1] = C.GOLD .. L["Made on the way (cheaper than buying):"] .. "|r " .. table.concat(made, ", ")
+    end
     lines[#lines + 1] = C.GREY .. L["Every material, with what you have and what's short: pick Shopping list in the box above the list."] .. "|r"
   end
   if plan.to < (plan.target or 300) then
@@ -529,6 +564,35 @@ local function FillMaterial(prof, plan, id)
   buttons[2]:Hide()
 end
 
+-- The shopping list into Auctionator (its public API for other addons): one list "Untamed: <profession>" with
+-- every material you're still short of, by exact name and how many. The list is replaced each time.
+local lastPlan, lastProf
+local function SendToAuctionator()
+  local A = _G.Auctionator
+  local api = A and A.API and A.API.v1
+  if not (api and api.CreateShoppingList and api.ConvertToSearchString) then ns.Print(L["Auctionator isn't loaded, so there's nowhere to send the list."]) return end
+  if not (lastPlan and lastProf) then ns.Print(L["Pick Shopping list first."]) return end
+  local terms, n = {}, 0
+  for id, need in pairs(lastPlan.mats) do
+    local lack = need - Have(id)
+    local name = ItemName(id)
+    if lack > 0 and name and not name:match("^item %d") then
+      local ok, t = pcall(api.ConvertToSearchString, "Untamed", { searchString = name, isExact = true, quantity = lack })
+      if not (ok and t) then ok, t = pcall(api.ConvertToSearchString, "Untamed", { searchString = name, isExact = true }) end
+      if ok and t then terms[#terms + 1] = t; n = n + 1 end
+    end
+  end
+  if n == 0 then ns.Print(L["You have every material already: nothing to send."]) return end
+  table.sort(terms)
+  local listName = "Untamed: " .. L[lastProf.key]
+  if api.DeleteShoppingList then pcall(api.DeleteShoppingList, "Untamed", listName) end
+  local ok, err = pcall(api.CreateShoppingList, "Untamed", listName, terms)
+  if ok then ns.Print(string.format(L["Sent %d materials to Auctionator's shopping list \"%s\"."], n, listName))
+  else ns.Print(L["Auctionator didn't take the list:"] .. " " .. tostring(err)) end
+end
+
+local SELLBACK = { { "vendor", L["Sell-back: vendor price"] }, { "ah", L["Sell-back: Auction House"] }, { "off", L["Sell-back: not counted"] } }
+
 local function Build(panel)
   j = ns.MakeJournal(panel, L["Pick a recipe or a trainer on the left."])
   -- (a wider list than other pages: a plan row is a skill range, a recipe name, a count and a price)
@@ -537,11 +601,17 @@ local function Build(panel)
   tb:Dropdown(150, ProfOptions, function() return Current().id end, function(v) opt.prof = v; j.selected = nil end)
   tb:Row()
   tb:Dropdown(240, MODES, function() return opt.mode end, function(v) opt.mode = v; j.selected = nil end)
+  tb:Row()
+  tb:Check(L["Make materials"], function() return Making() end, function(v) ns.db.profMake = v and true or false; wipe(planCache) end,
+    L["Cured hides, bolts of cloth and the like: made from their own materials when that's cheaper than buying them (with a recipe you know, or one a trainer teaches you now)."])
+  tb:Dropdown(200, SELLBACK, SellBackMode, function(v) ns.db.profSellBack = v; wipe(planCache) end,
+    L["What the things you craft sell for, counted off what the plan costs: so a recipe whose results sell well is picked over one that costs the same."])
   list = tb:List()
   j.list = list
   buttons = j:Buttons({
     { L["Nearest trainer"], 130, function(self) if buttons[1].act then buttons[1].act() end end, { L["Trainer"], L["An arrow (and a route) to the nearest trainer of this profession on your side." ] } },
     { L["Find a material"], 130, function() if buttons[2].act then buttons[2].act() end end, { L["Find a material"], L["Looks up the first material you're short of in Search: who sells it, where it drops."] } },
+    { L["To Auctionator"], 120, function() SendToAuctionator() end, { L["To Auctionator"], L["Puts everything you're still short of into an Auctionator shopping list (\"Untamed: <profession>\"), with how many of each."] } },
   })
   mats = j:Section(L["What it takes"])
   notes = j:Section(L["Good to know"], "GameFontHighlightSmall")
@@ -645,6 +715,7 @@ local function Refresh()
       end)
       local buy = 0
       for _, it in ipairs(items) do buy = buy + (it.price or 0) * it.lack end
+      lastPlan, lastProf = plan, prof
       rows[#rows + 1] = { 0, nil, C.GOLD .. string.format(L["For %d to %d"], plan.from, plan.to) .. "|r", C.GREY .. L["to buy"] .. " |r" .. Coin(buy), nil, nil, { header = true } }
       for _, it in ipairs(items) do
         local right = it.lack == 0 and (C.GREEN .. L["have"] .. "|r") or (it.price and Coin(it.price * it.lack) or (C.GREY .. "?|r"))
@@ -652,6 +723,17 @@ local function Refresh()
           { mat = it.id, inPlan = plan, prof = prof })
       end
       if #items == 0 then rows[#rows + 1] = { 0, nil, C.GREY .. L["Nothing to craft from here."] .. "|r", "" } end
+      -- what to make on the way (its materials are in the list above)
+      local made = {}
+      for id, e in pairs(plan.made or {}) do made[#made + 1] = { id = id, e = e, name = ItemName(id) } end
+      table.sort(made, function(a, b) return a.name < b.name end)
+      if #made > 0 then
+        rows[#rows + 1] = { 0, nil, C.GOLD .. L["Make on the way"] .. "|r", C.GREY .. L["cheaper than buying"] .. "|r", nil, nil, { header = true } }
+        for _, m in ipairs(made) do
+          Row("mk" .. m.id, ns.ItemIcon(m.id), ns.QualityColor(m.id) .. m.name .. "|r" .. C.GREY .. "  x" .. m.e[1] .. "|r",
+            C.GREY .. string.format(L["%d crafts"], m.e[3]) .. "|r", { recipe = m.e[4], rid = m.e[2] })
+        end
+      end
     end
   else
     local items = {}
@@ -693,6 +775,7 @@ local function Refresh()
   end
   list:Set(rows)
   j:Rows(keys, order)
+  if buttons and buttons[3] then buttons[3]:SetShown(opt.mode == "shop") end
 end
 
 -- (for the offline tests: open a view by its key)

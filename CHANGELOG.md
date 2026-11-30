@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.65.0
+- Professions plan: "Make materials" (on by default). Cured hides, bolts of cloth and the like are made from their own materials when that's cheaper than buying them, with a recipe you know or one a trainer teaches you now. The Shopping list then shows what to buy for them, and a "Make on the way" part lists what to craft first.
+- Professions plan: what your crafts sell back for is counted off the cost, so a recipe whose results sell well wins over one that costs the same. Pick vendor price (the default), Auction House price (Auctionator's, else the vendor's), or not counted, in the box under the views. The whole plan says roughly what selling the crafts brings back.
+- Professions, Shopping list: a "To Auctionator" button puts everything you're still short of into an Auctionator shopping list called "Untamed: <profession>", with how many of each. Sending it again replaces that list.
+- Class quests: built only from WoW Forever's own quest data, and only quests whose people are in Forever. The Rhok'delar chain (no longer in the game) is gone. Trainer spells were already Forever's own.
+- Quality of Life: the page now says Untamed where it still said OneForAll. The info bar no longer offers the Library Books, Gear Value spec and Guild Games elements (those features aren't in Untamed).
+
 ## v2.64.0
 - Quality of Life > Interface: "Sort bags when they open". The moment you open your bags, the game's own Clean Up Bags tidies them (the same sort as the clean up in the bag menu on the controller). Bags you set to be ignored by clean up are left alone. It doesn't sort in combat or while you hold an item, and holding Shift as you open your bags skips it. Off until you switch it on.
 

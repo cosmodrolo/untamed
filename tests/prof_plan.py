@@ -64,6 +64,32 @@ check("the same plan every time", #again.steps == #plan.steps and again.cost == 
 -- at the top already
 local done = P.MakePlan({ skill = 300, cap = 300, recipes = recipes, ranks = P.TrainerRanks[165], price = args.price, learn = args.learn })
 check("nothing to do at 300", #done.steps == 0 and done.crafts == 0)
+-- making a material yourself: Thick Leather (4304) bought at 800, or cured... here a made-up "Cured Thick Hide" (77001)
+-- that a known recipe makes from two Light Leather (2318, 10 each): the plan should make it rather than buy it
+local mk = {
+  [9001] = { n = "Cured Thick Hide", l = 1, d = 0, g = 260, o = 77001, q = 1, r = { 2318, 2 } },
+  [10533] = { n = "Tough Scorpid Bracers", l = 1, d = 0, g = 235, r = { 77001, 10, 4291, 2 } },
+}
+local MK = { [77001] = 900, [2318] = 10 }
+local mkArgs = { skill = 210, cap = 225, recipes = mk, ranks = {}, target = 220, make = true,
+  price = function(id) return P.VendorPrices[id] or MK[id] end, learn = function() end }
+local mp = P.MakePlan(mkArgs)
+local made = mp.made[77001]
+check("a material is made when that's cheaper (and its own materials bought)", made ~= nil and made[1] > 0 and mp.mats[77001] == nil and mp.mats[2318] == made[3] * 2)
+mkArgs.make = nil
+local bp = P.MakePlan(mkArgs)
+check("without making, it's bought", next(bp.made) == nil and (bp.mats[77001] or 0) > 0 and mp.cost < bp.cost)
+-- what crafts sell back for: two recipes that cost the same, one sells back for more
+local sb = {
+  [9101] = { n = "Cheap Belt", l = 1, d = 0, g = 260, o = 88001, r = { 2318, 4 } },
+  [9102] = { n = "Fine Belt", l = 1, d = 0, g = 260, o = 88002, r = { 2318, 4 } },
+}
+local SB = { [2318] = 100 }
+P.Thresholds[9101], P.Thresholds[9102] = { 200, 230, 240, 250 }, { 200, 230, 240, 250 }
+local sbArgs = { skill = 210, cap = 225, recipes = sb, ranks = {}, target = 215,
+  price = function(id) return SB[id] end, learn = function() end, value = function(id) return id == 88002 and 300 or 50 end }
+local sp = P.MakePlan(sbArgs)
+check("with sell-back counted, the craft that sells for more is picked, and what comes back is added up", sp.steps[1].rid == 9102 and sp.back == 300 * sp.crafts)
 return table.concat(out, "\n"), bad
 """)
 print(res[0])

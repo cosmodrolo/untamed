@@ -65,3 +65,4 @@ Reads the account SavedVariables (from one or more computers) and lists what the
 
 All text the player sees goes through `L["..."]`. Run `python tools/extract_strings.py` after adding or changing text. It collects every phrase into `tools/phrases_enUS.lua`, which is imported on CurseForge (Localization > Import, Lua additive table). Translators work on the website, and the release packager writes their translations into `Locales/*.lua`.
 - `port_openmap_dungeons.py <OpenMap folder>` writes `Untamed_Dungeons/Data/Pictures.lua`: Blackfathom Deeps (Blizzard's own floor pictures by file ID, boss places) and the hand-drawn Forever dungeon maps, pointed at in OpenMap's own folder (MIT; the art is not copied).
+- `forever_quests.py SRC/QuestieDB` rewrites only `ns.HunterQuests` in `Data/Hunter_Forever.lua`: hunter-only quests from QuestieDB's Forever data whose NPCs stand in Forever.

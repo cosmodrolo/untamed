@@ -62,8 +62,13 @@ end
 --   price(itemID) -> copper or nil,
 --   learn(rid, r) -> required skill, what it costs, how ("trainer", "vendor", "ah", "bag": a pattern in your bags),
 --     the pattern item (nil: nothing you can simply train or buy teaches it: a drop, a quest, a reputation),
---   target (default: the last rank's cap, or 300) }
--- Returns { steps = { ... }, mats = { [item] = count }, crafts, cost, fees, unpriced (materials without a price),
+--   target (default: the last rank's cap, or 300),
+--   make = true: a material you can craft yourself (a recipe you know, or one a trainer teaches at your skill now)
+--     counts at what its own materials cost when that's cheaper than buying it (cured hides, bolts of cloth),
+--   value(itemID) -> copper one crafted item brings back (selling it), or nil: counted off each craft's cost }
+-- Returns { steps = { ... }, mats = { [item] = count } (what to buy), made = { [item] = { count, rid, crafts, r } }
+--   (what to make on the way, its materials are in mats), back (copper the crafts sell back for), crafts, cost, fees,
+--   unpriced (materials without a price),
 --   skipped (recipes you don't know that no trainer teaches), to = the skill it reaches }
 -- A step is { kind = "craft", rid, r, th, from, to, crafts, cost, each, fee, need, learned, unpriced, how, item }
 --   or { kind = "rank", cap, fee, need, level } or { kind = "stuck", from } (nothing gives points from there on).
@@ -76,6 +81,50 @@ function P.MakePlan(args)
   local ranks = args.ranks or {}
   local target = args.target or (ranks[#ranks] and ranks[#ranks][1]) or 300
   if target < cap then target = cap end
+  -- what you can make yourself: [item] = { { rid, r, q, learned, fee } }
+  local makes = {}
+  if args.make then
+    for rid, r in pairs(args.recipes or {}) do
+      if r.o and r.r and #r.r > 0 then
+        local ok, fee = r.l == 1, 0
+        if not ok and args.learn then
+          local th = P.Levels(rid, r)
+          local need, f, how = args.learn(rid, r)
+          if need and how == "trainer" and need <= skill and (not th or th[1] <= skill) then ok, fee = true, f or 0 end
+        end
+        if ok then
+          makes[r.o] = makes[r.o] or {}
+          table.insert(makes[r.o], { rid = rid, r = r, q = math.max(1, r.q or 1), learned = r.l == 1, fee = fee })
+        end
+      end
+    end
+    for _, list in pairs(makes) do table.sort(list, function(a, b) return a.rid < b.rid end) end
+  end
+  -- one material's copper: bought, or made when that's cheaper (and everything it takes has a price)
+  local memo, busy = {}, {}
+  local function Each(id)
+    local m = memo[id]
+    if m then return m[1], m[2], m[3] end
+    local p = args.price(id)
+    local best, made, unpriced = p or NOMINAL, nil, p and 0 or 1
+    if makes[id] and not busy[id] then
+      busy[id] = true
+      for _, mk in ipairs(makes[id]) do
+        local c, u = 0, 0
+        local mats = mk.r.r
+        for i = 1, #mats, 2 do
+          local e, _, uu = Each(mats[i])
+          c = c + e * mats[i + 1]; u = u + uu
+        end
+        c = c / mk.q
+        if u == 0 and c < best then best, made, unpriced = c, mk, 0 end
+      end
+      busy[id] = nil
+    end
+    memo[id] = { best, made, unpriced }
+    return best, made, unpriced
+  end
+
   local cands, skipped = {}, 0
   for rid, r in pairs(args.recipes or {}) do
     local th = P.Levels(rid, r)
@@ -86,10 +135,12 @@ function P.MakePlan(args)
       if need then
         local cost, unpriced = 0, 0
         for i = 1, #mats, 2 do
-          local p = args.price(mats[i])
-          if p then cost = cost + p * mats[i + 1] else cost = cost + NOMINAL * mats[i + 1]; unpriced = unpriced + 1 end
+          local e, _, u = Each(mats[i])
+          cost = cost + e * mats[i + 1]; unpriced = unpriced + u
         end
-        cands[#cands + 1] = { rid = rid, r = r, th = th, cost = cost, unpriced = unpriced, need = math.max(need, r.l == 1 and 0 or th[1]),
+        local back = 0
+        if args.value and r.o then back = (args.value(r.o) or 0) * math.max(1, r.q or 1) end
+        cands[#cands + 1] = { rid = rid, r = r, th = th, cost = cost - back, spend = cost, back = back, unpriced = unpriced, need = math.max(need, r.l == 1 and 0 or th[1]),
           fee = fee or 0, learned = r.l == 1, how = how, item = item }
       else
         skipped = skipped + 1
@@ -145,7 +196,8 @@ function P.MakePlan(args)
       if cur and curPer and curPer <= bestPer * STAY then best = cur end
       if best ~= cur then
         cur = best
-        curStep = { kind = "craft", rid = best.rid, r = best.r, th = best.th, from = s, to = s, exact = 0, cost = 0, each = best.cost,
+        curStep = { kind = "craft", rid = best.rid, r = best.r, th = best.th, from = s, to = s, exact = 0, cost = 0, each = best.spend,
+          back = best.back,
           learned = best.learned, need = best.need, fee = 0, unpriced = best.unpriced, how = best.how, item = best.item }
         if not best.learned and not paid[best.rid] then
           paid[best.rid] = true
@@ -161,17 +213,41 @@ function P.MakePlan(args)
     end
   end
   -- whole crafts per step, and the materials
+  local want = {}
+  plan.back, plan.made = 0, {}
   for _, st in ipairs(steps) do
     if st.kind == "craft" then
       st.crafts = math.ceil(st.exact - 0.001)
       st.cost = st.crafts * st.each
       plan.crafts = plan.crafts + st.crafts
       plan.cost = plan.cost + st.cost
+      plan.back = plan.back + st.crafts * (st.back or 0)
       plan.unpriced = plan.unpriced + st.unpriced
       local mats = st.r.r
-      for i = 1, #mats, 2 do plan.mats[mats[i]] = (plan.mats[mats[i]] or 0) + mats[i + 1] * st.crafts end
+      for i = 1, #mats, 2 do want[mats[i]] = (want[mats[i]] or 0) + mats[i + 1] * st.crafts end
     end
   end
+  -- what's made on the way is crafted in whole batches, and its own materials are bought (or made) in turn
+  for _ = 1, 4 do
+    local nxt, any = {}, false
+    for id, n in pairs(want) do
+      local _, mk = Each(id)
+      if mk then
+        local times = math.ceil(n / mk.q - 0.001)
+        local e = plan.made[id] or { 0, mk.rid, 0, mk.r }
+        e[1], e[3] = e[1] + n, e[3] + times
+        plan.made[id] = e
+        if not mk.learned and not paid[mk.rid] then paid[mk.rid] = true; plan.fees = plan.fees + mk.fee; e.fee = mk.fee end
+        local mats = mk.r.r
+        for i = 1, #mats, 2 do nxt[mats[i]] = (nxt[mats[i]] or 0) + mats[i + 1] * times; any = true end
+      else
+        plan.mats[id] = (plan.mats[id] or 0) + n
+      end
+    end
+    want = nxt
+    if not any then break end
+  end
+  for id, n in pairs(want) do plan.mats[id] = (plan.mats[id] or 0) + n end
   plan.to = s
   plan.from = skill
   plan.target = target
