@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.71.4
+- Following RestedXP: quest lines count too. "Accept ..." leads to the quest's giver (and "Turn in ..." to the giver, as a last try), from Untamed's quest data. A step like "Talk to Mux Manascrambler / Turn in A Supernatural Device / Accept The Ectoplasmic Distiller" now points at Mux in Gadgetzan instead of the next zone in the guide.
+
 ## v2.71.3
 - Following RestedXP: "Talk to <someone>" steps now count. The arrow heads for that person (from Untamed's creature data), so "Travel to Gadgetzan" then "Talk to Mux Manascrambler" leads to Mux in Gadgetzan instead of skipping ahead to a later step (it was sending you to Morgan's Vigil in Burning Steppes).
 - When the step you're on gives no place at all, the next steps are tried one by one the same way (a spot, then the people or creatures they name, then their zone), and the first that gives a place wins.

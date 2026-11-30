@@ -81,8 +81,20 @@ end
 
 -- What a set of steps points at, in this order: a spot of theirs; the creatures they name (the nearest, on their zone
 -- first; RestedXP's "Talk to Mux Manascrambler" and "Kill Shardtooth Bears"); the zone they send you to (its middle).
+-- Where a quest's giver stands (Untamed's quest data knows the giver of the quests it lists): for "Accept ..." lines,
+-- and as a last try for "Turn in ..." (many quests go back to the one who gave them).
+local function QuestGiverSpot(ids)
+  local db = ns.SearchDB and ns.SearchDB()
+  if not (db and db.Q and db.N) then return nil end
+  for _, id in ipairs(ids) do
+    local q = db.Q[id]
+    local n = q and q[3] and q[3] ~= 0 and db.N[q[3]]
+    if n and n[5] and n[5] ~= 0 and n[6] and (n[10] == nil or n[10] == "") then return n[5], n[6], n[7], n[1] end
+  end
+end
+
 local function Resolve(guide, indices)
-  local zone, mobs = nil, {}
+  local zone, mobs, accepts, turnins = nil, {}, {}, {}
   for _, i in ipairs(indices) do
     local st = guide.steps[i]
     if type(st) == "table" and not st.completed and not st.skip and type(st.elements) == "table" then
@@ -90,6 +102,9 @@ local function Resolve(guide, indices)
         if type(el) == "table" and not el.completed and not el.skip then
           if el.arrow and tonumber(el.zone) and tonumber(el.x) and tonumber(el.y) then return el end
           if tonumber(el.map) and not zone then zone = tonumber(el.map) end
+          local qid = tonumber(el.questId)
+          if qid and el.tag == "accept" then accepts[#accepts + 1] = qid
+          elseif qid and el.tag == "turnin" then turnins[#turnins + 1] = qid end
           -- (not ipairs over { el.mobs, el.unitlist, el.targets }: a nil first field ends ipairs right there)
           for _, field in ipairs({ "mobs", "unitlist", "targets" }) do
             local list = el[field]
@@ -101,6 +116,10 @@ local function Resolve(guide, indices)
   end
   if #mobs > 0 then
     local map, x, y, name = CreatureSpot(mobs, zone)
+    if map then return { zone = map, x = x, y = y, title = name } end
+  end
+  for _, ids in ipairs({ accepts, turnins }) do
+    local map, x, y, name = QuestGiverSpot(ids)
     if map then return { zone = map, x = x, y = y, title = name } end
   end
   if zone then
