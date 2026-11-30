@@ -9,7 +9,7 @@ local function Current()
   if not id then return nil, nil end
   local names = D.NamesForInstance(id)
   if #names == 0 then
-    -- inside a dungeon without a room map (Blackfathom Deeps and the new Forever dungeons)
+    -- inside a dungeon without a map (Alcaz Prison)
     return nil, (GetInstanceInfo())
   end
   return names[1], nil, #names > 1
@@ -35,12 +35,19 @@ local function Build(panel)
     L["Keep your arrow in the middle of the map."])
   tb:Button(L["Small window"], 110, function() if D.MiniToggle then D.MiniToggle(true) end end)
   tb:Row()
+  tb:Dropdown(170, function()
+    local o = {}
+    for i, n in ipairs(view and view:Floors() or {}) do o[#o + 1] = { i, n } end
+    if #o == 0 then o[1] = { 0, L["One floor"] } end
+    return o
+  end, function() return view and view.floor or 0 end, function(v) if view and v > 0 then view:SetFloor(v) end end,
+    L["The floor shown. It follows the floor you're on until you pick one."])
   tb:Button("<", 30, function() view:Pan(-1, 0) end)
   tb:Button(">", 30, function() view:Pan(1, 0) end)
   tb:Button("^", 30, function() view:Pan(0, -1) end)
   tb:Button("v", 30, function() view:Pan(0, 1) end)
   status = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  status:SetPoint("TOPLEFT", 180, -42)
+  status:SetPoint("TOPLEFT", 360, -42)
   status:SetPoint("RIGHT", panel, "RIGHT", -8, 0)
   status:SetJustifyH("LEFT")
   view = D.NewMapView(panel)
@@ -48,8 +55,13 @@ local function Build(panel)
   view:SetPoint("BOTTOMRIGHT", -4, 22)
   local credit = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   credit:SetPoint("BOTTOMLEFT", 6, 4)
-  credit:SetText(L["Map layouts: Forever Simple World Map by Tarolg (MIT). Mouse wheel zooms, drag moves."])
-  view.OnMapChanged = function(name) picked = name end
+  local LAYOUTS = L["Map layouts: Forever Simple World Map by Tarolg (MIT). Mouse wheel zooms, drag moves."]
+  credit:SetText(LAYOUTS)
+  view.OnMapChanged = function(name)
+    picked = name
+    local m = name and D.MAPS[name]
+    credit:SetText(m and m.credit and (m.credit .. ". " .. L["Mouse wheel zooms, drag moves."]) or LAYOUTS)
+  end
   local cur, none, shared = Current()
   picked = cur or picked or D.MapNames()[1]
   view.autoWing = shared or false
@@ -98,7 +110,7 @@ local function MakeMini()
   title:SetScript("OnDragStart", function() mini:StartMoving() end)
   title:SetScript("OnDragStop", function() mini:StopMovingOrSizing(); SavePos() end)
   mini.title = title:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  mini.title:SetPoint("LEFT", 6, 0); mini.title:SetPoint("RIGHT", -110, 0); mini.title:SetJustifyH("LEFT")
+  mini.title:SetPoint("LEFT", 6, 0); mini.title:SetPoint("RIGHT", -136, 0); mini.title:SetJustifyH("LEFT")
   local function Btn(text, w, x, fn)
     local b = ns.MakeButton(title, text, w, fn)
     b:SetHeight(18); b:SetPoint("RIGHT", x, 0)
@@ -108,6 +120,11 @@ local function MakeMini()
   Btn("+", 20, -22, function() mini.view:Zoom(1) end)
   Btn("-", 20, -44, function() mini.view:Zoom(-1) end)
   Btn(L["Me"], 34, -66, function() mini.view:SetFollow(true) end)
+  -- the next floor of a map with floors
+  mini.floorBtn = Btn("1", 24, -102, function()
+    local n = #mini.view:Floors()
+    if n > 1 then mini.view:SetFloor(mini.view:Floor() % n + 1) end
+  end)
   local grip = CreateFrame("Button", nil, mini)
   grip:SetSize(14, 14); grip:SetPoint("BOTTOMRIGHT", -3, 3)
   grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
@@ -116,7 +133,13 @@ local function MakeMini()
   mini.view = D.NewMapView(mini)
   mini.view:SetPoint("TOPLEFT", 5, -26); mini.view:SetPoint("BOTTOMRIGHT", -5, 5)
   mini.view.autoWing = true
-  mini.view.OnMapChanged = function(name) mini.title:SetText(name or "") end
+  mini.view.OnMapChanged = function(name)
+    local floors = mini.view:Floors()
+    local fl = #floors > 1 and floors[mini.view:Floor()]
+    mini.title:SetText(fl and string.format("%s: %s", name or "", fl) or name or "")
+    mini.floorBtn:SetText(#floors > 1 and tostring(mini.view:Floor()) or "1")
+    mini.floorBtn:SetShown(#floors > 1)
+  end
   mini:Hide()
 end
 

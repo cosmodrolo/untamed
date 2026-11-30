@@ -10,6 +10,7 @@
 ## X-License: GPL-3.0
 
 Data\Maps.lua
+Data\Pictures.lua
 Data\Anchors.lua
 Locator.lua
 MapView.lua

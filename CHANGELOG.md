@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.63.0
+- Dungeon Map: Blackfathom Deeps has a map now (Blizzard's own, three floors) with its bosses, and your arrow when the game still knows where its floors lie.
+- Dungeon Map: The Drowned City, Blackmaw Hold, The Shaper's Terrace and Krol'dok Stronghold show the maps Santiago Reyes drew by hand for OpenMap. Untamed shows OpenMap's own pictures, so they need OpenMap installed. These maps have no boss places or arrow yet. Alcaz Prison still has no map.
+- Maps with more than one floor have a floor list on the page (second row) and a floor button on the small window. The floor follows the one you're on until you pick one yourself.
+
 ## v2.62.0
 - Gear: the older items still in WoW Forever that Untamed couldn't score (Shadowfang and some 3,800 more: their numbers aren't in the item table Untamed is built from) are scored now. A while after you log in, Untamed scores them in the background from the game's own numbers for each item, a few a second, and keeps the scores; from then on the Gear Plan, Best in Slot, the rankings and tooltips all count them. It runs once (and again after an update brings new items). `/ut gearscan` shows how far it is, or starts it again.
 - OpenMap: the route line now runs across OpenMap's stitched map (past the edges of the zone underneath), and on OpenMap's controller view it shows as a trail of dots from where you are to where you're going. Nothing of OpenMap's is changed: the dots are handed over the same way as Untamed's map icons.

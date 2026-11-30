@@ -18,6 +18,25 @@ local function QuarterTurn(angle)
   return n % 4
 end
 
+-- picture maps (Data\Pictures.lua) join the list: their own space is the picture, 1002 x 668 px
+local PIC_W, PIC_H = 1002, 668
+for name, p in pairs(D.PICTURES or {}) do
+  p.bounds, p.picture = { 0, 0, PIC_W, PIC_H }, true
+  if not D.MAPS[name] then D.MAPS[name] = p end
+end
+-- whether an add-on whose files a picture map shows is installed (it needn't be turned on)
+local function HasAddOn(name)
+  if C_AddOns and C_AddOns.DoesAddOnExist then
+    local ok, yes = pcall(C_AddOns.DoesAddOnExist, name)
+    if ok then return yes and true or false end
+  end
+  local get = (C_AddOns and C_AddOns.GetAddOnInfo) or _G.GetAddOnInfo
+  if not get then return false end
+  local ok, n, _, _, _, reason = pcall(get, name)
+  return ok and n ~= nil and reason ~= "MISSING"
+end
+D.HasAddOn = HasAddOn
+
 -- the dungeons that have a map, by name; and the ones for an instance map ID
 function D.MapNames()
   local list = {}
@@ -35,7 +54,7 @@ end
 function D.WingAt(id, u, v)
   for _, name in ipairs(D.NamesForInstance(id)) do
     local b = D.MAPS[name].bounds
-    if u >= b[1] and u <= b[3] and v >= b[2] and v <= b[4] then return name end
+    if not D.MAPS[name].picture and u >= b[1] and u <= b[3] and v >= b[2] and v <= b[4] then return name end
   end
 end
 
@@ -114,7 +133,7 @@ function D.NewMapView(parent)
     local x = tex[nTex]
     if not x then x = canvas:CreateTexture(nil, layer); tex[nTex] = x end
     if mask and x.RemoveMaskTexture and x.untamedMasked then x:RemoveMaskTexture(mask); x.untamedMasked = nil end
-    if type(image) == "string" then x:SetTexture(ROOT .. image) else x:SetTexture(image) end
+    if type(image) == "string" then x:SetTexture(image:find("\\", 1, true) and image or ROOT .. image) else x:SetTexture(image) end
     x:SetDrawLayer(layer, sub or 0); x:SetVertexColor(1, 1, 1, 1)
     if x.SetRotation then x:SetRotation(0) end
     x:SetTexCoord(0, 1, 0, 1)
@@ -153,6 +172,79 @@ function D.NewMapView(parent)
     return p
   end
 
+  -- a picture map's floor: where it lies in the world, if the game still knows its UiMap (Blackfathom Deeps)
+  local WORLD_C = 32 * 1600 / 3
+  local function Plain(n) if n == nil or (issecretvalue and issecretvalue(n)) then return nil end return n end
+  local function FloorRect(m, i)
+    local fl = m.floors and m.floors[i]
+    if not (fl and fl.ui) then return nil end
+    if fl.rect ~= nil then return fl.rect or nil end
+    fl.rect = false
+    if not (C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+    local ok1, c1, a = pcall(C_Map.GetWorldPosFromMapPos, fl.ui, CreateVector2D(0, 0))
+    local ok2, c2, b = pcall(C_Map.GetWorldPosFromMapPos, fl.ui, CreateVector2D(1, 1))
+    if not (ok1 and ok2 and a and b and Plain(c1) == m.map and Plain(c2) == m.map) then return nil end
+    local ax, ay, bx, by = Plain(a.x), Plain(a.y), Plain(b.x), Plain(b.y)
+    if ax and ay and bx and by and ax ~= bx and ay ~= by then fl.rect = { ax, ay, bx, by } end
+    return fl.rect or nil
+  end
+  -- the floor you're on: the sub-zone's name, or the game's own map for you
+  local function PickFloor(m)
+    if not m.floors or #m.floors < 2 then return 1 end
+    local sub = GetSubZoneText and GetSubZoneText()
+    if Plain(sub) == nil then sub = nil end
+    local best = C_Map and C_Map.GetBestMapForUnit and select(2, pcall(C_Map.GetBestMapForUnit, "player"))
+    if Plain(best) == nil then best = nil end
+    for i, fl in ipairs(m.floors) do
+      if best and fl.ui == best then return i end
+      if sub and sub ~= "" then
+        if fl.name == sub then return i end
+        for _, z in ipairs(fl.subzones or {}) do if z == sub then return i end end
+      end
+    end
+  end
+  f.autoFloor = true
+
+  local function DrawPicture(m)
+    local fl = m.floors[f.floor] or m.floors[1]
+    if m.needs and not HasAddOn(m.needs) then
+      f.note:SetText(string.format(L["Install %s to see this map (%s)."], m.needs, m.credit or m.needs))
+      return
+    end
+    for i, t in ipairs(fl.tiles) do
+      local col, row = (i - 1) % 4, math.floor((i - 1) / 4)
+      local x = NextTexture(t, "ARTWORK", 0)
+      items[#items + 1] = { x, col * 256 + 128, row * 256 + 128, 256, 256 }
+    end
+    local n, here = 0, 0
+    for i, b in ipairs(m.bosses or {}) do
+      if b[2] == f.floor then
+        n = n + 1; here = here + 1
+        local p = Pin(n)
+        p.u, p.v, p.title, p.tip = b[3] * PIC_W, b[4] * PIC_H, b[1], nil
+        p.icon:Hide(); p.disc:Show(); p.ring:Show(); p.num:Show(); p.num:SetText(i); p.label:SetText(b[1]); p:SetSize(24, 24)
+        p:Show()
+      end
+    end
+    if #(m.bosses or {}) == 0 then f.note:SetText(L["Boss positions aren't known yet for this dungeon."])
+    elseif here == 0 then f.note:SetText(L["No bosses on this floor."])
+    else f.note:SetText("") end
+  end
+  function f:Floors()
+    local list = {}
+    for i, fl in ipairs(map and map.floors or {}) do list[i] = fl.name or string.format(L["Floor %d"], i) end
+    return list
+  end
+  function f:Floor() return f.floor or 1 end
+  function f:SetFloor(i, auto)
+    if not (map and map.floors and map.floors[i]) then return end
+    if not auto then f.autoFloor = false end
+    if i == f.floor then return end
+    f.floor = i
+    f:SetDungeon(f.name)
+    f:Locate()
+  end
+
   function f:SetDungeon(name)
     local m = name and D.MAPS[name]
     f.name = m and name or nil
@@ -162,6 +254,18 @@ function D.NewMapView(parent)
     nTex, items = 0, {}
     zoom, ox, oy = 1, 0, 0
     if not m then f.note:SetText(L["No room map for this dungeon yet."]) return end
+    if m.picture then
+      if f.floorFor ~= name then
+        f.floorFor, f.autoFloor = name, true
+        f.floor = PickFloor(m) or 1
+      end
+      DrawPicture(m)
+      me:Hide(); me.u, me.v = nil, nil
+      Layout()
+      if f.OnMapChanged then f.OnMapChanged(name) end
+      return
+    end
+    f.floorFor, f.floor = nil, nil
     data = D.MAP_DATA[m.map] or {}
     local part = m.part
     local function InPart(u, v) return not part or (u >= part[1] and u <= part[3] and v >= part[2] and v <= part[4]) end
@@ -263,8 +367,14 @@ function D.NewMapView(parent)
   -- your position: the locator runs while this view shows the dungeon you're in
   local function OnFix(u, v, z)
     if not map then return end
+    if map.picture then
+      local r = FloorRect(map, f.floor)
+      if not r then return end
+      local wx, wy = WORLD_C - v, WORLD_C - u
+      u, v = (wy - r[2]) / (r[4] - r[2]) * PIC_W, (wx - r[1]) / (r[3] - r[1]) * PIC_H
+    end
     -- in a shared map (Dire Maul and the rest), switch to the wing you're in
-    if f.autoWing then
+    if f.autoWing and not map.picture then
       local wing = D.WingAt(map.map, u, v)
       if wing and wing ~= f.name then f:SetDungeon(wing) end
     end
@@ -284,7 +394,8 @@ function D.NewMapView(parent)
   end
   function f:Locate()
     local id = map and map.map
-    if f:IsVisible() and id and D.Locator.CanRun(id) and D.Locator.Start(f, id, OnFix) then
+    local placeable = not (map and map.picture) or FloorRect(map, f.floor) ~= nil
+    if f:IsVisible() and id and placeable and D.Locator.CanRun(id) and D.Locator.Start(f, id, OnFix) then
       if not me:IsShown() then f.note:SetText(L["Finding where you are ..."]) end
       return true
     end
@@ -300,6 +411,11 @@ function D.NewMapView(parent)
     tick = tick + e
     if tick < 1 then return end
     tick = 0
+    -- a picture map follows the floor you're on while you haven't picked one yourself
+    if map and map.picture and f.autoFloor and D.Locator.InstanceMap() == map.map then
+      local want = PickFloor(map)
+      if want and want ~= f.floor then f:SetFloor(want, true) end
+    end
     if me:IsShown() then me:SetAlpha(me.at and GetTime() - me.at > 3 and 0.45 or 1) end
   end)
   return f

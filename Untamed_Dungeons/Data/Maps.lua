@@ -3,8 +3,8 @@ local _, D = ...
 -- Tarolg (MIT License, see LICENSES.txt), as converted by OneForAll (GPL-3.0-or-later, Smoergi); the boss and entrance
 -- positions of Hall of Thanes, Ruins of Lordaeron, Excavation Site and City of Dalaran are OneForAll's (from the
 -- foreverchanges.pro dungeon maps, approximate). Nothing here comes from the later "All Rights Reserved" versions of
--- Forever Simple World Map: Blackfathom Deeps and the Forever dungeons The Drowned City, Blackmaw Hold, Alcaz Prison,
--- The Shaper's Terrace and Krol'dok Stronghold have no room map yet.
+-- Forever Simple World Map. Blackfathom Deeps and the Forever dungeons are picture maps instead (Data\Pictures.lua);
+-- Alcaz Prison has no map yet.
 -- Coordinates are canvas yards (u east, v south): u = C - worldY, v = C - worldX with C = 32 * 1600 / 3.
 -- MAP_DATA[instance map ID] = { tiles = { { image, u, v, width, height, angle, sublevel } } (the game's own minimap
 --   pictures of the rooms, file IDs or names under Assets\Maps), terrain = { [row * 64 + col] = file ID } (outdoor
