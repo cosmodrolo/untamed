@@ -42,6 +42,7 @@ M.Available = Available
 M.DEFAULTS = {
   shown = true, compact = false, tab = "dmg", sub = "total", groupKind = "dmg",
   pets = "tag",            -- your pet's skills: "tag" (in the list, named), "section", "merge" (into yours), "hide"
+  lastBy = "source",       -- Last fight: "source" (one line each for you, your pet, the hawks) or "skill" (every skill)
   absorbs = true,          -- shields count as healing
   worldPerLogin = true,    -- the open world starts fresh at each login
   barHeight = 16, spacing = 1, fontSize = 11, icons = true, maxBars = 10, scale = 1, opacity = 0.85,
@@ -480,6 +481,41 @@ local function Sorted(map, secs, kind)
   return rows, total
 end
 M.Sorted = Sorted
+
+-- One line per source: you, your pet (by name), the hawks, each the sum of its skills; hover a line for its skills.
+local function SourceRows(map, secs, kind)
+  local by, rows, total = {}, {}, 0
+  local _, myClass = UnitClass("player")
+  for _, e in pairs(map or {}) do
+    local who = e.owner or ""
+    local r = by[who]
+    if not r then
+      r = { owner = who ~= "" and who or nil, a = 0, spells = {}, cls = who == "" and myClass or nil,
+        label = who == "" and L["You"] or (PET_COLOR .. who .. "|r") }
+      by[who] = r
+      rows[#rows + 1] = r
+    end
+    r.a = r.a + e.a
+    r.spells[#r.spells + 1] = { name = e.name, a = e.a, spell = e.spell }
+    total = total + e.a
+  end
+  for _, r in ipairs(rows) do
+    table.sort(r.spells, function(a, b) return a.a > b.a end)
+    r.pct = total > 0 and r.a / total * 100 or 0
+    r.perSec = (secs or 0) > 0 and r.a / secs or nil
+    if r.owner then r.icon = r.spells[1] and r.spells[1].spell and SpellIcon(r.spells[1].spell)
+    elseif myClass then r.icon = "Interface\\Icons\\ClassIcon_" .. myClass:sub(1, 1) .. myClass:sub(2):lower() end
+    local tip = { r.owner or L["You"] }
+    for i, sp in ipairs(r.spells) do
+      if i > 12 then tip[#tip + 1] = string.format(L["and %d more"], #r.spells - 12) break end
+      tip[#tip + 1] = sp.name .. "  |cffffffff" .. M.Num(sp.a) .. "|r  |cff9a9aa8" .. (r.a > 0 and math.floor(sp.a / r.a * 100 + 0.5) or 0) .. "%|r"
+    end
+    r.tip = tip
+  end
+  table.sort(rows, function(a, b) return a.a > b.a end)
+  return rows, total
+end
+M.SourceRows = SourceRows
 
 local function GroupRows(map, secs)
   local rows, total = {}, 0

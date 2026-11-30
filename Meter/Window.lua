@@ -574,13 +574,15 @@ Refresh = function()
     end
   else
     local rows, total, secs = M.Rows(bucket, kind, Opt("groupKind"))
+    local bySource = sub == "last" and (kind == "dmg" or kind == "heal") and Opt("lastBy") ~= "skill"
+    if bySource and bucket then rows = M.SourceRows(bucket[kind], bucket.secs, kind) end
     scroll = math.min(scroll, math.max(0, #rows - maxBars))
     local max = rows[1] and rows[1].a or 1
     local lastOwner
     for i = 1 + scroll, math.min(#rows, scroll + maxBars) do
       local row = rows[i]
       -- pets in a section of their own: a heading line where the owner changes
-      if Opt("pets") == "section" and kind ~= "taken" and kind ~= "group" and (row.owner or "") ~= (lastOwner or "") and n < maxBars then
+      if not bySource and Opt("pets") == "section" and kind ~= "taken" and kind ~= "group" and (row.owner or "") ~= (lastOwner or "") and n < maxBars then
         lastOwner = row.owner or ""
         n = n + 1
         local hr = Row(n)

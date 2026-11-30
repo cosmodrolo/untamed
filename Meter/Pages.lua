@@ -189,6 +189,8 @@ local function SBuild(panel)
   Head(L["What it counts"])
   Choice(L["Your pet's skills"], "pets", { { "tag", L["In the list, with its name"] }, { "section", L["In a section of their own"] },
     { "merge", L["Added to your own skills"] }, { "hide", L["Hidden"] } }, L["Your pet, the hawks and any other creature of yours."])
+  Choice(L["Last fight shows"], "lastBy", { { "source", L["One line each: you, your pet, the hawks"] }, { "skill", L["Every skill"] } },
+    L["One line each: what you, your pet and the hawks did in the fight, added up; hover a line for its skills. During the fight itself the list is every skill (the game keeps the numbers secret until it ends, so they can't be added up yet)."])
   Check(L["Shields count as healing"], "absorbs")
   Check(L["Group tab"], "showGroupTab")
   Check(L["PvP tab"], "showPvPTab", L["Fights with enemy players: the last 5 in the open world and the last 10 battlegrounds and arenas."])
