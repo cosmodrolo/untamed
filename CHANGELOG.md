@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.64.0
+- Quality of Life > Interface: "Sort bags when they open". The moment you open your bags, the game's own Clean Up Bags tidies them (the same sort as the clean up in the bag menu on the controller). Bags you set to be ignored by clean up are left alone. It doesn't sort in combat or while you hold an item, and holding Shift as you open your bags skips it. Off until you switch it on.
+
 ## v2.63.0
 - Dungeon Map: Blackfathom Deeps has a map now (Blizzard's own, three floors) with its bosses, and your arrow when the game still knows where its floors lie.
 - Dungeon Map: The Drowned City, Blackmaw Hold, The Shaper's Terrace and Krol'dok Stronghold show the maps Santiago Reyes drew by hand for OpenMap. Untamed shows OpenMap's own pictures, so they need OpenMap installed. These maps have no boss places or arrow yet. Alcaz Prison still has no map.

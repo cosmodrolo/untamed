@@ -100,6 +100,7 @@ Kit\Data\ZoneLevels.lua
 Kit\Data\Smelting.lua
 Kit\Core.lua
 Kit\QoL.lua
+Kit\BagSort.lua
 Kit\UI\Widgets.lua
 Kit\UI\Profiles.lua
 Kit\UI\Settings.lua
