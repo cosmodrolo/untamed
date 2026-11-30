@@ -13,8 +13,6 @@ local L = ns.L
 
 local FRAMES = {
   { "UntamedArrow", L["Arrow"] },
-  { "UntamedRunTracker", L["Dungeon tracker"] },
-  { "UntamedQuestShare", L["Share dungeon quests"] },
   { "UntamedDungeonMini", L["Small dungeon map"] },
   { "UntamedDamageMeter", L["Damage meter"] },
   { "UntamedPetMeter", L["Pet meter"] },

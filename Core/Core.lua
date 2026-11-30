@@ -88,6 +88,11 @@ local function InitDB()
   c.plan = c.plan or {}       -- [ability] = false to exclude from the trip planner
   -- v2.11.3: older scans saved upgrade costs (not full costs) and put unreadable ranks on rank 1.
   if (c.scanVersion or 0) < 2 then c.levels = {}; c.tp = {}; c.scanVersion = 2 end
+  -- v2.71.0: the dungeon tracker and quest sharing were removed (Dungeon Journal does both): their saved data goes
+  c.runs, c.runBest = nil, nil
+  for _, k in ipairs({ "instanceEntries", "questSharePos", "runTracker", "runTrackerPerRow", "runTrackerPos",
+    "runTrackerQuests", "runTrackerScale", "runTrackerShare" }) do UntamedDB[k] = nil end
+  if UntamedDB.framePos then UntamedDB.framePos.UntamedRunTracker, UntamedDB.framePos.UntamedQuestShare = nil, nil end
   ns.db, ns.cdb = UntamedDB, UntamedCharDB
 end
 
@@ -661,8 +666,6 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.HUDCommand then ns.HUDCommand(msg:match("^hud%s*(.*)$")) end
   elseif msg == "range" or msg:match("^range ") then
     if ns.RangeCommand then ns.RangeCommand(msg:match("^range%s*(.*)$")) end
-  elseif msg == "runs" or msg:match("^runs ") then
-    if ns.RunsCommand then ns.RunsCommand(msg:match("^runs%s*(.*)$")) end
   elseif msg == "move" or msg:match("^move ") then
     if ns.MoveCommand then ns.MoveCommand(msg:match("^move%s*(.*)$")) end
   elseif msg == "gearcheck" then

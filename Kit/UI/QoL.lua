@@ -481,13 +481,6 @@ local function createQoLPanel(parent)
     local r = check(g, N"Resize Blizzard windows", N"Hold Ctrl and drag a window with the right mouse button to change its size.", N"Hold Ctrl and the right mouse button on a window like the character or quest log window and drag: right or down makes it larger, left or up smaller (50 - 150 %). The size shows at the cursor and is remembered.", "resizeWindows")
     button(r, N"Reset", 60, N"Resized Blizzard windows go back to their normal size.", function() Q.ResetWindowSizes() end)
   end
-  -- the dungeon tracker (6.2.14): here with the other windows of OneForAll, not under World Map (user 23.11.)
-  g = group(c, N"Dungeons & Raids")
-  do
-    local r = check(g, N"Dungeon tracker", N"A small window in dungeons and raids: time, bosses, XP, quests.", N"Shows the run as a list of its bosses: the next boss on top with a gold bar, the bosses killed folded into one line (with their kill times when unfolded), the rest under \"N more\"; a green triangle when a boss drops an upgrade for you, a star for your wishlist, \"!\" when a quest in your log needs it. The first line counts the bosses killed (3 / 8 defeated), the head holds map, quests and settings; below the time (with your best time), the mobs' XP and the gold. Left-click a boss: target it (a rare also gets a skull) and pick a raid mark in the dropdown, Shift-click: Untamed on that boss, right-click: its loot (both close by themselves after 5 s). Drag to move, the corner to resize, /ofa tracker hides or shows it. Every run is kept in Dungeons & Raids > History, also with the tracker off.", "runTracker")
-    -- test button: the same as /ofa tracker test (user 23.11.)
-    button(r, N"Test", 60, N"Shows a test tracker with made-up values; each click shows the next of five dungeons, after the fifth it closes.", function() if FLT.RunTracker then FLT.RunTracker.Test() end end)
-  end
   g = group(c, N"Minimap")
   do -- size of the logo button (6.2.11, user 17.11.): the minimap button and the collector button
     local r = row(g, N"Button size", N"How large the minimap button bag's button is.", nil, 24)

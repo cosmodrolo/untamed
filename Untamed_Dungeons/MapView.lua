@@ -50,7 +50,7 @@ function D.NamesForInstance(id)
   table.sort(list)
   return list
 end
--- for the dungeon tracker (World/RunTracker.lua in Untamed): the wings of an instance with their bosses in order
+-- the wings of an instance with their bosses in order (the dungeon tracker that used it was removed in 2.71.0)
 -- { { wing = name, bosses = { names } } }
 function ns.DungeonWings(id)
   local out = {}

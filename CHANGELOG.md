@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.71.0
+- Removed: the dungeon tracker (the window in dungeons, World > Dungeon runs, `/ut runs`) and the dungeon quest share window. Dungeon Journal does both, with controller support. Their saved runs and settings are cleared once. The dungeon map stays.
+- Removed: the leftover "Dungeons & Raids" switch on the Quality of Life page (it belonged to OneForAll's own tracker, which Untamed never had).
+
 ## v2.70.1
 - Following RestedXP: when its step has no spot to point at ("Travel to Winterspring", "Kill Shardtooth Bears and Frostsabers"), the arrow now heads for the nearest of the creatures the step names (on the step's zone first), or else the middle of the zone it sends you to, and plans the trip there (flights, boats). It only looks at later steps when the current one gives nothing at all. Before, it skipped straight to the next step with a spot, which could be back in the city you were standing in.
 
