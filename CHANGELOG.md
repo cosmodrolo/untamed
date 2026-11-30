@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.68.1
+- Dungeon tracker, a new look like OneForAll's and Dungeon Journal's: the dungeon's loading screen picture behind it, and a round portrait for each boss in order (rare ones smaller, in their own row). A dead boss gets a tick and the time it died; a live one a green arrow when it drops an upgrade for you, a star for your wishlist, "!" when a quest needs it.
+- Hover a boss: when it died against your best run, the exact items that are upgrades for you (how much better than what you wear, and the slot), your wishlist items, the quest, and the rest of what it drops.
+- The bosses, their portraits and loot come from OneForAll's dungeon data (made by tools/port_ofa_dungeons.py), checked against WoW Forever, so the new Forever dungeons (Alcaz Prison too) and rare bosses are there.
+- Lower and Upper Blackrock Spire: told apart from the start (the small dungeon map's wing, or the first creature you fight), not only after the first boss.
+- Loaded mid-run (a /reload, an update): the clock starts from when you entered (the damage meter's record) instead of from the reload.
+
 ## v2.68.0
 - New: the dungeon tracker, Untamed's own (the idea follows OneForAll's). In a dungeon or raid a small window shows:
   - the run's clock, your best time there, and how far ahead or behind your best run you are at the last boss;

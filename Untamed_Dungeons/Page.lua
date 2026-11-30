@@ -159,6 +159,8 @@ function D.MiniToggle(show, quiet)
   mini.view:Locate()
 end
 ns.DungeonMiniToggle = function(show) D.MiniToggle(show) end
+-- the wing the small dungeon map shows (it follows you between Lower and Upper Blackrock Spire): for the tracker
+function ns.DungeonWingNow() return mini and mini:IsShown() and mini.view.name or nil end
 
 -- entering a dungeon with a map opens the small window (unless turned off); leaving closes it (called by Untamed
 -- on every loading screen, UI/Modules.lua)

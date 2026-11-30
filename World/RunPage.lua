@@ -32,10 +32,11 @@ local function Show(run)
   local out = {}
   out[#out + 1] = GOLD .. L["Bosses"] .. "|r"
   local shown = {}
-  for i, b in ipairs(RT.Bosses(run)) do
+  for i, rec in ipairs(RT.Bosses(run)) do
+    local b = rec[1]
     local t = run.kills[b]
     local d = t and best and best.splits and best.splits[b] and (t - best.splits[b])
-    out[#out + 1] = string.format("  %s%d|r  %s%s|r  %s%s", MUTED, i, t and WHITE or MUTED, b, t and RT.Clock(t) or (MUTED .. L["not killed"] .. "|r"),
+    out[#out + 1] = string.format("  %s%d|r  %s%s|r%s  %s%s", MUTED, i, t and WHITE or MUTED, b, rec[4] and (MUTED .. " (" .. L["rare"] .. ")|r") or "", t and RT.Clock(t) or (MUTED .. L["not killed"] .. "|r"),
       d and ("  " .. (d <= 0 and GREEN .. "-" or RED .. "+") .. RT.Clock(math.abs(d)) .. "|r") or "")
     shown[b] = true
   end
@@ -89,7 +90,8 @@ local function Refresh()
     if filter == "all" or filter == k then
       local key = "r" .. i
       sel[key] = r
-      local total = #RT.Bosses(r)
+      local total = 0
+      for _, rec in ipairs(RT.Bosses(r)) do if not rec[4] then total = total + 1 end end
       local killed = 0
       for _ in pairs(r.kills) do killed = killed + 1 end
       rows[#rows + 1] = { 0, "Interface\\Icons\\INV_Misc_Key_03", (r.open and GOLD or WHITE) .. k .. "|r " .. MUTED .. date("%b %d", r.t0) .. "|r",

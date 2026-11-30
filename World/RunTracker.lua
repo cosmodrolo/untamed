@@ -55,42 +55,72 @@ local function Inside()
 end
 RT.Inside = Inside
 
--- the bosses of a run: from the dungeon maps, by wing (Lower and Upper Blackrock Spire share one instance)
-local function Wings(id)
-  if ns.LoadModule then ns.LoadModule("Untamed_Dungeons") end
-  local w = ns.DungeonWings and ns.DungeonWings(id) or {}
-  return w
-end
-
-local function Bosses(run)
-  if run.wing then
-    for _, w in ipairs(Wings(run.map)) do if w.wing == run.wing then return w.bosses end end
+-- The dungeon (or wing) a run is in: Data/RunDungeons.lua by the instance's ID or name. Lower and Upper Blackrock
+-- Spire (and Dire Maul, Scarlet Monastery) share one instance: the wing is known from the first boss that dies, the
+-- creatures you target or see (ns.RunWings), or the small dungeon map's wing.
+local function Norm(s) return (type(s) == "string" and s:lower():gsub("[^%w]", "")) or "" end
+local function Candidates(run)
+  local out = {}
+  for name, d in pairs(ns.RunDungeons or {}) do
+    if (run.map and d.map == run.map) or Norm(name) == Norm(run.name) then out[#out + 1] = { name = name, d = d } end
   end
-  local w = Wings(run.map)
-  if #w == 1 then run.wing = w[1].wing; return w[1].bosses end
-  local all = {}
-  for _, x in ipairs(w) do for _, b in ipairs(x.bosses) do all[#all + 1] = b end end
-  return all
+  table.sort(out, function(a, b) return a.name < b.name end)
+  return out
+end
+local function Dungeon(run)
+  local c = Candidates(run)
+  if run.wing then for _, x in ipairs(c) do if x.name == run.wing then return x.d, x.name end end end
+  if #c == 1 then return c[1].d, c[1].name end
+  -- the small dungeon map knows the wing you're standing in
+  local now = ns.DungeonWingNow and ns.DungeonWingNow()
+  if now then for _, x in ipairs(c) do if Norm(x.name) == Norm(now) then return x.d, x.name, true end end end
+end
+RT.Dungeon = Dungeon
+
+-- the bosses in order: { name, npc, display, rare, loot } (rare and optional ones after the others)
+local function Bosses(run)
+  local d = Dungeon(run)
+  if d then
+    local list = {}
+    for _, b in ipairs(d.bosses) do if not b[4] then list[#list + 1] = b end end
+    for _, b in ipairs(d.bosses) do if b[4] then list[#list + 1] = b end end
+    return list
+  end
+  -- not in the list: the dungeon map's bosses by name
+  if ns.LoadModule then ns.LoadModule("Untamed_Dungeons") end
+  local out = {}
+  for _, w in ipairs(ns.DungeonWings and ns.DungeonWings(run.map) or {}) do
+    if not run.wing or run.wing == w.wing then for _, n in ipairs(w.bosses) do out[#out + 1] = { n, 0, 0, false, loot = {} } end end
+  end
+  return out
 end
 RT.Bosses = Bosses
 
-local function Norm(s) return (type(s) == "string" and s:lower():gsub("[^%w]", "")) or "" end
 local function MatchBoss(run, name)
   local n = Norm(name)
   if n == "" then return nil end
   local function find(list)
     for _, b in ipairs(list) do
-      local m = Norm(b)
-      if m == n or (#n >= 5 and m:find(n, 1, true)) or (#m >= 5 and n:find(m, 1, true)) then return b end
+      local m = Norm(b[1])
+      if m == n or (#n >= 5 and m:find(n, 1, true)) or (#m >= 5 and n:find(m, 1, true)) then return b[1] end
     end
   end
-  local hit = find(Bosses(run))
-  if hit then return hit end
-  -- a wing you haven't been placed in yet: the first boss names it
-  for _, w in ipairs(Wings(run.map)) do
-    local b = find(w.bosses)
-    if b then run.wing = w.wing; return b end
+  if run.wing or #Candidates(run) <= 1 then
+    local hit = find(Bosses(run))
+    if hit then return hit end
   end
+  -- a wing you haven't been placed in yet: the first boss names it
+  for _, x in ipairs(Candidates(run)) do
+    local b = find(x.d.bosses)
+    if b then run.wing = x.name; return b end
+  end
+end
+-- a creature you see tells the wing (shared instances only)
+function RT.SeeNPC(run, npc)
+  local w = ns.RunWings and run.map and ns.RunWings[run.map]
+  local key = w and npc and w[npc]
+  if not key or run.wing then return end
+  for name, d in pairs(ns.RunDungeons or {}) do if d.key == key then run.wing = name; if RT.Paint then RT.Paint() end return end end
 end
 
 RT.current = nil
@@ -107,6 +137,11 @@ local function Open(name, id, kind, diff)
   if last and last.open then last.open = nil end
   local run = { name = name, map = id, kind = kind, diff = diff, t0 = Now(), last = Now(), open = true,
     kills = {}, order = {}, mobs = 0, xp = 0, gold = 0, rep = {}, deaths = 0, loot = {}, level = UnitLevel and UnitLevel("player") }
+  -- Untamed loaded mid-run (a /reload, or a newer version): the damage meter's dungeon run knows when you came in
+  if not RT.placedOnce then
+    local m = ns.cdb.meter and ns.cdb.meter.dungeon
+    if m and m.map == id and m.at and Now() - m.at < 4 * 3600 then run.t0 = m.at else run.late = true end
+  end
   table.insert(s.runs, 1, run)
   while #s.runs > MAX_RUNS do table.remove(s.runs) end
   table.insert(Account(), Now())
@@ -139,7 +174,7 @@ local function Kill(run, boss)
   run.last = Now()
   local list = Bosses(run)
   local left = 0
-  for _, b in ipairs(list) do if not run.kills[b] then left = left + 1 end end
+  for _, b in ipairs(list) do if not b[4] and not run.kills[b[1]] then left = left + 1 end end
   if #list > 0 and left == 0 then Finish(run) end
   if RT.Paint then RT.Paint() end
   return true
@@ -159,7 +194,8 @@ local lootPat, lootPat2, xpPat, repPat, resetPat
 local lastMoney
 
 local ev = CreateFrame("Frame")
-local INNER = { "ENCOUNTER_END", "BOSS_KILL", "PARTY_KILL", "UNIT_DIED", "PLAYER_DEAD", "PLAYER_MONEY", "CHAT_MSG_LOOT",
+local INNER = { "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED",
+  "ENCOUNTER_END", "BOSS_KILL", "PARTY_KILL", "UNIT_DIED", "PLAYER_DEAD", "PLAYER_MONEY", "CHAT_MSG_LOOT",
   "CHAT_MSG_COMBAT_XP_GAIN", "CHAT_MSG_COMBAT_FACTION_CHANGE", "QUEST_LOG_UPDATE", "PLAYER_EQUIPMENT_CHANGED" }
 local function Listen(on)
   for _, e in ipairs(INNER) do
@@ -180,6 +216,7 @@ local function Place()
     RT.current = nil
     Listen(false)
   end
+  RT.placedOnce = true
   if RT.Paint then RT.Paint() end
 end
 RT.Place = Place
@@ -187,7 +224,14 @@ RT.Place = Place
 ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
   local run = RT.current
   if not run then return end
-  if event == "ENCOUNTER_END" then
+  if event == "PLAYER_TARGET_CHANGED" or event == "UPDATE_MOUSEOVER_UNIT" or event == "NAME_PLATE_UNIT_ADDED" then
+    if run.wing then return end
+    local unit = event == "PLAYER_TARGET_CHANGED" and "target" or event == "UPDATE_MOUSEOVER_UNIT" and "mouseover" or a1
+    local ok, guid = pcall(UnitGUID, unit)
+    local npc = ok and GUIDParts(guid)
+    if npc then RT.SeeNPC(run, npc) end
+    return
+  elseif event == "ENCOUNTER_END" then
     if Plain(a5) ~= 1 then return end
     local boss = MatchBoss(run, Plain(a2))
     if not Kill(run, boss or Plain(a2)) then return end
@@ -204,7 +248,10 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
       if not run then return end
     end
     if copy and not run.copy then run.copy = copy end
-    local name = npc and ns.SearchDB and ns.SearchDB() and ns.SearchDB().N[npc] and ns.SearchDB().N[npc][1]
+    if npc then RT.SeeNPC(run, npc) end
+    local name
+    for _, b in ipairs(npc and Bosses(run) or {}) do if b[2] == npc then name = b[1] end end
+    name = name or (npc and ns.SearchDB and ns.SearchDB() and ns.SearchDB().N[npc] and ns.SearchDB().N[npc][1])
     local boss = name and MatchBoss(run, name)
     if boss then Kill(run, boss)
     elseif event == "PARTY_KILL" then run.mobs = run.mobs + 1; run.last = Now(); if RT.Paint then RT.Paint() end end
@@ -280,31 +327,25 @@ function RT.Elapsed(run) return ((run.t1 or (run.open and RT.current == run and 
 ---------------------------------------------------------------------------
 -- per boss: an upgrade for you, a wishlist item, a quest in your log that needs it
 ---------------------------------------------------------------------------
-local function DungeonKey(run) return run.name end
-local bossLoot = {}
-function RT.BossMarks(run, boss)
-  local key = DungeonKey(run) .. "@" .. boss
-  local m = bossLoot[key]
-  if not m then
-    m = { up = false, wish = false }
-    local info = ns.DungeonInfo and ns.DungeonInfo(run.name)
-    local db = ns.SearchDB and ns.SearchDB()
-    if info and db then
-      local want = Norm(boss)
-      for npc, items in pairs(info.bosses or {}) do
-        local n = db.N[npc] and db.N[npc][1]
-        if n and Norm(n) == want then
-          for _, id in ipairs(items) do
-            local g = ns.GearItems and ns.GearItems[id]
-            if g and ns.GearWornScore and g[3] > (ns.GearWornScore(g[1]) or 0) then m.up = m.up or id end
-            if ns.OnWishlist and ns.OnWishlist(id) then m.wish = m.wish or id end
-          end
-        end
-      end
-    end
-    bossLoot[key] = m
+-- the items a boss drops that are upgrades for you ({ id, gain }, best first) or on your wishlist
+local function Gain(id)
+  local g = ns.GearItems and ns.GearItems[id]
+  if not (g and ns.GearWornScore) then return nil end
+  local worn = ns.GearWornScore(g[1]) or 0
+  if g[3] > worn then return g[3] - worn, g[1] end
+end
+function RT.BossLoot(boss)
+  local up, wish = {}, {}
+  for _, id in ipairs(boss.loot or {}) do
+    local gain, slot = Gain(id)
+    if gain then up[#up + 1] = { id = id, gain = gain, slot = slot } end
+    if ns.OnWishlist and ns.OnWishlist(id) then wish[#wish + 1] = id end
   end
-  -- a quest in your log whose goal names the boss
+  table.sort(up, function(a, b) return a.gain > b.gain end)
+  return up, wish
+end
+-- a quest in your log whose goal names the boss
+function RT.BossQuest(name)
   if not RT.questsAt then
     RT.questsAt, RT.questText = GetTime(), {}
     local n = C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetNumQuestLogEntries() or 0
@@ -318,9 +359,7 @@ function RT.BossMarks(run, boss)
       end
     end
   end
-  local want = Norm(boss)
-  local quest
-  for _, q in ipairs(RT.questText or {}) do if #want >= 4 and q[1]:find(want, 1, true) then quest = q[2] break end end
-  return m.up, m.wish, quest
+  local want = Norm(name)
+  for _, q in ipairs(RT.questText or {}) do if #want >= 4 and q[1]:find(want, 1, true) then return q[2] end end
 end
-ns.On("REFRESH", function() wipe(bossLoot) end)
+
