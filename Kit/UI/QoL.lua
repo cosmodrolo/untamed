@@ -481,26 +481,8 @@ local function createQoLPanel(parent)
     button(r, N"Test", 60, N"Shows a test tracker with made-up values; each click shows the next of five dungeons, after the fifth it closes.", function() if FLT.RunTracker then FLT.RunTracker.Test() end end)
   end
   g = group(c, N"Minimap")
-  do -- the logo colours as small logos to click (like the welcome setup; user 31.10.: no drop-down)
-    local r = row(g, N"Logo color", N"The color of the OneForAll minimap button.", N"Also the button of the minimap button collector.")
-    local marks = {}
-    for i = #Q.LOGO_COLORS, 1, -1 do
-      local o = Q.LOGO_COLORS[i]
-      local b = CreateFrame("Button", nil, r); b:SetSize(26, 26); place(r, b, 8)
-      local t = b:CreateTexture(nil, "ARTWORK"); t:SetAllPoints(); t:SetTexture(UI.ASSET_ROOT .. "logo_round_" .. (o.key == "bronze" and "teal" or o.key))
-      if FLT.TintLogo then FLT.TintLogo(t, o.key) end
-      local sel = b:CreateTexture(nil, "OVERLAY"); sel:SetPoint("TOPLEFT", -4, 4); sel:SetPoint("BOTTOMRIGHT", 4, -4)
-      sel:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"); sel:SetBlendMode("ADD")
-      b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
-      b:SetScript("OnClick", function() Q.Set("logoColor", o.key); for k, m in pairs(marks) do m:SetShown(k == o.key) end end)
-      b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(L[o.label]); GameTooltip:Show() end)
-      b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-      marks[o.key] = sel
-    end
-    refreshers[#refreshers + 1] = function() local cur = Q.Get("logoColor") for k, m in pairs(marks) do m:SetShown(k == cur) end end
-  end
   do -- size of the logo button (6.2.11, user 17.11.): the minimap button and the collector button
-    local r = row(g, N"Logo size", N"How large the OneForAll minimap button is.", N"Also the button of the minimap button collector.", 24)
+    local r = row(g, N"Button size", N"How large the minimap button bag's button is.", nil, 24)
     local val = FLT.NewFS(r, nil, "OVERLAY", "GameFontHighlight"); val:SetTextColor(FLT.TextC(1, 0.82, 0.2))
     val:SetWidth(40); val:SetJustifyH("RIGHT"); place(r, val, 10)
     local sl = UI.Slider(r, 130, 60, 150, 5, function(v)
@@ -508,7 +490,7 @@ local function createQoLPanel(parent)
       if Q.Get("logoSize") ~= v then Q.Set("logoSize", v) end
     end)
     place(r, sl, 10)
-    hint(sl, N"Logo size", N"60 - 150 %. Mouse wheel or drag.")
+    hint(sl, N"Button size", N"60 - 150 %. Mouse wheel or drag.")
     if newTag(r, r.label, "logoSize", -4) then g.cat.new = true end
     refreshers[#refreshers + 1] = function() local v = Q.Get("logoSize") or 100; sl:SetValue(v); val:SetText(v .. " %") end
   end

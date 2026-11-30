@@ -238,5 +238,44 @@ for want in ("start: To the boat (Auberdine) | then Take the boat to Menethil Ha
     if want not in res:
         bad += 1
         print("   <-- expected:", want)
+# a place no path reaches (Archmage Xylem's cliff in Azshara, from Gadgetzan): the trip gets you to the nearest
+# flight point, and the failed walking search is not run over and over while you stand still
+lua.execute(r"""
+function NOWAY()
+  local ns, out = UntamedNS, {}
+  local R = ns.Routes
+  local finds = 0
+  local Find = NS.Path.Find
+  NS.Path.Find = function(...) finds = finds + 1; return Find(...) end
+  POS[1], POS[2], POS[3] = -7180, -3785, 1
+  ONTAXI = false
+  R.Start({ cont = 1, east = 4757.7, north = 3982.4, label = "Archmage Xylem" })
+  for i = 1, 6000 do FRAME(0.02) if R.Active().legs then break end end
+  local r = R.Active()
+  local steps = R.Steps()
+  out[#out + 1] = "steps: " .. (steps and table.concat(steps, "; ") or "none")
+  local g = R.Guide()
+  out[#out + 1] = "guide: " .. tostring(g and g.line)
+  -- carried to the flight point: the trip is over, the rest is straight
+  local last = r.legs and r.legs[#r.legs]
+  if last then POS[1], POS[2], POS[3] = last.to.x, last.to.y, last.to.map end
+  ONTAXI = true; FRAME(0.1); FRAME(0.1); ONTAXI = false
+  for i = 1, 3000 do FRAME(0.02) if not r.legs and not r.job and r.fail then break end end
+  local st, why = R.Status()
+  out[#out + 1] = "at the flight point: legs " .. tostring(r.legs ~= nil) .. ", status " .. tostring(st) .. " " .. tostring(why)
+  local before = finds
+  for i = 1, 600 do FRAME(0.1) end        -- a minute standing there
+  out[#out + 1] = "searches in a minute standing still: " .. (finds - before)
+  NS.Path.Find = Find
+  R.Stop()
+  return table.concat(out, "\n")
+end
+""")
+res = G.NOWAY()
+print(res)
+for want in ("Fly to Talrendis Point", "Then straight on", "status none no way there on foot", "searches in a minute standing still: 0"):
+    if want not in res:
+        bad += 1
+        print("   <-- expected:", want)
 print("FAIL" if bad else "PASS")
 sys.exit(1 if bad else 0)

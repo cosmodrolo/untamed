@@ -9,9 +9,11 @@
 --    when the text is shown (tools/locale/extract.py warns about L[ at the start of a line).
 local ADDON, FLT = ...; FLT = FLT.Kit; if not FLT then return end
 local active -- the table of the language in use, or nil (English)
+-- Untamed: the window's own texts still say "OneForAll" in many places (it came from there); shown, it is Untamed.
 FLT.L = setmetatable({}, { __index = function(_, k)
-  local v = active and active[k]
-  return v or k
+  local v = (active and active[k]) or k
+  if type(v) == "string" and v:find("OneForAll", 1, true) then v = v:gsub("OneForAll", "Untamed") end
+  return v
 end })
 FLT.LOCALES = FLT.LOCALES or {} -- [code] = function returning the table, put there by the language files
 

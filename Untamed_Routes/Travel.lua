@@ -180,6 +180,23 @@ function Travel.Plan(from, to, done)
   if #batches == 0 then C_Timer.After(0, function() Consider(true) end) end
 end
 
+-- When there's no way all the way to a spot: the flight point of yours nearest to it (within 5000 yards), to travel
+-- to instead. nil when there's none, or when you're already about as near as that.
+function Travel.NearPlace(to, from)
+  local known = Travel.Known()
+  local faction = UnitFactionGroup and UnitFactionGroup("player") or nil
+  local best, bestD
+  for id, node in pairs(R.TaxiNodes) do
+    if node.map == to.map and known[id] and not node.class and (not node.faction or node.faction == faction) then
+      local d = math.sqrt((node.x - to.x) ^ 2 + (node.y - to.y) ^ 2)
+      if d < 5000 and (not bestD or d < bestD) then best, bestD = { map = node.map, x = node.x, y = node.y, z = node.z, id = id }, d end
+    end
+  end
+  if not best then return nil end
+  if from.map == to.map and math.sqrt((from.x - to.x) ^ 2 + (from.y - to.y) ^ 2) < bestD + 600 then return nil end
+  return best
+end
+
 ---------------------------------------------------------------------------
 -- Words
 ---------------------------------------------------------------------------

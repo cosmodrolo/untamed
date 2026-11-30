@@ -56,19 +56,17 @@ local function updateDragging(self)
 end
 
 -- the logo in the chosen color: "round" (minimap button) or "card" (collector button)
-local LOGO_COLORS = { red = true, blue = true, green = true, teal = true, violet = true, black = true } -- black: 6.2.11, user 17.11.
 -- "bronze" (header test, user 31.10.): the logo of the window header - the turquoise file without colour, tinted
 -- bronze-gold (FLT.TintLogo on every texture that shows it)
+-- Untamed (2.55.1): these buttons wear Untamed's own mark, not OneForAll's "1" (its logo art and the logo color
+-- setting are gone): the round minimap icon, and the shield for the button bag.
 function FLT.LogoTexture(kind)
-  local c = FLT.QoL and FLT.QoL.Get and FLT.QoL.Get("logoColor")
-  if not LOGO_COLORS[c] then c = "teal" end
-  return "Interface\\AddOns\\Untamed\\Kit\\Assets\\logo_" .. kind .. "_" .. c
+  return kind == "round" and "Interface\\AddOns\\Untamed\\Media\\MinimapIcon" or "Interface\\AddOns\\Untamed\\Media\\Icon"
 end
-function FLT.TintLogo(tex, color)
+function FLT.TintLogo(tex)
   if not tex then return tex end
-  local bronze = (color or (FLT.QoL and FLT.QoL.Get and FLT.QoL.Get("logoColor"))) == "bronze"
-  if tex.SetDesaturated then tex:SetDesaturated(bronze) end
-  if bronze then tex:SetVertexColor(1, 0.80, 0.45) else tex:SetVertexColor(1, 1, 1) end
+  if tex.SetDesaturated then tex:SetDesaturated(false) end
+  tex:SetVertexColor(1, 1, 1)
   return tex
 end
 function FLT.ApplyLogoColor()
@@ -91,7 +89,7 @@ function FLT.ApplyLogoSize()
   if s < 0.6 or s > 1.5 then s = 1 end
   if button then button:SetSize(31 * s, 31 * s); button.icon:SetSize(25 * s, 25 * s); button.hl:SetSize(31 * s, 31 * s) end
   local c = FLT.collectorIcon and FLT.collectorIcon:GetParent()
-  if c then c:SetSize(34 * s, 42 * s) end
+  if c then c:SetSize(36 * s, 36 * s) end
 end
 
 function FLT:CreateMinimapButton()

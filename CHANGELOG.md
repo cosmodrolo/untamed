@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.55.1
+- Fixed: several things added since 2.52 were shipped but never loaded, because the list of files the game loads (the TOC) on your computers had stopped being updated. Now loading for the first time: the Loot roll window page under the gear (and /rm), the profession recorder (so the Professions page works: open each profession once to fill it), the 47 beasts new in WoW Forever (Ta'shkal among them), the flight point recorder for routes, and the one-time takeover of the old Roll Mover and Forever Vista settings.
+- Routes: a place no path reaches (a cliff top, an island, somewhere past a teleporter) no longer sits on "finding a way ..." forever. The search is run once, not over and over, and the trip takes you to your flight point nearest to it, with the arrow pointing straight for the last stretch.
+- The minimap button bag wears Untamed's shield, not OneForAll's "1"; the logo color setting is gone with that art. Where the window's own texts said OneForAll, they say Untamed.
+- For us: `tools/ship.sh` copies a release into the shipping repo the same way every time and proves the copy (every file equal, every TOC entry present).
+
 ## v2.55.0
 - Routes now work out how to travel, not only where to walk. When a flight path, a boat, a zeppelin, the Deeprun Tram, a lift or a city portal gets you there sooner, or there's a sea in between, the route takes it: Auberdine to Ironforge is the boat to Menethil Harbor and a flight; Darnassus to Stormwind is the portal, a flight, the boat. The arrow leads you one leg at a time ("To the boat (Auberdine)", "Take the boat to Menethil Harbor", "To the flight master", "Fly to Ironforge"), with the next leg and the time left under it, and the walking parts still follow the real ground on your minimap and map. Targets on another continent now get a route instead of "travel to that continent first".
 - The steps are listed in chat once when a route uses a ride, and on the arrow's tooltip. `/ut route` shows them any time, `/ut route again` works the trip out again from where you stand, `/ut route on` and `off` switch routes.
