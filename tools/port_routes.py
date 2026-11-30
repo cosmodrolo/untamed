@@ -3,10 +3,14 @@
     python3 tools/port_routes.py "<...>/Interface/AddOns/ShortestPathForever"
 
 Copies the walking path finder (Routing/PathCeiling, PathGrid, Path, PathJobs), the baked terrain (Nav/*.lua) and
-the road data (Data/RoadCells, RoadEdges) into Untamed_Routes/, unchanged except for one thing: the global the
-terrain lives in is renamed (ShortestPathForeverPathData -> UntamedRoutesNavData), so Untamed's copy and an installed
-Shortest Path Forever never share or overwrite each other's data. Writes Untamed_Routes/Files.txt (the TOC's file
-list) and SOURCE.txt (the version taken). Nothing of its windows, tracker, settings or journeys is taken.
+the road data (Data/RoadCells, RoadEdges) into Untamed_Routes/, and (since Untamed 2.55) the trip planner
+(Routing/Planner, Savings, PlanBounds, Transport/Model) with the travel data it plans over (Data/Routes: boats and
+zeppelins, Transports: lifts and the tram, Taxi: flight points and paths, Portals, Walks: walks between those places
+searched ahead of time). All unchanged except for one thing: the global the terrain lives in is renamed
+(ShortestPathForeverPathData -> UntamedRoutesNavData), so Untamed's copy and an installed Shortest Path Forever never
+share or overwrite each other's data. Writes Untamed_Routes/Files.txt (the TOC's file list) and SOURCE.txt (the
+version taken). Nothing of its windows, tracker, settings, timetable watching or journeys is taken: what feeds the
+planner and follows its legs is Untamed's own (Travel.lua, Routes.lua).
 """
 import os, re, shutil, sys
 
@@ -35,10 +39,12 @@ nav = re.findall(r'<Script file="([^"]+)"', open(os.path.join(src, "Nav", "Nav.x
 for name in nav:
     port(os.path.join("Nav", name), os.path.join("Nav", name))
     files.append("Nav\\" + name)
-for name in ("RoadCells.lua", "RoadEdges.lua"):
+for name in ("RoadCells.lua", "RoadEdges.lua", "Routes.lua", "Transports.lua", "Taxi.lua", "Portals.lua", "Walks.lua"):
     port(os.path.join("Data", name), os.path.join("Data", name))
     files.append("Data\\" + name)
-for name in ("PathCeiling.lua", "PathGrid.lua", "Path.lua", "PathJobs.lua"):
+port(os.path.join("Transport", "Model.lua"), os.path.join("Engine", "Model.lua"))
+files.append("Engine\\Model.lua")
+for name in ("Savings.lua", "PlanBounds.lua", "Planner.lua", "PathCeiling.lua", "PathGrid.lua", "Path.lua", "PathJobs.lua"):
     port(os.path.join("Routing", name), os.path.join("Engine", name))
     files.append("Engine\\" + name)
 

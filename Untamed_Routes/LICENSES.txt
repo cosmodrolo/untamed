@@ -1,7 +1,10 @@
 Untamed Routes is free software under the GNU General Public License, version 3 or (at your option) any later
 version (the full text is in Untamed's LICENSE file).
 
-It carries the walking path finder and the baked terrain and road data of Shortest Path Forever by cjber
-(https://github.com/cjber/shortest-path-forever, GPL-3.0-or-later): the folders Engine/, Nav/ and Data/, unchanged
-except for the name of one global (see SOURCE.txt and tools/port_routes.py in Untamed's repository).
+It carries parts of Shortest Path Forever by cjber (https://github.com/cjber/shortest-path-forever,
+GPL-3.0-or-later): the walking path finder and the trip planner (Engine/), the baked terrain (Nav/) and the road
+and travel data (Data/: roads, boats and zeppelins, lifts and the tram, flight points and paths with their times,
+city portals, and walks between those places searched ahead of time). All unchanged except for the name of one
+global (see SOURCE.txt and tools/port_routes.py in Untamed's repository). The flight times in Data/Taxi.lua come
+from InFlight (MIT; its license is at the top of that file).
 THIRD_PARTY_SPF.md is Shortest Path Forever's own list of the sources behind that code and data.

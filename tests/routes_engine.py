@@ -1,4 +1,5 @@
-"""Offline check of Untamed_Routes' path finder: loads the engine and terrain in Lua 5.1 and walks a few routes.
+"""Offline check of Untamed_Routes: loads the engine, terrain, trip planner and travel data in Lua 5.1, walks a few
+routes, plans a few trips (flights, boats, portals) and follows one leg by leg.
     python3 tests/routes_engine.py            (needs: pip install lupa)
 """
 import base64, os, sys, time, zlib
@@ -45,6 +46,11 @@ MOCK = r"""
 NOW, POS, LINES = 0, { -10628.9, 1036.7, 0 }, {}
 function GetTime() return NOW end
 function UnitPosition() return POS[1], POS[2], 0, POS[3] end
+ONTAXI, CHAT = false, {}
+function UnitOnTaxi() return ONTAXI end
+function UnitFactionGroup() return "Alliance" end
+function UnitClass() return "Hunter", "HUNTER" end
+function GetUnitSpeed() return 0, 7, 7, 4.7 end
 function GetPlayerFacing() return 0 end
 function GetCVar() return "0" end
 function IsIndoors() return false end
@@ -68,8 +74,10 @@ end
 FRAMES = {}
 function CreateFrame(kind) local f = Obj("frame"); FRAMES[#FRAMES + 1] = f; return f end
 Minimap = Obj("frame")
-UntamedNS = { L = setmetatable({}, { __index = function(_, k) return k end }), db = {}, IsSecret = function() return false end,
-  PlayerWorld = function() return nil end, Pins_Refresh = function() REFRESHED = (REFRESHED or 0) + 1 end }
+UntamedNS = { L = setmetatable({}, { __index = function(_, k) return k end }), db = {}, cdb = {}, IsSecret = function() return false end,
+  PlayerWorld = function() return nil end, Pins_Refresh = function() REFRESHED = (REFRESHED or 0) + 1 end,
+  Print = function(msg) CHAT[#CHAT + 1] = msg end,
+  FormatDistance = function(d) if d < 1000 then return string.format("%d yd", d) end return string.format("%.1fk yd", d / 1000) end }
 function FRAME(seconds)   -- one game frame: timers, then every frame's OnUpdate
   NOW = NOW + seconds
   PUMP(1)
@@ -78,8 +86,8 @@ end
 function SHOWN_LINES() local n = 0 for _, l in ipairs(LINES) do if l.shown then n = n + 1 end end return n end
 """
 t0 = time.time()
-for line in open(os.path.join(mod, "Files.txt")).read().split() + ["Routes.lua", "Draw.lua"]:
-    if line == "Routes.lua": lua.execute(MOCK)
+for line in open(os.path.join(mod, "Files.txt")).read().split() + ["Travel.lua", "Routes.lua", "Draw.lua"]:
+    if line == "Travel.lua": lua.execute(MOCK)
     path = os.path.join(mod, line.replace("\\", os.sep))
     G.LOAD(open(path, encoding="latin-1", newline="").read(), "@" + line)
 print("loaded in %.1fs" % (time.time() - t0))
@@ -117,6 +125,7 @@ lua.execute(r"""
 function FOLLOW()
   local ns, out = UntamedNS, {}
   local R = ns.Routes
+  ns.db.routeTravel = false     -- (on foot only here: a flight is quicker, and the trips have their own test below)
   R.Start({ cont = 0, east = 2231.4, north = -9429.1, label = "Lakeshire" })
   for i = 1, 400 do FRAME(0.02) if R.Status() == "ok" then break end end
   out[#out + 1] = "status " .. tostring(R.Status())
@@ -154,5 +163,80 @@ function FOLLOW()
 end
 """)
 print(G.FOLLOW())
+
+# trips: the planner over the travel data, with the walks measured on the real terrain
+lua.execute(r"""
+function PLAN(m1, x1, y1, m2, x2, y2, label)
+  local out
+  NS.Travel.Plan({ map = m1, x = x1, y = y1 }, { map = m2, x = x2, y = y2 }, function(plan, opts, why) out = { plan or false, opts, why } end)
+  local frames = 0
+  while not out and frames < 20000 do FRAME(0.011); frames = frames + 1 end
+  if not out then return "no answer", frames end
+  if not out[1] then return "no way: " .. tostring(out[3]), frames end
+  local lines = NS.Travel.Steps(out[1].legs, label)
+  lines = { unpack(lines) }
+  return NS.Travel.Clock(out[1].arrive - out[2].now) .. ": " .. table.concat(lines, "; "), frames
+end
+""")
+TRIPS = [
+    ("Auberdine -> Ironforge", (1, 6343, 561, 0, -4821.8, -1155.4), ["Take the boat to Menethil Harbor", "Fly to Ironforge"]),
+    ("Darnassus -> Stormwind", (1, 9947, 2600, 0, -8832.8, 478.6), ["Go through the Portal to Rut'theran Village", "Take the boat to"]),
+    ("Stormwind -> Lakeshire", (0, -8832.8, 478.6, 0, -9429.1, -2231.4), ["Fly to Lakeshire"]),
+    ("Menethil -> Feathermoon", (0, -3792, -783, 1, -4370, 3340), ["Take the boat to Theramore", "Fly to Feathermoon"]),
+    ("short hop in Elwynn", (0, -9464.0, 62.0, 0, -9300.0, 300.0), ["On foot to"]),
+]
+for name, args, want in TRIPS:
+    t = time.time()
+    res, frames = G.PLAN(*args, name.split(" -> ")[-1])
+    ok = all(w in res for w in want) and ("short" not in name or ";" not in res)
+    if not ok: bad += 1
+    print("%-26s %s  [%d frames, %.1fs]%s" % (name, res, frames, time.time() - t, "" if ok else "   <-- expected " + ", ".join(want)))
+
+# following a trip: Auberdine to Ironforge, moved along leg by leg
+lua.execute(r"""
+function TRIP()
+  local ns, out = UntamedNS, {}
+  local R = ns.Routes
+  local function say(what) local g = R.Guide(); out[#out + 1] = what .. ": " .. (g and (g.line .. (g.next and (" | then " .. g.next) or "") .. (g.east and " [arrow]" or "")) or "(no guide: the arrow leads to the end)") end
+  local function run(n) for i = 1, n do FRAME(0.05) end end
+  ns.db.routeTravel = nil
+  POS[1], POS[2], POS[3] = 6343, 561, 1
+  R.Start({ cont = 0, east = 1155.4, north = -4821.8, label = "Ironforge" })
+  for i = 1, 2000 do FRAME(0.02) if R.Active().legs then break end end
+  local r = R.Active()
+  if not r.legs then return "no trip planned" end
+  out[#out + 1] = #r.legs .. " legs, chat lines " .. #CHAT
+  run(40); say("start")
+  local e, n, left = R.Steer()
+  out[#out + 1] = "walking line to the boat: " .. tostring(left and math.floor(left)) .. " yd, " .. SHOWN_LINES() .. " minimap lines"
+  local function at(pt) POS[1], POS[2], POS[3] = pt.x, pt.y, pt.map end
+  at(r.legs[1].to); run(10); say("on the pier")
+  at(r.legs[2].to); run(10); say("off the boat in Menethil")
+  for i = 1, 400 do FRAME(0.05) if r.pts then break end end
+  out[#out + 1] = "walking line to the flight master: " .. tostring(r.pts and #r.pts) .. " points, leg " .. tostring(r.li)
+  at(r.legs[3].to); run(10); say("at the flight master")
+  ONTAXI = true; run(10); say("in the air")
+  at(r.legs[4].to); run(5); ONTAXI = false; run(10); say("landed")
+  out[#out + 1] = "leg " .. tostring(r.li) .. " of " .. tostring(r.legs and #r.legs) .. ", walking goal is the end: " .. tostring(r.goal.x == r.final.x and r.goal.y == r.final.y)
+  -- a flight that lands somewhere else: the trip is worked out again from there
+  POS[1], POS[2], POS[3] = 6343, 561, 1
+  R.Start({ cont = 0, east = 1155.4, north = -4821.8, label = "Ironforge" })
+  for i = 1, 2000 do FRAME(0.02) if R.Active().legs then break end end
+  r = R.Active()
+  POS[1], POS[2], POS[3] = -8832.8, 478.6, 0      -- carried to Stormwind instead
+  for i = 1, 3000 do FRAME(0.05) if r.legs and r.legs[1].from.map == 0 then break end end
+  say("carried to Stormwind")
+  R.Stop()
+  return table.concat(out, "\n")
+end
+""")
+res = G.TRIP()
+print(res)
+for want in ("start: To the boat (Auberdine) | then Take the boat to Menethil Harbor [arrow]", "on the pier: Take the boat to Menethil Harbor",
+             "off the boat in Menethil: To the flight master (Menethil Harbor)", "at the flight master: Fly to Ironforge",
+             "in the air: Flying to Ironforge", "landed: (no guide", "walking goal is the end: true", "carried to Stormwind: To the flight master (Stormwind)"):
+    if want not in res:
+        bad += 1
+        print("   <-- expected:", want)
 print("FAIL" if bad else "PASS")
 sys.exit(1 if bad else 0)

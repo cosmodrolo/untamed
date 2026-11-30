@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 
 -- On-screen navigation arrow. Drag to move, right-click to stop.
-local frame, arrow, title, dist
+local frame, arrow, title, dist, more
 local target   -- { mapID, x, y, label, npcId, cont, east, north, checked, arrivedAt, found }
 local ARRIVE = 25
 local CHECKED_RADIUS = 70   -- spawn points this close to a spot you reached count as checked
@@ -101,11 +101,26 @@ local function Create()
   dist = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   dist:SetPoint("TOP", title, "BOTTOM", 0, -2)
   dist:SetWidth(220)
+  -- on a trip (a flight, a boat ...): what comes after this leg, and how long it all takes
+  more = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  more:SetPoint("TOP", dist, "BOTTOM", 0, -2)
+  more:SetWidth(240)
 
   frame:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
     GameTooltip:AddLine(L["Untamed arrow"], 1, 0.82, 0)
     if target then GameTooltip:AddLine(target.label, 1, 1, 1, true) end
+    if ns.Routes and ns.Routes.Steps then
+      local okS, steps, at = pcall(ns.Routes.Steps)
+      if okS and steps and #steps > 0 then
+        GameTooltip:AddLine(" ")
+        for i, line in ipairs(steps) do
+          if i == at then GameTooltip:AddLine(i .. ". " .. line, 1, 0.82, 0, true)
+          else GameTooltip:AddLine(i .. ". " .. line, i < (at or 1) and 0.5 or 0.9, i < (at or 1) and 0.5 or 0.9, i < (at or 1) and 0.5 or 0.9, true) end
+        end
+        GameTooltip:AddLine(" ")
+      end
+    end
     if CanHop(target) then
       local _, left = NextSpot(target)
       GameTooltip:AddLine(string.format(L["%d spawn spots left to check"], left or 0), 1, 1, 1)
@@ -116,6 +131,50 @@ local function Create()
   end)
   frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+  -- turn the arrow towards a spot (east, north) from where you stand, colored by how far off you're heading
+  local function Point(se, sn, pe, pn)
+    local facing = GetPlayerFacing and GetPlayerFacing()
+    if facing and not ns.IsSecret(facing) and pe then
+      local bearing = math.atan2(-(se - pe), sn - pn)
+      local turn = bearing - facing
+      arrow:SetRotation(turn)
+      -- Green when you're heading at it, yellow off to the side, red when it's behind you.
+      local off = math.abs(((turn + math.pi) % (2 * math.pi)) - math.pi) / math.pi
+      if off < 0.5 then
+        arrow:SetVertexColor(0.35 + 1.3 * off, 0.95 - 0.2 * off, 0.35 - 0.3 * off)
+      else
+        local t = (off - 0.5) * 2
+        arrow:SetVertexColor(1, 0.85 - 0.55 * t, 0.2 + 0.05 * t)
+      end
+    else
+      arrow:SetVertexColor(0.35, 0.95, 0.35)
+    end
+  end
+  -- A trip's leg (Untamed_Routes): walk to the flight master, fly, take the boat ... g is what to do now.
+  local function ShowGuide(g, pe, pn)
+    arrow:Show()
+    -- (the trip knows where you stand even where the map can't say: the tram, a ship)
+    if g.pe then pe, pn = g.pe, g.pn end
+    if g.east and pe then
+      Point(g.east, g.north, pe, pn)
+    else
+      -- nothing to walk to: you're where the ride leaves from, or on it
+      arrow:SetRotation(0)
+      arrow:SetVertexColor(1, 0.82, 0)
+    end
+    local line = "|cff4de6ff" .. g.line .. "|r"
+    if g.left then line = line .. "  " .. ns.FormatDistance(g.left)
+    elseif g.dist then line = line .. "  " .. ns.FormatDistance(g.dist) end
+    dist:SetText(line)
+    local rest = g.wait or ""
+    if g.next then rest = rest .. (rest ~= "" and "\n" or "") .. L["Then"] .. ": " .. g.next end
+    if g.eta and g.eta > 0 then
+      local mins = math.max(1, math.floor(g.eta / 60 + 0.5))
+      rest = rest .. (rest ~= "" and "\n" or "") .. string.format(L["about %d min to go"], mins)
+    end
+    more:SetText(rest)
+  end
+
   local elapsed = 0
   frame:SetScript("OnUpdate", function(self, e)
     elapsed = elapsed + e
@@ -124,8 +183,16 @@ local function Create()
     if not target then self:Hide() return end
     local pc, pe, pn = ns.PlayerWorld()
     local d = ns.Distance(pc, pe, pn, target.cont, target.east, target.north)
+    local guide
+    if ns.Routes and ns.Routes.Guide then
+      local okG, g = pcall(ns.Routes.Guide)
+      if okG then guide = g end
+    end
     if not d then
+      -- on another continent (or in a place the map can't measure from): the trip says how to get there
+      if guide then ShowGuide(guide, pc and pe, pn) return end
       arrow:Hide()
+      more:SetText("")
       dist:SetText("|cffff9933On " .. (ns.ZoneName(target.mapID)) .. ". Travel to that continent first.|r")
       return
     end
@@ -141,6 +208,7 @@ local function Create()
       end
     end
     if d <= ARRIVE or (hop and target.arrivedAt) then
+      more:SetText("")
       arrow:SetRotation(0)
       arrow:SetVertexColor(1, 0.82, 0)
       if target.found then
@@ -167,6 +235,9 @@ local function Create()
     target.arrived = false
     -- Spotted on the way there: stop hopping.
     if hop and not target.found and d < 120 and Spotted(target.npcId) then target.found = true end
+    -- a trip with rides in it: lead to the leg you're on
+    if guide then ShowGuide(guide, pe, pn) return end
+    more:SetText("")
     -- a route over the ground (Untamed_Routes): point along it, and count the yards left on it
     local se, sn, left, note = target.east, target.north, nil, nil
     if ns.Routes and ns.Routes.Steer then
@@ -177,22 +248,7 @@ local function Create()
         if st == "searching" then note = L["finding a way ..."] elseif st == "none" then note = L["straight line"] .. ": " .. (why or "") end
       end
     end
-    local facing = GetPlayerFacing and GetPlayerFacing()
-    if facing and not ns.IsSecret(facing) then
-      local bearing = math.atan2(-(se - pe), sn - pn)
-      local turn = bearing - facing
-      arrow:SetRotation(turn)
-      -- Green when you're heading at it, yellow off to the side, red when it's behind you.
-      local off = math.abs(((turn + math.pi) % (2 * math.pi)) - math.pi) / math.pi
-      if off < 0.5 then
-        arrow:SetVertexColor(0.35 + 1.3 * off, 0.95 - 0.2 * off, 0.35 - 0.3 * off)
-      else
-        local t = (off - 0.5) * 2
-        arrow:SetVertexColor(1, 0.85 - 0.55 * t, 0.2 + 0.05 * t)
-      end
-    else
-      arrow:SetVertexColor(0.35, 0.95, 0.35)
-    end
+    Point(se, sn, pe, pn)
     if left then dist:SetText(ns.FormatDistance(left) .. " |cff4de6ff" .. L["on foot"] .. "|r")
     elseif note then dist:SetText(ns.FormatDistance(d) .. " |cff909090(" .. note .. ")|r")
     else dist:SetText(ns.FormatDistance(d)) end

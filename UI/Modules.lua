@@ -66,8 +66,9 @@ vista:SetScript("OnEvent", function()
   end
 end)
 
--- Routes (the Untamed_Routes module): a walking route over the real ground for wherever the arrow points. The module
--- is big (the terrain of every continent), so it loads with your first route, not at login.
+-- Routes (the Untamed_Routes module): the way to wherever the arrow points. A walking route over the real ground, and
+-- flights, boats, zeppelins and the tram when they're quicker. The module is big (the terrain of every continent), so
+-- it loads with your first route, not at login.
 function ns.Route_Start(target)
   if ns.db.routes == false then return end
   if not ns.Routes then
@@ -85,9 +86,30 @@ end
 function ns.Route_Stop()
   if ns.Routes then pcall(ns.Routes.Stop) end
 end
-function ns.RouteCommand()
-  ns.db.routes = ns.db.routes == false
-  ns.Print(ns.db.routes and L["Routes over the ground: on."] or L["Routes over the ground: off. The arrow points straight there."])
+-- /ut route: the trip you're on, step by step. /ut route again: work it out again from here. /ut route on | off.
+function ns.RouteCommand(arg)
+  arg = (arg or ""):lower():match("^%s*(.-)%s*$")
   local t = ns.Arrow_Target and ns.Arrow_Target()
-  if ns.db.routes and t then ns.Route_Start(t) else ns.Route_Stop() end
+  if arg == "on" or arg == "off" then
+    ns.db.routes = arg == "on"
+    ns.Print(ns.db.routes and L["Routes over the ground: on."] or L["Routes over the ground: off. The arrow points straight there."])
+    if ns.db.routes and t then ns.Route_Start(t) else ns.Route_Stop() end
+    return
+  end
+  if ns.db.routes == false then ns.Print(L["Routes are off. /ut route on turns them on."]) return end
+  if not (t and ns.Routes) then ns.Print(L["No route right now. Point the arrow somewhere first (Show on map, a beast, a trainer)."]) return end
+  if arg == "again" or arg == "new" then
+    if ns.Routes.Again and ns.Routes.Again() then ns.Print(L["Working the trip out again from here ..."]) end
+    return
+  end
+  local steps, at = nil, nil
+  if ns.Routes.Steps then steps, at = ns.Routes.Steps() end
+  if steps and #steps > 0 then
+    ns.Print(string.format(L["The way to %s:"], t.label or "?"))
+    for i, line in ipairs(steps) do
+      ns.Print((i == at and "|cffffd100> " or "  ") .. i .. ". " .. line .. (i == at and "|r" or ""))
+    end
+  else
+    ns.Print(string.format(L["On foot to %s. /ut route again looks for a quicker way with flights and boats."], t.label or "?"))
+  end
 end

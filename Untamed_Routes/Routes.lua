@@ -1,8 +1,11 @@
--- Untamed Routes: a walking route to wherever Untamed's arrow points, over the game's real ground (around mountains,
--- along roads, through passes), redone as you move. Drawn on the minimap and the world map; the arrow leads you along it.
--- The path finder and its terrain are Shortest Path Forever's (Engine/, Nav/, Data/; GPL-3.0-or-later, by cjber; see
--- SOURCE.txt). Everything here is Untamed's own: no window of Blizzard's is touched, nothing is added to Blizzard's
--- Settings or quest tracker, and the search itself waits while you're in combat (the engine's own rule).
+-- Untamed Routes: the way to wherever Untamed's arrow points. A walking route over the game's real ground (around
+-- mountains, along roads, through passes), redone as you move, drawn on the minimap and the world map, with the arrow
+-- leading you along it. When walking isn't the quickest (or there's a sea in between), a trip: flight paths, boats,
+-- zeppelins, the tram, lifts and city portals, one leg at a time (Travel.lua works it out; this file follows it).
+-- The path finder, its terrain, the trip planner and the travel data are Shortest Path Forever's (Engine/, Nav/,
+-- Data/; GPL-3.0-or-later, by cjber; see SOURCE.txt). Everything here is Untamed's own: no window of Blizzard's is
+-- touched, nothing is added to Blizzard's Settings or quest tracker, and the searches wait while you're in combat
+-- (the engine's own rule).
 local ADDON, R = ...
 local ns = _G.UntamedNS
 if not (ns and R.Path and R.Path.Find) then return end
@@ -14,8 +17,13 @@ local OFF_PATH = 30      -- yards off the line before a new search
 local RETRY = 2.5        -- seconds between searches at the least
 local LOOK = 28          -- the arrow points this many yards ahead along the line
 local STALE = 45         -- a search older than this is redone once you've moved on (roads, a shorter way)
+local TRIP_MIN = 800     -- yards (straight) before a ride is even considered: nothing beats walking a shorter way
+local REPLAN = 6         -- seconds between two plans of the same trip, at the least
 
-local route              -- { target, map, goal, pts = { {x, y}, ... }, cum = { yards from the start }, at, i, status, job }
+-- { target, final = the journey's end, map, goal = what the walking line leads to now (the end, or a leg's end),
+--   pts = { {x, y}, ... }, cum = { yards from the start }, at, i, status, job,
+--   legs = the trip's legs (Travel.Plan), li = the leg you're on, planning, steps }
+local route
 local Routes = {}
 ns.Routes = Routes
 
@@ -109,6 +117,7 @@ local function Along(i, t, ahead)
   return pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f, pts[j][2] + (pts[j + 1][2] - pts[j][2]) * f
 end
 
+local TripTick   -- (below: the trip's legs)
 -- once a moment: follow the player along the line, search again when they've left it
 local function Tick()
   local r = route
@@ -118,6 +127,8 @@ local function Tick()
   if not map then r.pmap = nil return end
   r.px, r.py, r.pmap = x, y, map
   local now = GetTime()
+  TripTick(r, map, x, y, now)
+  if route ~= r or r.status == "ride" then return end
   if r.pts and map == r.map then
     local off, i, t = Project(x, y)
     r.i, r.t, r.off = i, t, off
@@ -129,19 +140,167 @@ local function Tick()
   end
 end
 
+---------------------------------------------------------------------------
+-- Trips: the legs Travel.Plan found, one at a time
+---------------------------------------------------------------------------
+local Travel = R.Travel
+local PlanTrip
+
+local function Near(pt, map, x, y, yards)
+  return pt.map == map and (pt.x - x) ^ 2 + (pt.y - y) ^ 2 <= yards * yards
+end
+
+-- the walking line now leads to this spot
+local function WalkTo(r, pt)
+  if r.job then pcall(Path.Cancel, r.job); r.job = nil end
+  r.map, r.goal = pt.map, { map = pt.map, x = pt.x, y = pt.y }
+  r.pts, r.cum, r.total, r.i, r.t, r.left, r.from, r.why = nil, nil, nil, nil, nil, nil, nil, nil
+  r.status = nil
+end
+
+local function EnterLeg(r)
+  local leg = r.legs and r.legs[r.li]
+  r.flew, r.aboard, r.legAt = nil, nil, GetTime()
+  if not leg then
+    -- past the last leg: the rest is the plain walk to the end
+    r.legs, r.li, r.steps, r.lineOf = nil, nil, nil, nil
+    WalkTo(r, r.final)
+    Search()
+  elseif leg.mode == "walk" then
+    WalkTo(r, r.li == #r.legs and r.final or leg.to)
+    Search()
+  else
+    -- a ride: nothing to walk, the arrow says what to board
+    WalkTo(r, leg.from)
+    r.status = "ride"
+  end
+  Changed()
+end
+
+local function NextLeg(r)
+  r.li = r.li + 1
+  EnterLeg(r)
+end
+
+-- Work the trip out (again) from where you stand. A plain walk comes back as no legs at all.
+PlanTrip = function(r)
+  if not Travel or ns.db.routeTravel == false then return end
+  local map, x, y = Player()
+  if not map then r.wantPlan = true return end
+  r.wantPlan, r.planning, r.planAt = nil, true, GetTime()
+  Travel.Plan({ map = map, x = x, y = y }, r.final, function(plan, options, why)
+    if route ~= r then return end
+    r.planning = nil
+    local legs = plan and plan.legs
+    if not legs or #legs == 0 then
+      r.legs, r.li, r.steps, r.lineOf = nil, nil, nil, nil
+      r.noway = map ~= r.final.map and (why or "unreachable") or nil
+      if r.goal.x ~= r.final.x or r.goal.y ~= r.final.y or r.map ~= r.final.map then WalkTo(r, r.final); Search() end
+    elseif #legs == 1 and legs[1].mode == "walk" then
+      r.legs, r.li, r.steps, r.lineOf, r.noway = nil, nil, nil, nil, nil
+      if r.goal.x ~= r.final.x or r.goal.y ~= r.final.y or r.map ~= r.final.map then WalkTo(r, r.final); Search() end
+    else
+      r.legs, r.li, r.noway = legs, 1, nil
+      r.arrive = GetTime() + (plan.arrive - options.now) / 1000
+      r.steps, r.lineOf = Travel.Steps(legs, r.target and r.target.label)
+      EnterLeg(r)
+      if ns.db.routeSay ~= false and r.said ~= r.steps[1] .. #legs then
+        r.said = r.steps[1] .. #legs
+        ns.Print(string.format(L["Quickest way to %s (about %s):"], r.target and r.target.label or "?", Travel.Clock(plan.arrive - options.now)))
+        for i, line in ipairs(r.steps) do ns.Print("  " .. i .. ". " .. line) end
+      end
+    end
+    Changed()
+  end)
+end
+
+local function Replan(r)
+  if r.planning or GetTime() - (r.planAt or 0) < REPLAN then r.wantPlan = true return end
+  PlanTrip(r)
+end
+
+-- once a moment: has the leg you're on ended?
+TripTick = function(r, map, x, y, now)
+  -- (a plan that never answers, which only a fault in the search could cause, must not hold the arrow up for good)
+  if r.planning and now - (r.planAt or now) > 60 and not (InCombatLockdown and InCombatLockdown()) then
+    r.planning = nil
+    Travel.Cancel()
+  end
+  if r.wantPlan and not r.planning and now - (r.planAt or 0) >= REPLAN then PlanTrip(r) end
+  local legs = r.legs
+  if not legs then return end
+  local leg, after = legs[r.li], legs[r.li + 1]
+  local onTaxi = UnitOnTaxi and UnitOnTaxi("player") and true or false
+  if leg.mode == "walk" then
+    if not after then return end                       -- the last walk: the arrow's own arrival ends it
+    if after.mode == "flight" and onTaxi then NextLeg(r); r.flew = true return end
+    if Near(leg.to, map, x, y, after.mode == "flight" and 10 or 14) then NextLeg(r) return end
+    -- boarded without stepping on the exact spot, and already at the ride's far end: on to the leg after it
+    if after.mode ~= "flight" and after.mode ~= "lift" and not Near(after.from, map, x, y, 200) and Near(after.to, map, x, y, 50) then
+      r.li = r.li + 1
+      NextLeg(r)
+      return
+    end
+    if map ~= leg.to.map and now - r.legAt > 5 then Replan(r) end     -- carried somewhere else
+  elseif leg.mode == "flight" then
+    if onTaxi then r.flew = true return end
+    if r.flew then
+      if Near(leg.to, map, x, y, 200) then NextLeg(r) else r.legs = nil; Replan(r) end   -- landed
+    elseif not Near(leg.from, map, x, y, 150) and now - r.legAt > 10 then
+      Replan(r)                                        -- walked off instead
+    end
+  elseif leg.mode == "lift" then
+    -- the same spot on the map, another floor (the game gives no height): done once you've stood on it and walked off
+    if Near(leg.from, map, x, y, 9) then r.aboard = true
+    elseif r.aboard and not Near(leg.from, map, x, y, 22) then NextLeg(r)
+    elseif not r.aboard and not Near(leg.from, map, x, y, 120) and now - r.legAt > 10 then Replan(r) end
+  else
+    -- a boat, zeppelin, the tram, a portal: done when you're at its far end
+    local reach = (leg.mode == "portal" or leg.mode == "passage") and 120 or 50
+    if Near(leg.to, map, x, y, reach) then NextLeg(r)
+    elseif map ~= leg.from.map and map ~= leg.to.map and now - r.legAt > 8 then r.legs = nil; Replan(r) end
+  end
+end
+
+-- the flight master's map opening is as good as standing on the spot: on to "Fly to ..."
+local taxi = CreateFrame("Frame")
+taxi:RegisterEvent("TAXIMAP_OPENED")
+taxi:SetScript("OnEvent", function()
+  local r = route
+  local leg, after = r and r.legs and r.legs[r.li], r and r.legs and r.legs[r.li + 1]
+  if leg and after and leg.mode == "walk" and after.mode == "flight" and r.pmap and r.px and Near(leg.to, r.pmap, r.px, r.py, 60) then
+    NextLeg(r)
+  end
+end)
+
 function Routes.Start(target)
   Routes.Stop(true)
   if not (target and target.cont and target.east) then return end
-  route = { target = target, map = target.cont, goal = { map = target.cont, x = target.north, y = -target.east }, version = 0 }
+  local final = { map = target.cont, x = target.north, y = -target.east }
+  route = { target = target, final = final, map = final.map, goal = { map = final.map, x = final.x, y = final.y }, version = 0 }
   Search()
+  -- far, or over the sea: see whether riding beats walking
+  local map, x, y = Player()
+  if not map then route.wantPlan = true
+  elseif map ~= final.map or (final.x - x) ^ 2 + (final.y - y) ^ 2 > TRIP_MIN * TRIP_MIN then PlanTrip(route) end
   if R.Show then R.Show() end
 end
 
 function Routes.Stop(quiet)
   if route and route.job then pcall(Path.Cancel, route.job) end
+  if Travel then Travel.Cancel() end
   route = nil
   if R.Hide then R.Hide() end
   if not quiet and ns.Pins_Refresh then ns.Pins_Refresh() end
+end
+
+-- Work the trip out again from here (/ut route again).
+function Routes.Again()
+  local r = route
+  if not r then return false end
+  r.planAt, r.said = nil, nil
+  PlanTrip(r)
+  return true
 end
 
 -- For the arrow: where to point (east, north) and how far is left along the line; nil while there's no line.
@@ -150,6 +309,49 @@ function Routes.Steer()
   if not (r and r.pts and r.i and r.pmap == r.map) then return nil end
   local x, y = Along(r.i, r.t or 0, LOOK)
   return -y, x, r.left
+end
+
+-- For the arrow, while a trip is on: what to do now. { line = words, east, north = where to point (nil: nothing to
+-- walk to), left = yards along the line, dist = yards straight, next = the leg after, eta = seconds to the end }.
+-- nil when the arrow should simply lead to the journey's end (no trip, or its last walk).
+function Routes.Guide()
+  local r = route
+  if not r then return nil end
+  local legs = r.legs
+  if not legs then
+    local away = r.pmap and r.pmap ~= r.final.map
+    if r.planning and away then return { line = L["working out the trip ..."] } end
+    if r.noway and away then return { line = L["no way found from here"] } end
+    return nil
+  end
+  local leg, after = legs[r.li], legs[r.li + 1]
+  if not leg or (leg.mode == "walk" and not after) then return nil end
+  local g = { eta = r.arrive and math.max(0, r.arrive - GetTime()) or nil }
+  if r.px and r.pmap then g.pe, g.pn = -r.py, r.px end
+  local label = r.target and r.target.label
+  g.line = Travel.LegText(leg, after, label)
+  if after and not Travel.Trivial(after) then g.next = Travel.LegText(after, legs[r.li + 2], label) end
+  local spot = leg.mode == "walk" and leg.to or leg.from
+  if leg.mode == "walk" then
+    local e, n, left = Routes.Steer()
+    if e then g.east, g.north, g.left = e, n, left end
+  end
+  if not g.east and r.px and r.pmap == spot.map and not r.flew then
+    local d = math.sqrt((spot.x - r.px) ^ 2 + (spot.y - r.py) ^ 2)
+    if leg.mode == "walk" or d > 12 then g.east, g.north, g.dist = -spot.y, spot.x, d end
+  end
+  if leg.mode ~= "walk" then
+    local way = leg.route and R.Routes[leg.route]
+    if r.flew then g.line = string.format(L["Flying to %s"], Travel.TaxiName(leg.to.id))
+    elseif way and leg.mode ~= "lift" then g.wait = string.format(L["one leaves about every %s"], Travel.Clock(way.period)) end
+  end
+  return g
+end
+-- the trip's lines, and which one you're on
+function Routes.Steps()
+  local r = route
+  if not (r and r.legs and r.steps) then return nil end
+  return r.steps, r.lineOf and r.lineOf[r.li] or r.li
 end
 -- "searching", "ok", or why there's no line (already worded)
 function Routes.Status()

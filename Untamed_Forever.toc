@@ -60,6 +60,7 @@ World\Wishlist.lua
 World\Books.lua
 World\Chests.lua
 World\ProfRecorder.lua
+World\Flights.lua
 Map\OpenMap.lua
 Core\Doctor.lua
 Hunter\Character.lua

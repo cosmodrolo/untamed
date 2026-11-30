@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.55.0
+- Routes now work out how to travel, not only where to walk. When a flight path, a boat, a zeppelin, the Deeprun Tram, a lift or a city portal gets you there sooner, or there's a sea in between, the route takes it: Auberdine to Ironforge is the boat to Menethil Harbor and a flight; Darnassus to Stormwind is the portal, a flight, the boat. The arrow leads you one leg at a time ("To the boat (Auberdine)", "Take the boat to Menethil Harbor", "To the flight master", "Fly to Ironforge"), with the next leg and the time left under it, and the walking parts still follow the real ground on your minimap and map. Targets on another continent now get a route instead of "travel to that continent first".
+- The steps are listed in chat once when a route uses a ride, and on the arrow's tooltip. `/ut route` shows them any time, `/ut route again` works the trip out again from where you stand, `/ut route on` and `off` switch routes.
+- Untamed learns your flight points whenever you open a flight master's map. Until it has seen one on a continent it plans as if you have every flight point there (a setting; turn it off to only use flights it has seen).
+- If you end up somewhere else (a different flight, the wrong boat), the trip is worked out again from there.
+- Settings, under Map and minimap: "Flights, boats and the tram on routes", "Assume flight points I haven't shown Untamed", "Say the trip's steps in chat".
+- Not in yet: boat and zeppelin timetables (a wait is counted as half a round trip, and the arrow says how often one leaves), the Hearthstone, and the flight's own line on the map.
+- The trip planner and its travel data (boats, zeppelins, lifts, the tram, flight points and times, portals) are Shortest Path Forever's by cjber (GPL), carried unchanged like its path finder; what measures your walks, feeds the planner and follows the legs is Untamed's own.
+
 ## v2.54.2
 - Graphics (under the gear) is rebuilt as a real Untamed page: Untamed's own panels, buttons and colors, the full width of the page, the open page lit along the top (Looks, World, Light, Picture, Clarity, Camera), your frame rate at the top right. Its second title, blue frame and its own row of controller hints are gone; the window's controller support reaches every look, arrow and button. It follows whichever look you chose for Untamed.
 - Window and info bar (under the gear): the page sits at the top of its space and is scaled to fit, so its right column isn't cut off.

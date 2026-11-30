@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: |cffabd473Untamed|r Routes
-## Notes: Walking routes that follow the real ground, on your minimap and map, for wherever Untamed's arrow points. Path finder and terrain from Shortest Path Forever by cjber (GPL). Loads with your first route.
+## Notes: The way to wherever Untamed's arrow points: walking routes that follow the real ground, and flights, boats, zeppelins and the tram when they're quicker. Path finder, terrain, trip planner and travel data from Shortest Path Forever by cjber (GPL). Loads with your first route.
 ## Author: Alejandro Angulo
 ## Version: @project-version@
 ## Dependencies: Untamed
@@ -74,9 +74,19 @@ Nav\Nav2991.lua
 Nav\Nav2991_1.lua
 Data\RoadCells.lua
 Data\RoadEdges.lua
+Data\Routes.lua
+Data\Transports.lua
+Data\Taxi.lua
+Data\Portals.lua
+Data\Walks.lua
+Engine\Model.lua
+Engine\Savings.lua
+Engine\PlanBounds.lua
+Engine\Planner.lua
 Engine\PathCeiling.lua
 Engine\PathGrid.lua
 Engine\Path.lua
 Engine\PathJobs.lua
+Travel.lua
 Routes.lua
 Draw.lua

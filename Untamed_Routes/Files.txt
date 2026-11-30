@@ -63,6 +63,15 @@ Nav\Nav2991.lua
 Nav\Nav2991_1.lua
 Data\RoadCells.lua
 Data\RoadEdges.lua
+Data\Routes.lua
+Data\Transports.lua
+Data\Taxi.lua
+Data\Portals.lua
+Data\Walks.lua
+Engine\Model.lua
+Engine\Savings.lua
+Engine\PlanBounds.lua
+Engine\Planner.lua
 Engine\PathCeiling.lua
 Engine\PathGrid.lua
 Engine\Path.lua
