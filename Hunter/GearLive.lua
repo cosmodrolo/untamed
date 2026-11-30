@@ -238,3 +238,89 @@ do
     end)
   end)
 end
+
+---------------------------------------------------------------------------
+-- Learning the rest. The shipped list scores the items the Forever client's item table describes; the older items
+-- it doesn't (Shadowfang and some 3,800 more) were scored only when you happened to see one, and the Gear Plan never
+-- listed them. Now, a while after you log in, every weapon and armor piece in Untamed's item list that the shipped
+-- list lacks is scored in the background (a few a second, from the game's own numbers for the item), kept in
+-- UntamedDB.gearLearned, and from then on is part of the list like any other: the Gear Plan, Best in Slot, rankings
+-- and tooltips all see it. Items a hunter can't wear are noted once (UntamedDB.gearNever) and skipped after.
+-- Done once; a new item list (an update) runs it again for what's new.
+---------------------------------------------------------------------------
+local function Learned()
+  if type(UntamedDB) ~= "table" then return nil end
+  UntamedDB.gearLearned = UntamedDB.gearLearned or {}
+  UntamedDB.gearNever = UntamedDB.gearNever or {}
+  return UntamedDB.gearLearned, UntamedDB.gearNever
+end
+
+local function PutLearned()
+  local learned = Learned()
+  if not (learned and ns.GearItems) then return end
+  for id, g in pairs(learned) do
+    if rawget(ns.GearItems, id) == nil then rawset(ns.GearItems, id, { g[1], g[2], g[3], g[4] }) end
+  end
+end
+
+local queue, tries, running = {}, {}, false
+local function Step()
+  local learned, nev = Learned()
+  local done = 0
+  while done < 12 and #queue > 0 do
+    local id = table.remove(queue)
+    done = done + 1
+    local g, final = Compute(id)
+    if g then
+      learned[id] = { g[1], g[2], g[3], g[4] }
+      rawset(ns.GearItems, id, { g[1], g[2], g[3], g[4] })
+    elseif final then
+      nev[id] = true
+    else
+      -- not loaded yet: asked for it; try again later, a few times
+      tries[id] = (tries[id] or 0) + 1
+      if tries[id] <= 4 then table.insert(queue, 1, id) end
+    end
+  end
+  if #queue > 0 then
+    C_Timer.After(0.25, Step)
+  else
+    running = false
+    UntamedDB.gearLearnedFor = ns.GearLearnKey
+    if ns.Fire then ns.Fire("GEAR_LEARNED") end
+  end
+end
+
+function ns.GearLearnStart(force)
+  if running or not (ns.GearItems and ns.SearchDB) then return end
+  local learned, nev = Learned()
+  if not learned then return end
+  local db = ns.SearchDB()
+  if not db then return end
+  local n = 0
+  for _ in pairs(db.I) do n = n + 1 end
+  ns.GearLearnKey = n
+  if not force and UntamedDB.gearLearnedFor == n then return end
+  wipe(queue)
+  for id, it in pairs(db.I) do
+    if (it[4] == 2 or it[4] == 4) and rawget(ns.GearItems, id) == nil and not learned[id] and not nev[id] then queue[#queue + 1] = id end
+  end
+  if #queue == 0 then UntamedDB.gearLearnedFor = n return end
+  running = true
+  C_Timer.After(0.25, Step)
+end
+-- how far it is: scored, still to do
+function ns.GearLearnStatus()
+  local learned = Learned() or {}
+  local c = 0
+  for _ in pairs(learned) do c = c + 1 end
+  return c, #queue, running
+end
+
+if ns.On then
+  ns.On("LOGIN", function()
+    PutLearned()
+    -- (after the login rush; it loads the item list, which otherwise waits for the first search)
+    if C_Timer and C_Timer.After then C_Timer.After(25, function() pcall(ns.GearLearnStart) end) end
+  end)
+end

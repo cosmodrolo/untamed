@@ -665,6 +665,11 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.PetMeterCommand then ns.PetMeterCommand(msg:match("^meter%s*(.*)$")) end
   elseif msg == "dmap" or msg:match("^dmap ") then
     if ns.DungeonMapCommand then ns.DungeonMapCommand(msg:match("^dmap%s*(.*)$")) end
+  elseif msg == "gearscan" then
+    -- (scores every weapon and armor piece the shipped list lacks: Hunter/GearLive.lua)
+    if ns.GearLearnStart then ns.GearLearnStart(true) end
+    local done, left = ns.GearLearnStatus and ns.GearLearnStatus()
+    ns.Print(string.format(L["Gear scored so far: %d more items; %d still to look at (a few a second)."], done or 0, left or 0))
   elseif msg:match("^tour%f[%s%z]") then
     if ns.TourCommand then ns.TourCommand(msg:match("^tour%s*(.*)$")) end
   elseif msg:match("^routes?%f[%s%z]") then

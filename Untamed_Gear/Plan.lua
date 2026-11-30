@@ -164,6 +164,8 @@ end
 
 -- Everything you can wear in each slot at a level, best first (shipped list, known to the item data).
 local bySlot = { level = -1 }
+-- (gear Untamed has just scored in the background: the lists are made again)
+if ns.On then ns.On("GEAR_LEARNED", function() bySlot = { level = -1 } end) end
 local function Candidates(slot, level)
   if bySlot.level ~= level then bySlot = { level = level } end
   local list = bySlot[slot]

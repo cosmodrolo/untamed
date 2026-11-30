@@ -283,6 +283,22 @@ do
   check(sample and sample[1].UiMapID == sample[2].uiMapID and type(sample[1].x) == "number" and sample[1].SetPoint ~= nil,
     "controller view: each icon says its map and place")
   check(MAP_FRAMES_WHILE_OPEN == 0, "controller view: still no frames created inside the open map")
+  -- the route as dots, placed by OpenMap from their place in the world (no map of their own)
+  local oldRoutes = ns.Routes
+  ns.Routes = setmetatable({ PadDots = function() return { { 0, -9000, 400 }, { 0, -9030, 400 } } end }, { __index = oldRoutes })
+  -- (a refresh is throttled by the game clock, which TICK doesn't move: leave the view and come back)
+  child.GetAlpha = function() return 1 end; TICK(2)
+  child.GetAlpha = function() return 0 end; TICK(2)
+  lib = ns.Pins_Pad()
+  local dots = 0
+  for icon, data in pairs(lib.worldmapPins) do
+    if data.instanceID == 0 and data.y == -9000 and data.x == 400 and data.worldMapShowFlag == 2 then dots = dots + 1 end
+  end
+  local total = 0
+  for _ in pairs(lib.worldmapPins) do total = total + 1 end
+  check(dots == 1, "controller view: the route's dots are handed over with their place in the world (" .. dots .. " of " .. total .. ", pad " .. tostring(select(3, ns.Pins_Pad())) .. ")")
+  check(MAP_FRAMES_WHILE_OPEN == 0, "controller view: the dots weren't made while the map was open")
+  ns.Routes = oldRoutes
   child.GetAlpha = function() return 1 end
   TICK(2)
   n = 0

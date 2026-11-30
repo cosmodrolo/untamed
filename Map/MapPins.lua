@@ -292,6 +292,8 @@ local PAD_LIB = "HereBeDragons-Untamed-Pins-2.0"
 local PAD_MAX = 160
 local padHolder, padLib
 local padFrames = {}
+local padDots = {}          -- the route's trail on the controller view
+local PAD_DOTS = 240
 
 local function PadBuild()
   if padHolder or not _G.OpenMapAPI then return end
@@ -319,6 +321,19 @@ local function PadBuild()
     end)
     f:Hide()
     padFrames[i] = f
+  end
+  -- (the route's dots too: every frame made here, at login, never while the map is open)
+  for i = 1, PAD_DOTS do
+    local f = CreateFrame("Frame", nil, padHolder)
+    f:SetSize(6, 6)
+    f.tex = f:CreateTexture(nil, "ARTWORK")
+    f.tex:SetAllPoints()
+    local okA, set = false, false
+    if f.tex.SetAtlas then okA, set = pcall(f.tex.SetAtlas, f.tex, "WhiteCircle-RaidBlips") end
+    if not (okA and set ~= false) then f.tex:SetTexture("Interface\\Buttons\\WHITE8X8") end
+    f:EnableMouse(false)
+    f:Hide()
+    padDots[i] = f
   end
 end
 
@@ -350,6 +365,18 @@ function PadSync(pad)
       f:Hide()
     end
   end
+  -- the route, as a trail of dots: placed by the view from where they are in the world (no map of their own)
+  local dots = pad and ns.Routes and ns.Routes.PadDots and select(2, pcall(ns.Routes.PadDots)) or nil
+  if type(dots) ~= "table" then dots = nil end
+  local a = ns.Theme and ns.Theme.accent or { 1, 0.82, 0 }
+  for i = 1, dots and #dots or 0 do
+    local f = padDots[i]
+    if not f then break end
+    f.tex:SetVertexColor(a[1], a[2], a[3], 0.95)
+    local d = dots[i]
+    padLib.worldmapPins[f] = { instanceID = d[1], x = d[3], y = d[2], worldMapShowFlag = 2 }
+  end
+  for i = math.min(dots and #dots or 0, PAD_DOTS) + 1, #padDots do padDots[i]:Hide() end
 end
 ns.Pins_Pad = function() return padLib, padFrames, view.pad end
 

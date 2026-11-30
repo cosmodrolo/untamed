@@ -121,20 +121,59 @@ end
 ---------------------------------------------------------------------------
 local cache = {}     -- the route's points on the shown map: { version, mapID, { x, y or false, ... } }
 
+-- OpenMap's stitched map shows past the shown map's edges: there the line is placed through its own API
+-- (CanvasFromWorldPos), so it runs on over the neighbouring zones too.
+local function Stitched()
+  local api = _G.OpenMapAPI
+  if not (api and api.IsStitched and api.CanvasFromWorldPos) then return nil end
+  local ok, on = pcall(api.IsStitched)
+  return ok and on and api or nil
+end
+
 local function MapPoints(r, mapID)
-  if cache.route == r and cache.version == r.version and cache.mapID == mapID then return cache.list end
+  local api = Stitched()
+  if cache.route == r and cache.version == r.version and cache.mapID == mapID and cache.stitched == (api ~= nil) then return cache.list end
   local list = {}
   local step = math.max(1, math.floor(#r.pts / 400))
   for i = 1, #r.pts, step do
     local p = r.pts[i]
-    local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, r.map, CreateVector2D(p[1], p[2]), mapID)
     local x, y
-    if ok and pos then if pos.GetXY then x, y = pos:GetXY() else x, y = pos.x, pos.y end end
-    if x and not ns.IsSecret(x) and x >= 0 and x <= 1 and y >= 0 and y <= 1 then list[#list + 1] = { x, y, i }
-    else list[#list + 1] = false end
+    if api then
+      local ok, cx, cy = pcall(api.CanvasFromWorldPos, r.map, p[1], p[2])
+      if ok and cx and cx > -0.5 and cx < 1.5 and cy > -0.5 and cy < 1.5 then x, y = cx, cy end
+    else
+      local ok, _, pos = pcall(C_Map.GetMapPosFromWorldPos, r.map, CreateVector2D(p[1], p[2]), mapID)
+      if ok and pos then if pos.GetXY then x, y = pos:GetXY() else x, y = pos.x, pos.y end end
+      if x and (ns.IsSecret(x) or x < 0 or x > 1 or y < 0 or y > 1) then x = nil end
+    end
+    if x then list[#list + 1] = { x, y, i } else list[#list + 1] = false end
   end
-  cache.route, cache.version, cache.mapID, cache.list = r, r.version, mapID, list
+  cache.route, cache.version, cache.mapID, cache.stitched, cache.list = r, r.version, mapID, api ~= nil, list
   return list
+end
+
+-- For OpenMap's controller view, which draws its own map: the way ahead as dots, { map, x, y } in the game's world
+-- yards, one about every 30 yards from where you are (MapPins.lua hands them to the view like its other icons).
+local DOT_YARDS, DOT_MAX = 30, 240
+function ns.Routes.PadDots()
+  local r = R.Route()
+  if not (r and r.pts and #r.pts > 1) or ns.db.routeMap == false then return nil end
+  local out, carry = {}, 0
+  for i = math.max(1, r.i or 1), #r.pts - 1 do
+    local a, b = r.pts[i], r.pts[i + 1]
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local len = math.sqrt(dx * dx + dy * dy)
+    local at = DOT_YARDS - carry
+    while at <= len do
+      out[#out + 1] = { r.map, a[1] + dx * at / len, a[2] + dy * at / len }
+      if #out >= DOT_MAX then return out end
+      at = at + DOT_YARDS
+    end
+    carry = len - (at - DOT_YARDS)
+  end
+  local last = r.pts[#r.pts]
+  out[#out + 1] = { r.map, last[1], last[2] }
+  return out
 end
 
 function ns.Routes.DrawMap(overlay, canvas, mapID)
