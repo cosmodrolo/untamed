@@ -296,9 +296,39 @@ end
 ---------------------------------------------------------------------------
 local RANK_OF_CAP = { [150] = 2, [225] = 3, [300] = 4 }
 local RANK_NAME = { [150] = L["Journeyman"], [225] = L["Expert"], [300] = L["Artisan"] }
+-- How far a trainer teaches. A title says less than it seems ("Telonis, Artisan Leatherworker" teaches up to Expert
+-- in WoW Forever), so: what the trainer's own window showed you (the highest rank it lists), else the hardest
+-- recipe the trainer tables have it teach (one teaching recipes past 200 teaches Artisan), else the title.
+local topSkill
+local function TableRank(npc)
+  if not topSkill then
+    topSkill = {}
+    for rid, set in pairs(P.RecipeTrainerSets or {}) do
+      local fee = P.TrainerFees and P.TrainerFees[rid]
+      for _, n in ipairs(fee and P.TrainerSets and P.TrainerSets[set] or {}) do
+        if fee[2] > (topSkill[n] or 0) then topSkill[n] = fee[2] end
+      end
+    end
+  end
+  local top = topSkill[npc]
+  if not top then return nil end
+  return (top >= 205 and 4) or (top >= 130 and 3) or (top >= 55 and 2) or 1
+end
 local function TrainerRank(t)
   local word = t.title and t.title:match("^(%a+) ")
-  return word and RANK_WORDS[word] or 0
+  local titled = word and RANK_WORDS[word] or 0
+  local rec = t.rec or (ns.cdb.profTrainers and ns.cdb.profTrainers[t.npc])
+  if rec and rec.services then
+    local best = 1
+    for _, sv in ipairs(rec.services) do
+      local w = type(sv.n) == "string" and sv.n:match("^(%a+) ")
+      if w and RANK_WORDS[w] and RANK_WORDS[w] > best and RANK_WORDS[w] <= 4 then best = RANK_WORDS[w] end
+    end
+    return best
+  end
+  local tabled = TableRank(t.npc)
+  if tabled then return math.min(titled > 0 and titled or tabled, tabled) end
+  return titled
 end
 -- the nearest trainer whose title reaches a rank (a Journeyman trainer doesn't teach Artisan)
 local function TrainerFor(prof, rank)

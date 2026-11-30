@@ -17,7 +17,7 @@ Source checkouts in one folder, called `SRC` below:
 | `Forever.lua` (beasts, abilities, services) | `build_services.py`, then `build_data.py` | `forever_pets.json`, `blizzard/CreatureSpellData_*.txt`; uses `traces.py` |
 | `Names_Forever.lua` (localized names) | `build_names.py` | |
 | `Foods.lua` (pet food types) | `build_foods.py` | |
-| `Search_Forever.lua` (items, NPCs, quests, sources) | `build_search.py` | uses `traces.py` |
+| `Search_Forever.lua` (items, NPCs, quests, sources) | `build_search.py`, then `forever_items.py` | uses `traces.py`; wago.tools ItemSparse and Item CSVs |
 | `Trash_Forever.lua` (dungeon trash loot) | `build_search.py` with `UNTAMED_TRASH_OUT` | |
 | `Hunter_Forever.lua` (class quests, gear scores, trainer spells) | `build_hunter.py`, then `emit_forever_gear.py`, then `emit_forever_spells.py` | `forever_gear.txt`, `era_gear.lua`, `era_spells.lua`, `forever_trainer_seen.txt` |
 | `Chests_Forever.lua` (chest spots) | `build_chests.py` | |
@@ -33,6 +33,7 @@ python tools/build_names.py SRC forever Data/Forever.lua Data/Names_Forever.lua
 python tools/build_foods.py SRC/cdb/Full_DB/ClassicDB_1_12_1_z2815.sql.gz Data/Foods.lua
 
 python tools/build_search.py SRC/QuestieDB forever Data/Search_Forever.lua SRC/cdb/full.sql [Untamed.lua ...]
+python tools/forever_items.py ItemSparse.csv Item.csv     # the Forever client's items, names and numbers (wago.tools, wow_classic_beta build)
 UNTAMED_TRASH_OUT=Data/Trash_Forever.lua python tools/build_search.py SRC/QuestieDB forever /tmp/unused.lua SRC/cdb/full.sql
 
 python tools/build_hunter.py ...          # class quests; rewrites the file, so run it first
