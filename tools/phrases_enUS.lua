@@ -647,7 +647,8 @@ L["On a controller: D-pad moves, Cross selects, Square is the second action, Cir
 L["On foot to %s"] = true
 L["On foot to %s. /ut route again looks for a quicker way with flights and boats."] = true
 L["On the controller"] = true
-L["On your own (quests, vendors, crafting, AH)"] = true
+L["On your own"] = true
+L["On your own: quests, vendors, crafting, drops and the Auction House."] = true
 L["On your wishlist!"] = true
 L["On your wishlist."] = true
 L["Once your pet has the mob's attention (a hit or two): Aimed Shot on cooldown."] = true
