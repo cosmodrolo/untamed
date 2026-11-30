@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.54.1
+- Fixed: 2.54.0 broke the window. One misplaced line stopped the window's own file from loading, so Untamed fell back to its old plain window: the Quality of Life tab was gone, Window and info bar was an empty page, and the loot roll window page was missing. All three are back.
+- Fixed: the first time after logging in, opening a specific page (/rm, /vista, a button that leads to a page) could land on another page of that tab.
+- For us: `python3 tools/check_globals.py` now catches this kind of mistake (a name used outside the block that defines it) before a release.
+
 ## v2.54.0
 - New Professions page (World tab), from the new Untamed Professions module. It shows what the game itself says, read when you open a profession window or talk to a profession trainer: the cheapest skill-ups right now (orange first, then yellow, then green, each sorted by what a craft costs), everything you know, what is still to learn, and where the trainers are. Each recipe lists its materials with how many you have, the price each (a vendor's when vendors sell it, else Auctionator's) and the total; a trainer you have talked to lists what they offered you, with the skill and level each needs and its price. Open each profession once to fill it in.
 - One place for settings: the gear at the top right. It holds Untamed's own settings (Features and alerts), the window and info bar settings, Graphics and the loot roll window. The Today tab's Settings entry is gone.

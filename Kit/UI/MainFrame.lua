@@ -568,9 +568,9 @@ local function decorateWindow()
     GameTooltip:Show()
   end)
   dcBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-end
   -- Untamed: both pointed at OneForAll's Discord; not Untamed's to send people to
   bugBtn:Hide(); dcBtn:Hide()
+end
 
 local function buildUI()
   frame = CreateFrame("Frame", "UntamedKitFrame", UIParent, "BasicFrameTemplateWithInset")

@@ -145,7 +145,9 @@ function ns.KitShow(key)
   local panel = UI.EnsurePanel and UI.EnsurePanel(tab)
   if panel then panel.wantKey = key end
   K:OpenPanel(tab)
-  -- (the tab's OnShow does this; again here so it never depends on which frame showed first)
+  -- (the tab's OnShow does this; again here so it never depends on which frame showed first, and the first open
+  -- after logging in only has its panel now, once the window is built)
+  panel = panel or panels[sec]
   if panel and panel:IsVisible() then Host(panel, sec, key); panel.wantKey = nil end
   return true
 end
