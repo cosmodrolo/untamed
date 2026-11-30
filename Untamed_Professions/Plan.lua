@@ -59,13 +59,16 @@ function P.CheckColors(recipes, skill)
 end
 
 -- args: { skill, cap (the most your rank allows), recipes = { [id] = r }, ranks = { { cap, fee, skill, level } ... },
---   price(itemID) -> copper or nil, learn(rid, r) -> required skill, fee (nil: not something a trainer teaches you),
+--   price(itemID) -> copper or nil,
+--   learn(rid, r) -> required skill, what it costs, how ("trainer", "vendor", "ah", "bag": a pattern in your bags),
+--     the pattern item (nil: nothing you can simply train or buy teaches it: a drop, a quest, a reputation),
 --   target (default: the last rank's cap, or 300) }
 -- Returns { steps = { ... }, mats = { [item] = count }, crafts, cost, fees, unpriced (materials without a price),
 --   skipped (recipes you don't know that no trainer teaches), to = the skill it reaches }
--- A step is { kind = "craft", rid, r, th, from, to, crafts, cost, each, fee, need, learned, unpriced }
+-- A step is { kind = "craft", rid, r, th, from, to, crafts, cost, each, fee, need, learned, unpriced, how, item }
 --   or { kind = "rank", cap, fee, need, level } or { kind = "stuck", from } (nothing gives points from there on).
-local NOMINAL = 100      -- copper stood in for a material with no price, so a plan still forms
+local NOMINAL = 30000    -- copper stood in for a material with no price (3 gold): dear, so a recipe needing one is a
+                         -- last resort, but a plan still forms when nothing has a price
 local STAY = 1.08        -- a recipe in use is kept unless another is this much cheaper per point
 local WORTH = 0.25       -- a recipe this close to grey (a point from fewer than one craft in four) isn't planned with
 function P.MakePlan(args)
@@ -78,8 +81,8 @@ function P.MakePlan(args)
     local th = P.Levels(rid, r)
     local mats = r.r
     if th and mats and #mats > 0 and th[4] > skill then
-      local need, fee
-      if r.l == 1 then need, fee = 0, 0 else need, fee = args.learn(rid, r) end
+      local need, fee, how, item
+      if r.l == 1 then need, fee = 0, 0 else need, fee, how, item = args.learn(rid, r) end
       if need then
         local cost, unpriced = 0, 0
         for i = 1, #mats, 2 do
@@ -87,7 +90,7 @@ function P.MakePlan(args)
           if p then cost = cost + p * mats[i + 1] else cost = cost + NOMINAL * mats[i + 1]; unpriced = unpriced + 1 end
         end
         cands[#cands + 1] = { rid = rid, r = r, th = th, cost = cost, unpriced = unpriced, need = math.max(need, r.l == 1 and 0 or th[1]),
-          fee = fee or 0, learned = r.l == 1 }
+          fee = fee or 0, learned = r.l == 1, how = how, item = item }
       else
         skipped = skipped + 1
       end
@@ -143,7 +146,7 @@ function P.MakePlan(args)
       if best ~= cur then
         cur = best
         curStep = { kind = "craft", rid = best.rid, r = best.r, th = best.th, from = s, to = s, exact = 0, cost = 0, each = best.cost,
-          learned = best.learned, need = best.need, fee = 0, unpriced = best.unpriced }
+          learned = best.learned, need = best.need, fee = 0, unpriced = best.unpriced, how = best.how, item = best.item }
         if not best.learned and not paid[best.rid] then
           paid[best.rid] = true
           curStep.fee = best.fee
@@ -171,5 +174,6 @@ function P.MakePlan(args)
   end
   plan.to = s
   plan.from = skill
+  plan.target = target
   return plan
 end

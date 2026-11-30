@@ -13,5 +13,6 @@
 Data\Thresholds.lua
 Data\Trainer.lua
 Data\Vendor.lua
+Data\Scrolls.lua
 Plan.lua
 Professions.lua

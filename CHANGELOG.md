@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.56.1
+- Leveling plan: it stopped short (261 for Leatherworking) because it only used recipes a trainer teaches, and past about 250 nearly every recipe is taught by a pattern. It now also plans with patterns you already carry, patterns a vendor of your side sells (not reputation quartermasters) and patterns Auctionator has a price for, with the pattern's own price and skill counted. The recipe's page says how to learn it and has a "Find the pattern" button. If it still stops before the top, the whole-plan page says where and why.
+- A recipe that needs a material with no known price is now a last resort, not a bargain.
+- New view, "Shopping list for the plan": every material as its own row (what you have of how many, what the rest costs, dearest first), which the controller can scroll. Picking one shows which steps use it and how many.
+- Text no longer cut off: the list is wider on this page, prices in the list drop the copper once there's gold, the notes in the list are short, and the right side has a smaller picture so its text fits.
+
 ## v2.56.0
 - Professions: a **Leveling plan** (the page now opens on it). From your skill now to the top it lists, stretch by stretch, which recipe to craft, about how many times and what that costs, with the trainer visits in the right place ("See a trainer: Artisan" as soon as your skill allows it, recipes to learn first shown in orange). The first row is the whole plan: every material for all of it, how many you already have, what is still to buy and what that costs.
 - How it stays accurate: your recipes, their materials and which ones you know are read from your game; the skill at which each recipe turns yellow, green and grey comes from this game build's own tables (WoW Forever moved many of them from the old Classic numbers, which is why older guides send you wrong); and the page tells you how many of your known recipes show, in your game, the colour those numbers say they should. What a trainer you've talked to offered (skill, price) is used over any table.

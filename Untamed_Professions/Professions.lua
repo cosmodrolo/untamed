@@ -22,6 +22,12 @@ local function Faction() return (UnitFactionGroup("player") == "Horde") and "H" 
 -- prices and counts
 ---------------------------------------------------------------------------
 local function ItemName(id) return ns.ItemName(id) end
+-- money for a list row: silver is fine print once there's gold, copper once there's silver
+local function Coin(c)
+  c = c or 0
+  if c >= 10000 then c = math.floor(c / 100 + 0.5) * 100 elseif c >= 1000 then c = math.floor(c / 10 + 0.5) * 10 end
+  return ns.Money(c)
+end
 local function Have(id)
   local f = (C_Item and C_Item.GetItemCount) or GetItemCount
   local ok, n = pcall(f, id, true)
@@ -144,7 +150,7 @@ ns.On("PROFESSIONS_SCANNED", function() wipe(trainerCache) end)
 local j, list, mats, notes, buttons
 local opt = { prof = nil, mode = "plan" }
 local sel = {}            -- what the rows stand for: key -> { recipe = r } or { trainer = t } or a plan's step
-local MODES = { { "plan", L["Leveling plan"] }, { "skill", L["Skill-ups right now"] }, { "known", L["Everything I know"] },
+local MODES = { { "plan", L["Leveling plan"] }, { "shop", L["Shopping list for the plan"] }, { "skill", L["Skill-ups right now"] }, { "known", L["Everything I know"] },
   { "learn", L["Still to learn"] }, { "trainers", L["Trainers"] } }
 
 local function MyProfessions()
@@ -219,8 +225,13 @@ local function FillRecipe(r, rid, step)
     local head = { C.GOLD .. string.format(L["Skill %d to %d: craft about %d."], step.from, step.to, step.crafts) .. "|r  "
       .. C.GREY .. L["Materials for all of them:"] .. "|r " .. ns.Money(step.cost) }
     if not step.learned then
-      head[#head + 1] = C.ORANGE .. string.format(L["Learn it first: a trainer teaches it at skill %d"], step.need)
-        .. ((step.fee or 0) > 0 and (", " .. ns.Money(step.fee)) or "") .. ".|r"
+      local what
+      local pat = step.item and ItemName(step.item) or L["its pattern"]
+      if step.how == "bag" then what = string.format(L["Learn it first: use %s from your bags (skill %d)"], pat, step.need)
+      elseif step.how == "vendor" then what = string.format(L["Learn it first: buy %s from a vendor (skill %d)"], pat, step.need)
+      elseif step.how == "ah" then what = string.format(L["Learn it first: buy %s on the Auction House (skill %d)"], pat, step.need)
+      else what = string.format(L["Learn it first: a trainer teaches it at skill %d"], step.need) end
+      head[#head + 1] = C.ORANGE .. what .. ((step.fee or 0) > 0 and (", " .. ns.Money(step.fee)) or "") .. ".|r"
     end
     head[#head + 1] = ""
     mats:SetText(table.concat(head, "\n") .. "\n" .. (mats:GetText() or ""))
@@ -306,7 +317,7 @@ local function LearnFrom(prof, rid, r)
   for _, t in pairs(ns.cdb.profTrainers or {}) do
     if t.prof == prof.id then
       for _, sv in ipairs(t.services or {}) do
-        if sv.n == r.n and sv.st ~= "used" then return sv.rank or 0, sv.cost or 0 end
+        if sv.n == r.n and sv.st ~= "used" then return sv.rank or 0, sv.cost or 0, "trainer" end
       end
     end
   end
@@ -324,7 +335,38 @@ local function LearnFrom(prof, rid, r)
   end
   local lvl = P.TrainerLevels and P.TrainerLevels[rid]
   if lvl and lvl > (UnitLevel("player") or 60) then return nil end
-  return fee[2], fee[1]
+  return fee[2], fee[1], "trainer"
+end
+
+-- A recipe taught by a pattern (most of the recipes past 250 are): one in your bags already, one a vendor of your
+-- side sells (not a reputation quartermaster), or one Auctionator has a price for. nil for the rest: drops with no
+-- price seen, quests, reputation.
+local function AuctionPrice(id)
+  local A = _G.Auctionator
+  local get = A and A.API and A.API.v1 and A.API.v1.GetAuctionPriceByItemID
+  if not get then return nil end
+  local ok, v = pcall(get, "Untamed", id)
+  if ok and type(v) == "number" and v > 0 then return v end
+end
+local function LearnFromPattern(rid)
+  local scroll = P.RecipeScrolls and P.RecipeScrolls[rid]
+  if not scroll then return nil end
+  local item, need = scroll[1], scroll[2] or 1
+  if Have(item) > 0 then return need, 0, "bag", item end
+  local w = ns.ItemWays(item)
+  if w.vendor and not w.repVendor and not w.rep then
+    local db = ns.SearchDB()
+    local it = db and db.I[item]
+    return need, (it and it[16]) or 0, "vendor", item
+  end
+  local p = AuctionPrice(item)
+  if p then return need, p, "ah", item end
+  return nil
+end
+local function Learn(prof, rid, r)
+  local need, fee, how = LearnFrom(prof, rid, r)
+  if need then return need, fee, how or "trainer" end
+  return LearnFromPattern(rid)
 end
 
 local planCache = {}
@@ -333,7 +375,7 @@ local function PlanFor(prof, data, rank, max)
   local c = planCache[prof.id]
   if c and c.key == key then return c.plan end
   local plan = P.MakePlan({ skill = rank, cap = max or rank, recipes = data.recipes, ranks = P.TrainerRanks and P.TrainerRanks[prof.id],
-    price = function(id) return (Price(id)) end, learn = function(rid, r) return LearnFrom(prof, rid, r) end })
+    price = function(id) return (Price(id)) end, learn = function(rid, r) return Learn(prof, rid, r) end })
   plan.same, plan.checked, plan.off = P.CheckColors(data.recipes, data.skill or rank)
   planCache[prof.id] = { key = key, plan = plan }
   return plan
@@ -382,24 +424,26 @@ local function FillPlan(prof, plan)
   j.name:SetText(string.format(L["%s: %d to %d"], L[prof.key], plan.from, plan.to))
   j.sub:SetText(C.GREY .. string.format(L["about %d crafts"], plan.crafts) .. "   " .. L["materials"] .. " |r" .. ns.Money(plan.cost)
     .. ((plan.fees or 0) > 0 and (C.GREY .. "   " .. L["trainers"] .. " |r" .. ns.Money(plan.fees)) or ""))
-  local items = {}
-  for id, need in pairs(plan.mats) do items[#items + 1] = { id = id, need = need, name = ItemName(id) } end
-  table.sort(items, function(a, b) return a.name < b.name end)
-  local lines, buy = {}, 0
-  for _, it in ipairs(items) do
-    local have = Have(it.id)
-    local short = math.max(0, it.need - have)
-    local p, from = Price(it.id)
-    if p then buy = buy + p * short end
-    local icon = ns.ItemIcon(it.id)
-    lines[#lines + 1] = string.format("%s%s%s  %sx%d|r", icon and ("|T" .. icon .. ":16:16|t ") or "", ns.QualityColor(it.id), it.name .. "|r", C.WHITE, it.need)
-      .. "   " .. (short == 0 and (C.GREEN .. L["you have them all"] .. "|r")
-        or (C.ORANGE .. string.format(L["you have %d, %d short"], have, short) .. "|r" .. C.GREY .. "  "
-          .. (p and (ns.Money(p * short) .. C.GREY .. " (" .. (from == "vendor" and L["vendor"] or L["Auction House"]) .. ")") or L["no price known"]) .. "|r"))
+  local kinds, buy, short = 0, 0, 0
+  for id, need in pairs(plan.mats) do
+    kinds = kinds + 1
+    local lack = math.max(0, need - Have(id))
+    if lack > 0 then short = short + 1 end
+    local p = Price(id)
+    if p then buy = buy + p * lack end
   end
-  if #items == 0 then lines[1] = C.GREY .. L["Nothing to craft: no recipe you know or can train gives skill points from here."] .. "|r" end
-  lines[#lines + 1] = ""
-  lines[#lines + 1] = C.GOLD .. L["Still to buy:"] .. "|r " .. ns.Money(buy)
+  local lines = {}
+  if kinds == 0 then
+    lines[1] = C.GREY .. L["Nothing to craft: no recipe you know or can learn gives skill points from here."] .. "|r"
+  else
+    lines[#lines + 1] = C.WHITE .. string.format(L["%d different materials, %d of them still short."], kinds, short) .. "|r"
+    lines[#lines + 1] = C.GOLD .. L["Still to buy:"] .. "|r " .. ns.Money(buy)
+    lines[#lines + 1] = C.GREY .. L["Every material, with what you have and what's short: pick Shopping list in the box above the list."] .. "|r"
+  end
+  if plan.to < (plan.target or 300) then
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = C.ORANGE .. string.format(L["The plan stops at %d: past that, every recipe is taught by a pattern that drops or needs reputation, and none has a price in Auctionator yet. Scan the Auction House, or learn one, and it goes on."], plan.to) .. "|r"
+  end
   mats:SetText(table.concat(lines, "\n"))
   local n = {}
   if (plan.checked or 0) > 0 then
@@ -409,19 +453,48 @@ local function FillPlan(prof, plan)
     end
   end
   n[#n + 1] = L["Counts are averages: a yellow or green recipe doesn't give a point every time, so have a few materials spare."]
-  if plan.unpriced > 0 then n[#n + 1] = L["Some materials have no price (no vendor sells them and Auctionator hasn't seen them): they count as 1 silver each, so the order may not be the cheapest."] end
-  if (plan.skipped or 0) > 0 then n[#n + 1] = string.format(L["%d recipes you don't know come from drops, vendors, quests or reputation: they aren't used. Learn one and the plan takes it in."], plan.skipped) end
+  if plan.unpriced > 0 then n[#n + 1] = L["Some materials have no price (no vendor always stocks them and Auctionator hasn't seen them): a recipe needing one is only used when nothing else will do, and its cost here is a guess."] end
+  if (plan.skipped or 0) > 0 then n[#n + 1] = string.format(L["%d recipes aren't used: their pattern only drops, or needs a quest or reputation, and has no Auction House price. Learn one and the plan takes it in."], plan.skipped) end
   notes:SetText(C.GREY .. table.concat(n, "\n") .. "|r")
   buttons[1]:SetText(L["Nearest trainer"]); buttons[1].act = Nearest
   buttons[2]:Hide()
 end
 
+-- one material of the plan (Shopping list): how many, what you have, where it goes
+local function FillMaterial(prof, plan, id)
+  j.box:Picture(ns.ItemIcon(id) or "Interface\\Icons\\INV_Misc_QuestionMark")
+  j.name:SetText(ns.QualityColor(id) .. ItemName(id) .. "|r")
+  local need, have = plan.mats[id] or 0, Have(id)
+  local lack = math.max(0, need - have)
+  local p, from = Price(id)
+  j.sub:SetText(C.GREY .. string.format(L["the plan needs %d"], need) .. "|r")
+  local lines = {}
+  lines[#lines + 1] = (lack == 0 and (C.GREEN .. string.format(L["You have %d: enough."], have)) or (C.ORANGE .. string.format(L["You have %d, %d short."], have, lack))) .. "|r"
+  lines[#lines + 1] = C.GREY .. (p and (ns.Money(p) .. C.GREY .. " " .. L["each"] .. " (" .. (from == "vendor" and L["vendor"] or L["Auction House"]) .. ")"
+    .. (lack > 0 and ("   " .. L["the ones you lack:"] .. " |r" .. ns.Money(p * lack)) or "|r")) or (L["no price known"] .. "|r"))
+  lines[#lines + 1] = ""
+  for _, st in ipairs(plan.steps) do
+    if st.kind == "craft" then
+      local m = st.r.r
+      for i = 1, #m, 2 do
+        if m[i] == id then lines[#lines + 1] = C.GREY .. st.from .. "-" .. st.to .. "|r  " .. C.WHITE .. st.r.n .. "|r" .. C.GREY .. "  " .. m[i + 1] * st.crafts .. "|r" end
+      end
+    end
+  end
+  mats:SetText(table.concat(lines, "\n"))
+  notes:SetText("")
+  buttons[1]:SetText(L["Find it"]); buttons[1].act = function() if ns.SearchFor then ns.SearchFor(ItemName(id)) end end
+  buttons[2]:Hide()
+end
+
 local function Build(panel)
   j = ns.MakeJournal(panel, L["Pick a recipe or a trainer on the left."])
+  -- (a wider list than other pages: a plan row is a skill range, a recipe name, a count and a price)
+  j.left:SetWidth(430)
   local tb = ns.Toolbar(j.left)
   tb:Dropdown(150, ProfOptions, function() return Current().id end, function(v) opt.prof = v; j.selected = nil end)
   tb:Row()
-  tb:Dropdown(200, MODES, function() return opt.mode end, function(v) opt.mode = v; j.selected = nil end)
+  tb:Dropdown(240, MODES, function() return opt.mode end, function(v) opt.mode = v; j.selected = nil end)
   list = tb:List()
   j.list = list
   buttons = j:Buttons({
@@ -433,15 +506,23 @@ local function Build(panel)
   j.onSelect = function(key)
     local s = sel[key]
     if not s then return end
-    if s.plan then FillPlan(s.prof, s.plan)
+    if s.mat then FillMaterial(s.prof, s.inPlan, s.mat)
+    elseif s.plan then FillPlan(s.prof, s.plan)
     elseif s.rank then FillRank(s.prof, s.rank)
     elseif s.recipe then
       FillRecipe(s.recipe, s.rid, s.step)
       if s.step and not s.step.learned then
-        local t = TrainerOf(s.prof, s.rid)
-        buttons[1]:SetText(L["Trainer for this"]); buttons[1].act = function() if t then GoTrainer(t) else Nearest() end end
+        local st = s.step
+        if st.how == "trainer" or not st.item then
+          local t = TrainerOf(s.prof, s.rid)
+          buttons[1]:SetText(L["Trainer for this"]); buttons[1].act = function() if t then GoTrainer(t) else Nearest() end end
+        else
+          buttons[1]:SetText(L["Find the pattern"]); buttons[1].act = function() if ns.SearchFor then ns.SearchFor(ItemName(st.item)) end end
+        end
       end
     else FillTrainer(s.trainer) end
+    -- (a small picture here: these pages are mostly text)
+    j.box:SetSize(84, 84)
   end
 end
 
@@ -455,7 +536,7 @@ local function Refresh()
   rows[#rows + 1] = { 0, nil, L[prof.key], rank and (C.WHITE .. rank .. "|r" .. C.GREY .. " / " .. max .. "|r") or (C.GREY .. L["not learned"] .. "|r"), nil,
     { L[prof.key], L["Your skill and the most this rank allows, straight from the game."] }, { header = true } }
   if rank and max and rank >= max and max < 300 then
-    rows[#rows + 1] = { 0, nil, C.ORANGE .. L["You're at this rank's cap: see a trainer for the next rank."] .. "|r", "" }
+    rows[#rows + 1] = { 0, nil, C.ORANGE .. L["At this rank's cap: see a trainer"] .. "|r", "" }
   end
   local function Row(key, icon, left, right, what)
     sel[key] = what
@@ -484,25 +565,52 @@ local function Refresh()
         rows[#rows + 1] = { 0, nil, C.GREEN .. L["You're at the top: nothing left to level."] .. "|r", "" }
       else
         Row("plan", "Interface\\Icons\\INV_Scroll_03", C.GOLD .. string.format(L["The whole plan, %d to %d"], plan.from, plan.to) .. "|r",
-          ns.Money(plan.cost + (plan.fees or 0)), { plan = plan, prof = prof })
+          Coin(plan.cost + (plan.fees or 0)), { plan = plan, prof = prof })
         for i, st in ipairs(plan.steps) do
           if st.kind == "rank" then
             Row("k" .. st.cap, "Interface\\Icons\\INV_Misc_Book_09", C.ORANGE .. string.format(L["See a trainer: %s (to %d)"], RANK_NAME[st.cap] or L["next rank"], st.cap) .. "|r",
-              ns.Money((RankSeen(prof, st)) or st.fee), { rank = st, prof = prof })
+              Coin((RankSeen(prof, st)) or st.fee), { rank = st, prof = prof })
           elseif st.kind == "craft" then
             local r = st.r
             Row("p" .. i, r.i or (r.o and ns.ItemIcon(r.o)), C.GREY .. st.from .. "-" .. st.to .. "|r  " .. (st.learned and C.WHITE or C.ORANGE) .. r.n .. "|r" .. C.GREY .. " x" .. st.crafts .. "|r",
-              ns.Money(st.cost) .. (st.unpriced > 0 and (C.GREY .. "+|r") or ""), { recipe = r, rid = st.rid, step = st, prof = prof })
+              Coin(st.cost) .. (st.unpriced > 0 and (C.GREY .. "+|r") or ""), { recipe = r, rid = st.rid, step = st, prof = prof })
           else
-            rows[#rows + 1] = { 0, nil, C.ORANGE .. (st.cap and string.format(L["At %d you need the next rank from a trainer."], st.from)
-              or (st.untilSkill and string.format(L["From %d nothing you know or can train gives points until %d."], st.from, st.untilSkill)
-                or string.format(L["From %d no recipe you know or can train gives points."], st.from))) .. "|r", "" }
+            rows[#rows + 1] = { 0, nil, C.ORANGE .. (st.cap and string.format(L["%d: next rank needed"], st.from)
+              or (st.untilSkill and string.format(L["%d to %d: nothing to craft"], st.from, st.untilSkill)
+                or string.format(L["Stops at %d (see the whole plan)"], st.from))) .. "|r", "" }
           end
         end
-        rows[#rows + 1] = { 0, nil, C.GREY .. L["Orange name: a recipe to learn from a trainer first."] .. "|r", "" }
+        rows[#rows + 1] = { 0, nil, C.GREY .. L["Orange name: learn it first"] .. "|r", "" }
       end
     end
-    rows[#rows + 1] = { 0, nil, C.GREY .. string.format(L["%d recipes, read %s. Open the profession again to refresh."], data.count or 0, date("%b %d %H:%M", data.at or 0)) .. "|r", "" }
+    rows[#rows + 1] = { 0, nil, C.GREY .. string.format(L["%d recipes, read %s"], data.count or 0, date("%b %d %H:%M", data.at or 0)) .. "|r", "" }
+  elseif opt.mode == "shop" then
+    if not rank then
+      rows[#rows + 1] = { 0, nil, C.GREY .. L["You haven't learned this profession."] .. "|r", "" }
+    else
+      local plan = PlanFor(prof, data, rank, max)
+      local items = {}
+      for id, need in pairs(plan.mats) do
+        local have = Have(id)
+        items[#items + 1] = { id = id, need = need, have = have, lack = math.max(0, need - have), name = ItemName(id), price = (Price(id)) }
+      end
+      -- what's still short first, the dearest of those on top
+      table.sort(items, function(a, b)
+        if (a.lack > 0) ~= (b.lack > 0) then return a.lack > 0 end
+        local ca, cb = (a.price or 0) * a.lack, (b.price or 0) * b.lack
+        if ca ~= cb then return ca > cb end
+        return a.name < b.name
+      end)
+      local buy = 0
+      for _, it in ipairs(items) do buy = buy + (it.price or 0) * it.lack end
+      rows[#rows + 1] = { 0, nil, C.GOLD .. string.format(L["For %d to %d"], plan.from, plan.to) .. "|r", C.GREY .. L["to buy"] .. " |r" .. Coin(buy), nil, nil, { header = true } }
+      for _, it in ipairs(items) do
+        local right = it.lack == 0 and (C.GREEN .. L["have"] .. "|r") or (it.price and Coin(it.price * it.lack) or (C.GREY .. "?|r"))
+        Row("m" .. it.id, ns.ItemIcon(it.id), ns.QualityColor(it.id) .. it.name .. "|r" .. C.GREY .. "  " .. (it.lack > 0 and (it.have .. "/" .. it.need) or ("x" .. it.need)) .. "|r", right,
+          { mat = it.id, inPlan = plan, prof = prof })
+      end
+      if #items == 0 then rows[#rows + 1] = { 0, nil, C.GREY .. L["Nothing to craft from here."] .. "|r", "" } end
+    end
   else
     local items = {}
     for rid, r in pairs(data.recipes or {}) do
@@ -533,17 +641,19 @@ local function Refresh()
         rows[#rows + 1] = { 0, nil, d[1] .. d[2] .. "|r", C.GREY .. d[3] .. "|r", nil, nil, { header = true } }
       end
       local d = DIFF[(r.l == 1) and (r.d or 3) or 3]
-      local right = (it.unknown > 0 and it.total == 0) and (C.GREY .. "?|r") or (ns.Money(it.total) .. (it.unknown > 0 and (C.GREY .. "+|r") or ""))
+      local right = (it.unknown > 0 and it.total == 0) and (C.GREY .. "?|r") or (Coin(it.total) .. (it.unknown > 0 and (C.GREY .. "+|r") or ""))
       Row("r" .. it.rid, r.i or (r.o and ns.ItemIcon(r.o)), ((r.l == 1) and d[1] or C.GREY) .. r.n .. "|r" .. (it.can and (" " .. C.GREEN .. L["(ready)"] .. "|r") or ""), right, { recipe = r, rid = it.rid })
     end
     if #items == 0 then
-      rows[#rows + 1] = { 0, nil, C.GREY .. ((opt.mode == "skill") and L["Nothing you know gives skill points now: learn new recipes or see a trainer."]
-        or L["Nothing here."]) .. "|r", "" }
+      rows[#rows + 1] = { 0, nil, C.GREY .. ((opt.mode == "skill") and L["Nothing you know gives points now"] or L["Nothing here."]) .. "|r", "" }
     end
-    rows[#rows + 1] = { 0, nil, C.GREY .. string.format(L["%d recipes, read %s. Open the profession again to refresh."], data.count or 0, date("%b %d %H:%M", data.at or 0)) .. "|r", "" }
+    rows[#rows + 1] = { 0, nil, C.GREY .. string.format(L["%d recipes, read %s"], data.count or 0, date("%b %d %H:%M", data.at or 0)) .. "|r", "" }
   end
   list:Set(rows)
   j:Rows(keys, order)
 end
+
+-- (for the offline tests: open a view by its key)
+function P.SetMode(mode) opt.mode = mode; if j then j.selected = nil end; Refresh() end
 
 ns.ProvidePage("professions", Build, Refresh)

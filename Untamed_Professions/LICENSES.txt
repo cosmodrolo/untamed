@@ -2,7 +2,8 @@ Untamed Professions is free software under the GNU General Public License, versi
 version (the full text is in Untamed's LICENSE file).
 
 Its Data/ folder (the skill at which each recipe is learned and turns yellow, green and grey; trainer fees, who
-teaches what and the profession ranks; the materials vendors always have) comes unchanged from SkillUp Forever by
+teaches what and the profession ranks; the materials vendors always have; which pattern teaches which recipe) comes
+unchanged from SkillUp Forever by
 cjber (https://github.com/cjber/skillup-forever, GPL-3.0-or-later): see SOURCE_SKILLUP.txt and
 tools/port_skillup.py in Untamed's repository. THIRD_PARTY_SKILLUP.md is SkillUp Forever's own list of the sources
 behind that data (the game's own tables, CMaNGOS classic-db, LibPeriodicTable).
