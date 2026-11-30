@@ -37,7 +37,7 @@ local WEIGHT = {
   RESISTANCE0_NAME = 0.02,
   ITEM_MOD_HIT_RATING_SHORT = 18 / 10, ITEM_MOD_HIT_RANGED_RATING_SHORT = 18 / 10,
 }
-local SCORE_VERSION = 2   -- bump when the weights change: items learned with older weights are scored again
+local SCORE_VERSION = 3   -- bump when the weights change: items learned with older weights are scored again
 
 local live, never, asked = {}, {}, {}
 
@@ -47,6 +47,32 @@ local function Stats(id)
   local ok, t = pcall(f, "item:" .. id)
   if ok and type(t) == "table" and not ns.IsSecret(t) then return t end
 end
+
+-- "Classes: Priest, Mage, Warlock" on the tooltip: an item only those classes can wear (Ironweave, the tier sets of
+-- other classes). nil when the tooltip names no classes (anyone can), false when it names classes without Hunter.
+local classesPrefix, hunterName
+local function HunterAllowed(tip)
+  if type(tip) ~= "table" or ns.IsSecret(tip) or type(tip.lines) ~= "table" or ns.IsSecret(tip.lines) then return nil end
+  if not classesPrefix then
+    local fmt = type(ITEM_CLASSES_ALLOWED) == "string" and ITEM_CLASSES_ALLOWED:find("%s", 1, true) and ITEM_CLASSES_ALLOWED or "Classes: %s"
+    classesPrefix = fmt:gsub("%%s.*$", "")
+    local male = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE.HUNTER
+    local female = LOCALIZED_CLASS_NAMES_FEMALE and LOCALIZED_CLASS_NAMES_FEMALE.HUNTER
+    hunterName = { (type(male) == "string" and male or "Hunter"):lower(), (type(female) == "string" and female or "Hunter"):lower() }
+  end
+  for _, line in ipairs(tip.lines) do
+    local text = type(line) == "table" and line.leftText
+    if type(text) == "string" and not ns.IsSecret(text) then
+      text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+      if text:sub(1, #classesPrefix) == classesPrefix then
+        local list = text:sub(#classesPrefix + 1):lower()
+        return list:find(hunterName[1], 1, true) ~= nil or list:find(hunterName[2], 1, true) ~= nil
+      end
+    end
+  end
+  return nil
+end
+ns.GearHunterAllowed = HunterAllowed
 
 local function Compute(id)
   local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
@@ -72,6 +98,10 @@ local function Compute(id)
       pcall(C_Item.RequestLoadItemDataByID, id)
     end
     return nil, false
+  end
+  if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
+    local okC, tipC = pcall(C_TooltipInfo.GetHyperlink, "item:" .. id)
+    if okC and HunterAllowed(tipC) == false then return nil, true end
   end
   local score = 0
   for k, v in pairs(stats) do
@@ -187,6 +217,11 @@ function ns.GearScoreOf(id, link, tdata)
   local key = link and link:match("item:[%-%d:]+")
   -- a tooltip of the very item is the best evidence there is: with one, work it out afresh
   if key and linkScore[key] and not tdata then return linkScore[key], g end
+  -- an item a hunter can't wear is worth nothing to you, whatever the shipped list says
+  if HunterAllowed(tdata or (link and Tip("GetHyperlink", link)) or Tip("GetHyperlink", "item:" .. id)) == false then
+    if key then linkScore[key] = 0 end
+    return 0, nil
+  end
   local ranged = g[1] == "RANGED"
   local add, settled = 0, false
   if link then
@@ -277,12 +312,35 @@ local function PutLearned()
   for id, g in pairs(learned) do
     if rawget(ns.GearItems, id) == nil then rawset(ns.GearItems, id, { g[1], g[2], g[3], g[4] }) end
   end
+  -- shipped items found to be for other classes only ("Classes: Mage") are dropped from the list
+  local _, nev = Learned()
+  for id in pairs(nev) do if rawget(ns.GearItems, id) ~= nil then rawset(ns.GearItems, id, nil) end end
 end
 
 local queue, tries, running = {}, {}, false
+local checkQ, checkTries = {}, {}   -- shipped items whose tooltip's "Classes:" line is still to be read
+local function CheckOne(nev)
+  local id = table.remove(checkQ)
+  local cached = not (C_Item and C_Item.IsItemDataCachedByID) or C_Item.IsItemDataCachedByID(id)
+  if not cached then
+    if C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+    checkTries[id] = (checkTries[id] or 0) + 1
+    if checkTries[id] <= 4 then table.insert(checkQ, 1, id) end
+    return
+  end
+  local ok, tip = pcall(C_TooltipInfo.GetHyperlink, "item:" .. id)
+  if ok and HunterAllowed(tip) == false then
+    nev[id] = true
+    rawset(ns.GearItems, id, nil)
+  end
+end
 local function Step()
   local learned, nev = Learned()
   local done = 0
+  while done < 12 and #queue == 0 and #checkQ > 0 do
+    done = done + 1
+    CheckOne(nev)
+  end
   while done < 12 and #queue > 0 do
     local id = table.remove(queue)
     done = done + 1
@@ -298,10 +356,11 @@ local function Step()
       if tries[id] <= 4 then table.insert(queue, 1, id) end
     end
   end
-  if #queue > 0 then
+  if #queue > 0 or #checkQ > 0 then
     C_Timer.After(0.25, Step)
   else
     running = false
+    UntamedDB.gearClassCheckedFor = SCORE_VERSION
     UntamedDB.gearLearnedFor = ns.GearLearnKey
     if ns.Fire then ns.Fire("GEAR_LEARNED") end
   end
@@ -316,12 +375,16 @@ function ns.GearLearnStart(force)
   local n = 0
   for _ in pairs(db.I) do n = n + 1 end
   ns.GearLearnKey = n
-  if not force and UntamedDB.gearLearnedFor == n then return end
-  wipe(queue)
+  local checkClasses = UntamedDB.gearClassCheckedFor ~= SCORE_VERSION and C_TooltipInfo and C_TooltipInfo.GetHyperlink
+  if not force and UntamedDB.gearLearnedFor == n and not checkClasses then return end
+  wipe(queue); wipe(checkQ)
   for id, it in pairs(db.I) do
     if (it[4] == 2 or it[4] == 4) and rawget(ns.GearItems, id) == nil and not learned[id] and not nev[id] then queue[#queue + 1] = id end
   end
-  if #queue == 0 then UntamedDB.gearLearnedFor = n return end
+  if checkClasses then
+    for id in pairs(ns.GearItems) do if not learned[id] then checkQ[#checkQ + 1] = id end end
+  end
+  if #queue == 0 and #checkQ == 0 then UntamedDB.gearLearnedFor = n; UntamedDB.gearClassCheckedFor = SCORE_VERSION return end
   running = true
   C_Timer.After(0.25, Step)
 end

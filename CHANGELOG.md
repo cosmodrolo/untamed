@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.69.3
+- Gear for other classes only no longer counts: Untamed now reads the tooltip's "Classes:" line (Ironweave Bracers say "Classes: Priest, Mage, Warlock"). Such an item scores 0 in your bags and tooltips, and once after this update the item list is checked in the background (a few minutes) so the Gear Plan, Best in Slot and the slot rankings drop them too.
+
 ## v2.69.2
 - Gear scores fixed: the game reports crit and hit on an item as ratings (14 for 1% crit, 10 for 1% hit on WoW Forever), and Untamed weighed them as if they were percent. Every item scored from the game itself (the new Forever items, and the ones learned in the background) with crit or hit counted 10 to 14 times too much: Sentimental Locket scored 180 instead of 18, Ironweave Bracers 103 instead of 22 (so they showed as an upgrade). Learned scores are worked out again once after this update.
 - Gear you wear or carry is now scored from the game's own stats for that exact item (suffix included, enchant not), the same way for every piece, instead of the shipped number. That fixes Blademaster Leggings (62, now 74) and Blade of Reckoning (46, now 19).
