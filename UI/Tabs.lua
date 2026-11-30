@@ -367,7 +367,7 @@ local function BuildSettings(panel, top)
 end
 ns.BuildSettings = BuildSettings
 
-ns.RegisterTab("settings", L["Settings"], function(panel) BuildSettings(panel) end, function() end)
+ns.RegisterTab("settings", L["Features and alerts"], function(panel) BuildSettings(panel) end, function() end)
 ns.On("REFRESH", function() ns.Fire("MINIMAP_TOGGLE") end)
 
 -- No page in Blizzard's Settings window: on WoW Forever's controller UI an addon page there

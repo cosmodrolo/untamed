@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.54.0
+- New Professions page (World tab), from the new Untamed Professions module. It shows what the game itself says, read when you open a profession window or talk to a profession trainer: the cheapest skill-ups right now (orange first, then yellow, then green, each sorted by what a craft costs), everything you know, what is still to learn, and where the trainers are. Each recipe lists its materials with how many you have, the price each (a vendor's when vendors sell it, else Auctionator's) and the total; a trainer you have talked to lists what they offered you, with the skill and level each needs and its price. Open each profession once to fill it in.
+- One place for settings: the gear at the top right. It holds Untamed's own settings (Features and alerts), the window and info bar settings, Graphics and the loot roll window. The Today tab's Settings entry is gone.
+- Graphics (Vista) now opens inside Untamed's window, on its own page under the gear, and the window's controller support moves between its buttons. /vista opens that page.
+- The loot roll window's settings are a page under the gear too (/rm opens it).
+- The window shows Untamed's own mark and name; the OneForAll logo, the "made by" line and the second version number are gone (the credit for the window's origin is on the version line's tooltip), and the bug report and Discord buttons, which led to OneForAll's Discord, are gone.
+- Bestiary: 47 beasts new in WoW Forever added (Ta'shkal in Mount Hyjal among them), with where they live and what they teach where known.
+- Supplies: ammo that vendors don't sell is listed too (Thorium Headed Arrows, Thorium Shells and the like), with how to get it.
+- "Show on map" on the controller map (OpenMap): the beast you're hunting now shows in every zone it lives in, not only the zone you are in.
+
 ## v2.53.0
 - Routes that follow the ground (the new Untamed Routes module). Whenever Untamed's arrow points somewhere on your continent, Untamed finds a way there on foot over the game's real terrain: around mountains, through passes, along roads. The arrow leads you along it and counts the yards left "on foot"; the way ahead is a line on your minimap, and the whole way a line on the world map. Leave the line and it finds a new one from where you are.
 - The path finder and its terrain data are Shortest Path Forever's (by cjber, GPL), carried inside the module, so Shortest Path Forever itself isn't needed. Nothing is added to Blizzard's Settings or quest tracker; the line is drawn on Untamed's own frames.

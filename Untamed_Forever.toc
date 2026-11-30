@@ -13,6 +13,7 @@
 
 Core\Init.lua
 Data\Forever.lua
+Data\Beasts_ForeverNew.lua
 Data\Names_Forever.lua
 Data\Search_Forever.lua
 Data\Hunter_Forever.lua
@@ -58,6 +59,7 @@ Hunter\Restock.lua
 World\Wishlist.lua
 World\Books.lua
 World\Chests.lua
+World\ProfRecorder.lua
 Map\OpenMap.lua
 Core\Doctor.lua
 Hunter\Character.lua

@@ -78,25 +78,15 @@ local function Changed()
   ShowPreview()
 end
 
--- Options window. Roll Mover keeps its options in its own small window, not in Blizzard's Settings:
--- on WoW Forever's controller UI an addon page in Settings poisons the face buttons when Settings
--- closes, and opening Settings from addon code does the same.
-local options
-local function Button(parent, text, w, onClick)
-  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-  b:SetSize(w, 22); b:SetText(text); b:SetScript("OnClick", onClick)
-  return b
-end
-
+-- Its settings are a page under the gear in Untamed's window (never a page in Blizzard's Settings: on the
+-- controller UI an add-on page there poisons the face buttons when Settings closes).
+local page
 local function RefreshOptions()
-  if not options then return end
-  for _, b in ipairs(options.posButtons) do
-    local fs = b:GetFontString()
-    if fs then
-      if b.key == db.position then fs:SetTextColor(1, 0.82, 0) else fs:SetTextColor(1, 1, 1) end
-    end
+  if not (page and db) then return end
+  for _, b in ipairs(page.posButtons) do
+    if b.SetPrimary then b:SetPrimary(b.key == db.position) end
   end
-  options.size:SetText(string.format(L["Size: %d%%"], math.floor(db.scale * 100 + 0.5)))
+  page.size:SetText(string.format(L["Size: %d%%"], math.floor(db.scale * 100 + 0.5)))
 end
 
 -- Drag the preview outline to place the roll window anywhere (saved as Custom).
@@ -121,85 +111,66 @@ local function StartDragPlace()
   ns.Print(L["Drag the gold outline to where you want loot rolls, then let go."])
 end
 
-local function MakeOptions()
-  options = CreateFrame("Frame", "UntamedRollOptions", UIParent, "BackdropTemplate")
-  options:SetSize(260, 10)
-  options:SetPoint("CENTER", 0, 80)
-  options:SetFrameStrata("DIALOG")
-  options:SetClampedToScreen(true)
-  options:EnableMouse(true)
-  options:SetMovable(true)
-  options:RegisterForDrag("LeftButton")
-  options:SetScript("OnDragStart", options.StartMoving)
-  options:SetScript("OnDragStop", options.StopMovingOrSizing)
-  if options.SetBackdrop then
-    options:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-      tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-  end
-  local title = options:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  title:SetPoint("TOPLEFT", 12, -10)
-  title:SetText(L["Loot roll window"])
-  local close = CreateFrame("Button", nil, options, "UIPanelCloseButton")
-  close:SetPoint("TOPRIGHT", 2, 2)
-  local note = options:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  note:SetPoint("TOPLEFT", 12, -28)
+local function BuildPage(panel)
+  page = panel
+  local note = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  note:SetPoint("TOPLEFT", 12, -10)
   note:SetText(L["Where loot rolls appear:"])
-  local y = -46
-  options.posButtons = {}
+  local y = -36
+  panel.posButtons = {}
   for _, p in ipairs(POSITIONS) do
     if p.key ~= "custom" then
-      local b = Button(options, p.label, 236, function() db.position = p.key; Changed(); RefreshOptions() end)
+      local b = ns.MakeButton(panel, p.label, 300, function() db.position = p.key; Changed(); RefreshOptions() end)
       b.key = p.key
       b:SetPoint("TOPLEFT", 12, y)
-      options.posButtons[#options.posButtons + 1] = b
-      y = y - 24
+      panel.posButtons[#panel.posButtons + 1] = b
+      y = y - 30
     end
   end
-  local drag = Button(options, L["Drag to place it yourself"], 236, StartDragPlace)
+  local drag = ns.MakeButton(panel, L["Drag to place it yourself (mouse)"], 300, StartDragPlace)
   drag.key = "custom"
   drag:SetPoint("TOPLEFT", 12, y)
-  options.posButtons[#options.posButtons + 1] = drag
-  y = y - 32
-  options.size = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  options.size:SetPoint("TOPLEFT", 12, y - 4)
-  local minus = Button(options, "-", 28, function() db.scale = math.max(0.8, db.scale - 0.05); Changed(); RefreshOptions() end)
+  panel.posButtons[#panel.posButtons + 1] = drag
+  y = y - 44
+  panel.size = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  panel.size:SetPoint("TOPLEFT", 12, y - 5)
+  local minus = ns.MakeButton(panel, "-", 40, function() db.scale = math.max(0.8, db.scale - 0.05); Changed(); RefreshOptions() end)
   minus:SetPoint("TOPLEFT", 150, y)
-  local plus = Button(options, "+", 28, function() db.scale = math.min(1.6, db.scale + 0.05); Changed(); RefreshOptions() end)
-  plus:SetPoint("LEFT", minus, "RIGHT", 4, 0)
-  y = y - 30
-  local prev = Button(options, L["Preview"], 114, ShowPreview)
+  local plus = ns.MakeButton(panel, "+", 40, function() db.scale = math.min(1.6, db.scale + 0.05); Changed(); RefreshOptions() end)
+  plus:SetPoint("LEFT", minus, "RIGHT", 6, 0)
+  y = y - 44
+  local prev = ns.MakeButton(panel, L["Preview"], 147, ShowPreview)
   prev:SetPoint("TOPLEFT", 12, y)
-  local reset = Button(options, L["Reset"], 114, function()
+  local reset = ns.MakeButton(panel, L["Reset"], 147, function()
     for k, v in pairs(DEFAULTS) do db[k] = v end
     Changed(); RefreshOptions()
   end)
-  reset:SetPoint("LEFT", prev, "RIGHT", 8, 0)
-  options:SetHeight(-y + 34)
-  options:Hide()
-  tinsert(UISpecialFrames, "UntamedRollOptions")   -- Escape closes it
+  reset:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+  local hint = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  hint:SetPoint("TOPLEFT", 12, y - 40)
+  hint:SetPoint("RIGHT", panel, "RIGHT", -12, 0)
+  hint:SetJustifyH("LEFT")
+  hint:SetText(L["A gold outline shows the spot for a few seconds after each change. The right side is the default: the top middle is where quest and group popups appear, and the controller picks buttons by where they are on screen."])
 end
+ns.RegisterTab("rolls", L["Loot roll window"], BuildPage, RefreshOptions)
+ns.RollWindowToggle = function() ns.UI_Show("rolls") end
 
-local function ToggleOptions()
-  if not options then return end
-  if options:IsShown() then options:Hide() else RefreshOptions(); options:Show() end
-end
-
-ns.RollWindowToggle = function() if options then ToggleOptions() end end
-
-local function Setup()
+local function Setup(old)
   db = ns.db.rollMover
   for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
-  MakeOptions()
-  SLASH_UNTAMEDROLLS1 = "/rollmover"
-  SLASH_UNTAMEDROLLS2 = "/rm"
-  SlashCmdList.UNTAMEDROLLS = function(msg)
-    msg = (msg or ""):lower():match("^%s*(.-)%s*$")
-    if INDEX[msg] then
-      db.position = msg
-      Changed()
-      ns.Print(string.format(L["Roll window set to %s."], POSITIONS[INDEX[msg]].label))
-    elseif msg == "preview" then ShowPreview()
-    else ToggleOptions() end
+  -- (while the old Roll Mover still runs this one last session, /rm stays its own)
+  if not old then
+    SLASH_UNTAMEDROLLS1 = "/rollmover"
+    SLASH_UNTAMEDROLLS2 = "/rm"
+    SlashCmdList.UNTAMEDROLLS = function(msg)
+      msg = (msg or ""):lower():match("^%s*(.-)%s*$")
+      if INDEX[msg] then
+        db.position = msg
+        Changed()
+        ns.Print(string.format(L["Roll window set to %s."], POSITIONS[INDEX[msg]].label))
+      elseif msg == "preview" then ShowPreview()
+      else ns.UI_Show("rolls") end
+    end
   end
   Apply()
   -- If anything resets the window when it opens, put it back right after (outside Blizzard's code).
@@ -212,10 +183,10 @@ ev:RegisterEvent("PLAYER_LOGIN")
 ev:RegisterEvent("PLAYER_REGEN_ENABLED")
 ev:SetScript("OnEvent", function(_, event)
   if event == "PLAYER_LOGIN" then
-    -- the standalone Roll Mover is still on: take its settings over, and let it run this one last session
-    if ns.TakeOver("RollMover", "RollMoverDB", "rollMover") then return end
+    -- the standalone Roll Mover still on: its settings are copied, and it is off from the next /reload
+    local old = ns.TakeOver("RollMover", "RollMoverDB", "rollMover")
     ns.db.rollMover = ns.db.rollMover or {}
-    local ok, err = pcall(Setup)
+    local ok, err = pcall(Setup, old)
     if not ok then ns.Print("Roll window: " .. tostring(err)) end
   elseif event == "PLAYER_REGEN_ENABLED" and pending and db then
     Apply()

@@ -569,6 +569,8 @@ local function decorateWindow()
   end)
   dcBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
+  -- Untamed: both pointed at OneForAll's Discord; not Untamed's to send people to
+  bugBtn:Hide(); dcBtn:Hide()
 
 local function buildUI()
   frame = CreateFrame("Frame", "UntamedKitFrame", UIParent, "BasicFrameTemplateWithInset")
@@ -607,24 +609,32 @@ local function buildUI()
   frame.TitleText:Hide()
   do
     local logo = frame:CreateTexture(nil, "ARTWORK"); logo:SetSize(48, 48); logo:SetPoint("TOPLEFT", 16, -14)
-    FLT.SetTex(logo, FLT.LogoTexture and FLT.LogoTexture("round") or (UI.ASSET_ROOT .. "minimap_icon"))
-    -- ht5 (user 30.10.): the logo in bronze-gold like Classic Refined (the same file, without colour, tinted)
-    logo:SetDesaturated(true); logo:SetVertexColor(1, 0.80, 0.45)
+    -- Untamed's own mark (the window came from OneForAll; its logo and credit line are not shown here, the credit
+    -- is in Kit/SOURCE.txt and in the version line's tooltip)
+    logo:SetTexture("Interface\\AddOns\\Untamed\\Media\\Icon"); logo:SetTexCoord(0.06, 0.94, 0.06, 0.94)
     UI.brandLogo = logo
     local name = FLT.NewFS(frame, nil, "OVERLAY", "GameFontNormalHuge"); name:SetPoint("TOPLEFT", 76, -18)
     do local font, _, flags = name:GetFont(); if font then name:SetFont(font, 22, flags) end end
     name:SetText(UI.DISPLAY_NAME); name:SetTextColor(FLT.TextC(1, 0.93, 0.80))
     local sub = FLT.NewFS(frame, nil, "OVERLAY", "GameFontNormalSmall"); sub:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 1, -4)
     do local font, _, flags = sub:GetFont(); if font then sub:SetFont(font, 10, flags) end end
-    sub:SetText("FOREVER COMPANION"); sub:SetTextColor(FLT.TextC(0.90, 0.68, 0.30))
+    sub:SetText("HUNTER COMPANION"); sub:SetTextColor(FLT.TextC(0.90, 0.68, 0.30))
     local credit = FLT.NewFS(frame, nil, "OVERLAY", "GameFontDisableSmall"); credit:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 22, 4)
-    credit:SetText(L["made by Smoergi"])
+    credit:SetText("")
     -- the addon version at the bottom right, left of the resize grip (user 05.11.)
     local ver = (C_AddOns and C_AddOns.GetAddOnMetadata and FLT.KitFooterVersion())
       or (GetAddOnMetadata and FLT.KitFooterVersion())
     if ver then
       local vfs = FLT.NewFS(frame, nil, "OVERLAY", "GameFontDisableSmall"); vfs:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -40, 4)
       vfs:SetText(L["Version"] .. " " .. ver)
+      -- where the window comes from, for whoever looks: on the version line
+      local about = CreateFrame("Frame", nil, frame); about:SetPoint("TOPLEFT", vfs, -4, 4); about:SetPoint("BOTTOMRIGHT", vfs, 4, -4)
+      about:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine("Untamed " .. ver, 1, 0.82, 0)
+        GameTooltip:AddLine("The window, the info bar and the everyday extras are built on OneForAll " .. FLT.KitVersion() .. " by Smoergi (GPL).", 1, 1, 1, true)
+        GameTooltip:Show()
+      end)
+      about:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
   end
 

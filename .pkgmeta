@@ -5,6 +5,7 @@ move-folders:
   Untamed/Untamed_Dungeons: Untamed_Dungeons
   Untamed/Untamed_Vista: Untamed_Vista
   Untamed/Untamed_Routes: Untamed_Routes
+  Untamed/Untamed_Professions: Untamed_Professions
 
 ignore:
   - tools

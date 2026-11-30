@@ -1067,6 +1067,8 @@ local TAB_META = {
   quests    = { icon = "INV_Misc_Note_02", sub = L["Class quests only hunters can do"] },
   home      = { icon = "Interface\\AddOns\\Untamed\\Media\\Icon", sub = L["What's worth doing right now"] },
   settings  = { icon = "INV_Misc_Gear_01", sub = L["Pick a section on the left. Every switch says what it does."] },
+  window    = { icon = "INV_Misc_Gear_02", sub = L["The window itself, the info bar, the minimap button and profiles"] },
+  rolls     = { icon = "Interface\\Buttons\\UI-GroupLoot-Dice-Up", sub = L["Where the controller's loot roll window appears, and how big"] },
 }
 -- Six sections along the top; each page lives in one of them (the list on the left shows the
 -- pages of the section you're in). Settings is the gear at the right end.
@@ -1085,7 +1087,7 @@ local SECTION_OF = {
   spells = { "hunter", 1 }, talents = { "hunter", 2 }, rotation = { "hunter", 3 }, quests = { "hunter", 4 },
   gear = { "gear", 1 }, wishlist = { "gear", 2 }, dungeons = { "gear", 3 }, reputation = { "gear", 4 }, supplies = { "gear", 5 },
   books = { "world", 1 }, search = { "world", 2 },
-  settings = { "settings", 1 },
+  settings = { "settings", 1 }, window = { "settings", 2 }, rolls = { "settings", 4 },
 }
 -- (2.45-2.48: pages the Kit's Armory, Talents and Books replaced. Since 2.49 those are gone from the Kit and
 -- Untamed's own pages are back; the tables stay empty for the code that asks.)
@@ -1163,7 +1165,6 @@ end
 
 -- the sections and their pages, in order (the Kit's side list, UI/KitHost.lua)
 function ns.UI_SectionPages(secKey)
-  if secKey == "settings" then return tabs.settings and { tabs.settings } or {} end
   return SectionPages(secKey)
 end
 function ns.UI_ActiveTab() return activeTab end

@@ -739,6 +739,28 @@ do
         VendorRow(add, id, tag, playerLevel)
         shown = shown + 1
       end
+      -- Ammo no vendor sells: made by engineers (Thorium Shells, and the Thorium Headed Arrows you trade them for),
+      -- dropped by bosses or sold for reputation. Usually better than the vendor's; often on the Auction House.
+      local bestVendor = ammo[1] and db.I[ammo[1]][2] or 0
+      local other = {}
+      for id, it in pairs(db.I) do
+        if it[4] == 6 and it[5] == sub and not it[6] and it[3] <= playerLevel and it[2] >= bestVendor and next(ns.ItemWays(id)) then other[#other + 1] = id end
+      end
+      table.sort(other, function(a, b) return db.I[a][2] > db.I[b][2] end)
+      if #other > 0 then
+        add(14, nil, C.GOLD .. L["Not sold by vendors"] .. "|r", C.GREY .. L["crafted, quest or drop"] .. "|r")
+        for i = 1, math.min(5, #other) do
+          local id = other[i]
+          local it = db.I[id]
+          local w = ns.ItemWays(id)
+          local how = ns.SourceSummary(id)
+          if it[18] and it[18] ~= "" and it[18] ~= "Crafted" then how = C.HUNTER .. it[18] .. "|r" end
+          if w.quest and it[1] == "Thorium Headed Arrow" then how = how .. C.GREY .. " (" .. L["trade Thorium Shells for them"] .. ")|r" end
+          if w.ah then how = how .. C.GREY .. "  " .. L["or Auction House"] .. "|r" end
+          add(14, ItemIcon(id), QualityColor(id) .. it[1] .. "|r" .. ((id == ammoID) and (C.GREEN .. "  " .. L["equipped"] .. "|r") or ""), how,
+            ItemClick(id), ItemTooltip(id), { mid = C.GREY .. L["lvl "] .. it[3] .. "|r" })
+        end
+      end
     end
 
     -- Quivers and pouches

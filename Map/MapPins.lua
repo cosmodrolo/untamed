@@ -172,12 +172,23 @@ local function Refresh()
   local mapID = WorldMapFrame:GetMapID()
   local pad = PadMode()
   collectPad = pad and 1 or nil
+  -- the controller view shows the whole world at once: what you're hunting ("Show on map") goes on it in every
+  -- zone it lives in, first, so it is never the part cut off when there are many pins
+  local here = pad and C_Map.GetBestMapForUnit("player") or nil
+  if here and ns.IsSecret(here) then here = nil end
+  if pad and focus then
+    for npcId in pairs(focus.npcs) do
+      local b = ns.Beasts[npcId]
+      for m in pairs(b and b[7] or {}) do
+        if m ~= mapID and m ~= here then buildMap = m; AddBeastPins(m, npcId, true, nil, 40) end
+      end
+    end
+  end
   if mapID then Collect(mapID) end
   if pad then
     collectPad = 2
     -- the controller view shows the whole world: your own zone's pins too
-    local here = C_Map.GetBestMapForUnit("player")
-    if here and not ns.IsSecret(here) and here ~= mapID then Collect(here) end
+    if here and here ~= mapID then Collect(here) end
   end
   for i = used + 1, #pins do pins[i].icon:Hide(); pins[i].border:Hide() end
   view.mapID, view.pad, dirty, lastRefresh = mapID, pad, false, GetTime()

@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: |cffabd473Untamed|r Professions
+## Notes: Untamed's professions page: the cheapest skill-ups right now, what each recipe takes and costs, and where the trainers are. Read from the game itself as you play. Loads when you open its page.
+## Author: Alejandro Angulo
+## Version: @project-version@
+## Dependencies: Untamed
+## OptionalDeps: Auctionator, QuestieDB
+## LoadOnDemand: 1
+## IconTexture: Interface\AddOns\Untamed\Media\Icon
+## Category: Hunter
+## X-License: GPL-3.0
+
+Professions.lua

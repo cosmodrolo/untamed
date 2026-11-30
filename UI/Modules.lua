@@ -9,6 +9,9 @@ ns.RegisterModulePage("gearplan", "Untamed_Gear", L["Gear Plan"], "gear", 0.5, "
 ns.RegisterModulePage("dungeonmap", "Untamed_Dungeons", L["Dungeon Map"], "world", 0.5, "INV_Misc_Map02",
   L["Rooms, bosses and the entrance of each dungeon, and where you are inside"])
 
+ns.RegisterModulePage("professions", "Untamed_Professions", L["Professions"], "world", 0.6, "Trade_BlackSmithing",
+  L["The cheapest skill-ups right now, what each recipe takes and costs, and where the trainers are"])
+
 -- load a module now (for its slash commands and windows); true when it's loaded
 function ns.LoadModule(addon)
   local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
@@ -44,27 +47,23 @@ end
 BINDING_NAME_UNTAMED_DUNGEONMAP = L["Small dungeon map"]
 function Untamed_DungeonMap() ns.DungeonMapCommand("") end
 
--- Vista (graphics settings, the Untamed_Vista module): /vista and /fv load it the first time
-function ns.VistaToggle() end
-local function VistaReady()
-  if ns.LoadModule("Untamed_Vista") then return true end
-  ns.Print(L["The Untamed_Vista add-on isn't loaded. Turn it on in the AddOns list and /reload."])
-  return false
-end
+-- Vista (graphics settings, the Untamed_Vista module): a page under the gear; /vista and /fv open it
+ns.RegisterModulePage("vista", "Untamed_Vista", L["Graphics"], "settings", 3, "INV_Misc_Spyglass_03",
+  L["Graphics settings in plain words: four looks, every setting explained, your original settings one press away"])
+function ns.VistaToggle() ns.UI_Show("vista") end
 local vista = CreateFrame("Frame")
 vista:RegisterEvent("PLAYER_LOGIN")
 vista:SetScript("OnEvent", function()
-  -- the standalone Forever Vista is still on: take its settings over, and leave this session to it
-  if ns.TakeOver and ns.TakeOver("ForeverVista", "ForeverVistaDB", "vista") then
-    ns.VistaToggle = function() if SlashCmdList.FOREVERVISTA then SlashCmdList.FOREVERVISTA("") end end
-    return
+  -- the standalone Forever Vista is still on: its settings are copied, and it is off from the next /reload
+  local old = ns.TakeOver and ns.TakeOver("ForeverVista", "ForeverVistaDB", "vista")
+  SLASH_UNTAMEDVISTA1, SLASH_UNTAMEDVISTA2 = "/vista", "/fv"
+  if old then SLASH_UNTAMEDVISTA1, SLASH_UNTAMEDVISTA2 = "/utvista", nil end
+  SlashCmdList.UNTAMEDVISTA = function(msg)
+    msg = (msg or ""):lower():match("^%s*(.-)%s*$")
+    if msg == "" then ns.UI_Show("vista") return end
+    -- "/vista balanced" and the other words go to the module
+    if ns.LoadModule("Untamed_Vista") and ns.VistaSlash then ns.VistaSlash(msg) end
   end
-  local function Slash(msg)
-    if VistaReady() and ns.VistaSlash then ns.VistaSlash(msg) end
-  end
-  SLASH_FOREVERVISTA1, SLASH_FOREVERVISTA2 = "/vista", "/fv"
-  SlashCmdList.FOREVERVISTA = Slash
-  ns.VistaToggle = function() Slash("") end
 end)
 
 -- Routes (the Untamed_Routes module): a walking route over the real ground for wherever the arrow points. The module

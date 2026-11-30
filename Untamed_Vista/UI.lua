@@ -540,6 +540,7 @@ local function CreateWindow()
 		end)
 	end)
 	grip:SetScript("OnMouseUp", function(self) self:SetScript("OnUpdate", nil) end)
+	win.grip = grip
 
 	-- header
 	local crest = Icon(win, 40)
@@ -561,6 +562,7 @@ local function CreateWindow()
 	close:SetScript("OnEnter", function() close.x:SetVertexColor(1, 1, 1) end)
 	close:SetScript("OnLeave", function() close.x:SetVertexColor(0.6, 0.6, 0.66) end)
 	close:SetScript("OnClick", function() win:Hide() end)
+	win.closeButton = close
 
 	-- tabs
 	local names = { "Presets" }
@@ -627,7 +629,8 @@ local function CreateWindow()
 	fa:SetFromAlpha(0) fa:SetToAlpha(1) fa:SetDuration(0.12)
 	win:SetScript("OnShow", function(self)
 		self.open:Play()
-		if not InCombatLockdown() then self:EnableGamePadButton(true) end
+		-- inside Untamed's window the window's own controller support moves between Vista's buttons
+		if not self.embedded and not InCombatLockdown() then self:EnableGamePadButton(true) end
 		local c, n = FPS()
 		self.sub:SetText(MUTED .. "Graphics for WoW Forever  -  |r" .. c .. n .. " fps|r")
 		pages[PRESETS_PAGE].fps:SetText(c .. n .. "|r")
@@ -638,7 +641,36 @@ local function CreateWindow()
 	page = math.max(1, math.min(ns.db.page or 1, #names))
 end
 
+-- Vista lives on a page of Untamed's window (the gear, Graphics): no window of its own, no title bar to drag,
+-- no close button, sized to fit the page.
+function ns.Embed(parent)
+	if not win then CreateWindow() end
+	win.embedded = true
+	win:SetParent(parent)
+	win:SetFrameStrata(parent:GetFrameStrata())
+	win:SetFrameLevel(parent:GetFrameLevel() + 2)
+	win:SetMovable(false)
+	win:RegisterForDrag()
+	win:EnableGamePadButton(false)
+	if win.closeButton then win.closeButton:Hide() end
+	if win.grip then win.grip:Hide() end
+	local function Fit()
+		local pw, ph = parent:GetWidth() or 0, parent:GetHeight() or 0
+		local s = 1
+		if pw > 50 and ph > 50 then s = math.min(1, pw / W, ph / H) end
+		win:SetScale(s)
+		win:ClearAllPoints()
+		win:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+	end
+	parent:HookScript("OnSizeChanged", Fit)
+	parent:HookScript("OnShow", Fit)
+	Fit()
+	win:Show()
+end
+
 function ns.ToggleWindow()
+	local U = _G.UntamedNS
+	if U and U.UI_Show then U.UI_Show("vista") return end
 	if not win then CreateWindow() end
 	if win:IsShown() then win:Hide() else win:Show() end
 end
@@ -662,5 +694,10 @@ end
 
 -- Untamed owns /vista and /fv (UI/Modules.lua) and hands the words on to this
 function ns.SetupUI()
-	_G.UntamedNS.VistaSlash = Slash
+	local U = _G.UntamedNS
+	U.VistaSlash = Slash
+	U.ProvidePage("vista", function(panel) ns.Embed(panel) end, function() end)
 end
+
+-- (the page is handed over as the file loads: Untamed asks for it the moment LoadAddOn returns)
+ns.SetupUI()

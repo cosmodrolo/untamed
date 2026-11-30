@@ -33,28 +33,6 @@ local function BuildNav(panel, sec, title)
     b:SetScript("OnClick", function() ns.UI_SelectTab(t.key) end)
     navButtons[t.key] = b
   end
-  -- Today's tab also holds Untamed's settings
-  if sec == "today" then
-    if UI.NavSeparator then y = UI.NavSeparator(nav, y) end
-    for _, t in ipairs(ns.UI_SectionPages("settings")) do
-      local b
-      b, y = UI.NavEntry(nav, y, t.title, ns.Icon(t.meta.icon))
-      b:SetScript("OnClick", function() ns.UI_SelectTab(t.key) end)
-      navButtons[t.key] = b
-    end
-    -- and the two small tools with their own windows: graphics (Vista) and where loot rolls appear
-    if UI.NavSeparator then y = UI.NavSeparator(nav, y) end
-    local function Tool(label, icon, open)
-      local b
-      b, y = UI.NavEntry(nav, y, label, icon)
-      b:SetScript("OnClick", function()
-        if UI.IsWindowShown and UI.IsWindowShown() and K.ToggleUI then K:ToggleUI() end
-        open()
-      end)
-    end
-    Tool(ns.L["Graphics"], ns.Icon("INV_Misc_Spyglass_03"), function() ns.VistaToggle() end)
-    Tool(ns.L["Loot roll window"], "Interface\\Buttons\\UI-GroupLoot-Dice-Up", function() if ns.RollWindowToggle then ns.RollWindowToggle() end end)
-  end
   nav:SetHeight(math.max(560, -y + 12))
   return true
 end
@@ -62,11 +40,9 @@ function ns.KitNavSelect(key)
   for k, b in pairs(navButtons) do b:SetActive(k == key) end
 end
 
-local function TabOf(key)
-  local sec = ns.UI_SectionOf(key)
-  if sec == "settings" then sec = "today" end
-  return sec
-end
+local function TabOf(key) return ns.UI_SectionOf(key) end
+-- the window's tab for a section: the gear (the Kit's own "settings" tab) holds every settings page
+local function TabKey(sec) return sec == "settings" and "settings" or ("ut_" .. sec) end
 
 -- one tab per Untamed section
 local function Host(panel, sec, key)
@@ -97,6 +73,33 @@ for i, sec in ipairs(ns.UI_SectionList()) do
     panels[sec.key] = panel
     return panel
   end })
+end
+
+-- The gear: one place for every setting. Untamed's own settings, the window's (what the Kit's gear used to show, now
+-- a page here), Graphics (the Vista module) and the loot roll window.
+do
+  local spec
+  for _, sp in ipairs(UI.panels) do if sp.key == "settings" then spec = sp break end end
+  if spec then
+    local kitCreate = spec.create
+    local kitPanel
+    ns.RegisterTab("window", L["Window and info bar"], function(panel)
+      local ok, f = pcall(kitCreate, panel)
+      if not ok or not f then ns.Print("Window settings: " .. tostring(f)) return end
+      kitPanel = f
+      f:ClearAllPoints(); f:SetPoint("TOPLEFT", -6, 4); f:SetPoint("BOTTOMRIGHT", 0, 0)
+    end, function() if kitPanel and kitPanel.Refresh then pcall(kitPanel.Refresh, kitPanel) end end)
+    spec.combatLock = nil
+    spec.create = function(parent)
+      local panel = CreateFrame("Frame", nil, parent)
+      if UI.PlacePanel then UI.PlacePanel(panel, parent, UI.TITLE_BAND_H or 0) else panel:SetAllPoints(parent) end
+      panel.title = L["Settings"]
+      panel:SetScript("OnShow", function(self) Host(self, "settings", self.wantKey); self.wantKey = nil end)
+      panel:SetScript("OnHide", function() if current == "settings" then current = nil; ns.KitTall(false) end end)
+      panels.settings = panel
+      return panel
+    end
+  end
 end
 
 -- Untamed's tabs take more room than the Kit's pages: on them the window grows (ns.db.kitTabH, default 830 high,
@@ -138,7 +141,7 @@ K.PadExtraClose = function() ns.UI_ClosePopups() end
 function ns.KitShow(key)
   if not K.OpenPanel then return false end
   local sec = TabOf(key or ns.UI_ActiveTab() or "home") or "today"
-  local tab = "ut_" .. sec
+  local tab = TabKey(sec)
   local panel = UI.EnsurePanel and UI.EnsurePanel(tab)
   if panel then panel.wantKey = key end
   K:OpenPanel(tab)

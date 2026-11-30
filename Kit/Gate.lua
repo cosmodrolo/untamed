@@ -41,5 +41,5 @@ function ns.Kit.KitFooterVersion()
   local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
   local ok, v = pcall(get, ADDON, "Version")
   v = ok and v and not tostring(v):find("@", 1, true) and v or nil
-  return v and (v .. ", OneForAll " .. KIT_VERSION) or ("OneForAll " .. KIT_VERSION)
+  return v or "?"
 end
