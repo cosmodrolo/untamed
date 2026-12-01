@@ -1162,7 +1162,7 @@ L["Type at least 3 letters: an item (Heavy Shot, Hawkeye's Tunic), an NPC (Hogor
 L["Type what you're after: a name, a zone, a family, an ability and rank (bite 6), fast or slow, rare, new (teaches something you don't know), or a level range (30-40)."] = true
 L["Uncommon or better"] = true
 L["Under your character"] = true
-L["Unexplored parts of the map"] = true
+L["Unexplored parts of the map (without OpenMap)"] = true
 L["Unhappy"] = true
 L["Unit Frames"] = true
 L["Untamed arrow"] = true
