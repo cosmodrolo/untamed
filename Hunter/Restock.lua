@@ -165,8 +165,10 @@ function ns.Restock(quiet, onlyList)
       local left = p.want
       while left > 0 do
         local n = math.min(left, math.max(1, maxStack))
-        if price and price * n > GetMoney() then
-          n = price > 0 and math.floor(GetMoney() / price) or 0
+        -- (the money the game reports doesn't drop until the purchases arrive: count what this run spent)
+        local purse = GetMoney() - spent
+        if price and price * n > purse then
+          n = price > 0 and math.floor(purse / price) or 0
           if n <= 0 then ns.Print(L["Not enough money to finish restocking."]) break end
         end
         BuyMerchantItem(p.index, n)
@@ -178,7 +180,7 @@ function ns.Restock(quiet, onlyList)
     else
       local clicks = math.min(30, math.ceil(p.want / perBuy))
       for _ = 1, clicks do
-        if price and price > GetMoney() then
+        if price and price > GetMoney() - spent then
           ns.Print(L["Not enough money to finish restocking."])
           break
         end

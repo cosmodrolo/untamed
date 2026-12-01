@@ -53,8 +53,9 @@ local function Sample()
     local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") or 0
     seg = { inst, map, "" }
     w.segs[#w.segs + 1] = seg
-    if map and map ~= 0 and not told[map] then
-      told[map] = true
+    -- said once a session, not every time a building or inn in a new zone starts a segment
+    if map and map ~= 0 and not told.any then
+      told.any = true
       local info = C_Map.GetMapInfo and C_Map.GetMapInfo(map)
       if ns.db.walkRecordQuiet ~= true then
         ns.Print(string.format(L["Recording your walk in %s, so routes here can follow real hallways later."], info and info.name or "?"))

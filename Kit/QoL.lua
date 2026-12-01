@@ -2185,7 +2185,8 @@ local function updateBagSlots()
   if type(btn) ~= "table" then return end
   local on = QoL.Get("bagSlots")
   if not bagText then
-    bagText = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    bagText = btn.CreateFontString and btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    if not bagText then return end
     bagText:SetPoint("BOTTOMRIGHT", -2, 3)
   end
   local blizz = btn.Count or _G["MainMenuBarBackpackButtonCount"]

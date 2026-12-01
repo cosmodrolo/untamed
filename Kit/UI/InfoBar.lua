@@ -517,10 +517,13 @@ do -- the recorder runs on every character, bar on or off, so the list knows all
   local function later()
     if pending then return end
     pending = true
-    if C_Timer and C_Timer.After then C_Timer.After(1, function() pending = false; pcall(IB.RecordProfCD) end)
+    if C_Timer and C_Timer.After then C_Timer.After(1, function()
+      pending = false
+      if not (InCombatLockdown and InCombatLockdown()) then pcall(IB.RecordProfCD) end
+    end)
     else pending = false; pcall(IB.RecordProfCD) end
   end
-  for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN", "TRADE_SKILL_UPDATE", "SKILL_LINES_CHANGED" }) do
+  for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN", "TRADE_SKILL_UPDATE", "SKILL_LINES_CHANGED", "PLAYER_REGEN_ENABLED" }) do
     pcall(f.RegisterEvent, f, ev)
   end
   f:SetScript("OnEvent", later)

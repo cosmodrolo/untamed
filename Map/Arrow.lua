@@ -15,13 +15,14 @@ local Advance   -- defined below
 
 -- Is the beast we're looking for in sight (target, mouseover or a nameplate)?
 local function Spotted(npcId)
-  local function is(unit)
+  local function isNow(unit)
     if not UnitExists(unit) then return false end
     local ok, guid = pcall(UnitGUID, unit)
     if not ok or not guid or ns.IsSecret(guid) then return false end
     if ns.NpcIdFromGUID(guid) ~= npcId then return false end
     return not (UnitIsDead and UnitIsDead(unit))
   end
+  local function is(unit) local ok, yes = pcall(isNow, unit); return ok and yes == true end
   if is("target") or is("mouseover") then return true end
   if C_NamePlate and C_NamePlate.GetNamePlates then
     local ok, plates = pcall(C_NamePlate.GetNamePlates)

@@ -96,7 +96,7 @@ local function CheckAspect()
 end
 
 local markedFor
-local function CheckMark()
+local function CheckMarkNow()
   if not ns.db.markReminder or not IsHunter() then return end
   if not UnitExists("target") or not UnitCanAttack("player", "target") or UnitIsDead("target") then return end
   local guid = UnitGUID("target")
@@ -112,6 +112,8 @@ local function CheckMark()
     Alert(C.ORANGE .. L["Boss has no Hunter's Mark."] .. "|r", false)
   end
 end
+-- (in a fight the target's state can come back secret: a check that can't read it is skipped, not an error)
+local function CheckMark() pcall(CheckMarkNow) end
 
 ---------------------------------------------------------------------------
 -- Events

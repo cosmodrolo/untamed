@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.74.4
+- Full check: every page of every tab (33) opened with all modules loaded, no errors; your in-game error logs have no Untamed errors from current versions (the last ones, the damage meter's at 17:00 and older, are all fixed).
+- Restock: a long buy no longer counts on money the game hasn't taken yet (the money shown only drops once the purchases arrive), so it stops at what you can really pay for.
+- Hunter's Mark reminder and the beast-hunting "is it here?" check: a target whose state comes back secret in a fight is skipped instead of risking an error.
+- Profession cooldowns: no longer read in a fight (read again when it ends).
+- Walk recorder: the "Recording your walk" note shows once a session, not every time you step into a building in a new zone.
+- Free bag slots on the backpack button: no error if the game hasn't made the button yet.
+
 ## v2.74.3
 - Flight timer: a /reload (or logging back in) in the air keeps the timer. The flight, its destination and when it took off are kept with the character, and the bar picks up where it was, Stop button and all. A flight saved longer ago than it could last is ignored.
 
