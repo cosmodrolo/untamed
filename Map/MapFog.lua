@@ -71,6 +71,8 @@ local function draw()
   used = 0
   local tint = TINTS[ns.db and ns.db.mapFog or "off"]
   if not (frame and tint) then return end
+  -- OpenMap stitches its own art over this layer and has its own setting (Show / Darken / Hide unexplored areas)
+  if _G.OpenMapAPI then return end
   local mapID = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
   local artID = mapID and C_Map.GetMapArtID and C_Map.GetMapArtID(mapID)
   local list = artID and overlaysOf(artID)

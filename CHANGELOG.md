@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.74.1
+- "Unexplored parts of the map" does nothing while OpenMap is loaded. OpenMap draws its own stitched map over the game's, so Untamed's layer was hidden under it or in the wrong place; OpenMap has its own setting for this (its menu, Look: darken or hide unexplored areas).
+
 ## v2.74.0
 - Info bar: new element "Profession cooldowns" (right-click the bar to add it). Transmutes, Mooncloth, the Salt Shaker and the Snowmaster 9000 for all your characters: how many are ready, or how long until the next one; the tooltip lists each character's cooldowns. Each character is added the first time it logs in with this version.
 - World map: unexplored parts of the map can be shown, plain or with a colour tint so you can see where you haven't been (Settings > Map and minimap > "Unexplored parts of the map"; off by default). The overlay pictures are OneForAll's list from the Forever client. Drawn on Untamed's own layer, nothing inside the game's map.
