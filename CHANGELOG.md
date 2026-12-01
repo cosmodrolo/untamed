@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.75.2
+- /ut marker: shows what Untamed sees of the game's map marker (where it is, whether it can be placed in the world, what the arrow follows and any error), to find why the arrow didn't go to a marker.
+
 ## v2.75.1
 - The map marker is followed: place the game's map marker (OpenMap's Marker button, the left stick on the controller map, or Blizzard's map) and Untamed's arrow points there with a route, flights and boats included. A new marker takes over from a RestedXP step; taking the marker off clears that arrow and RestedXP comes back. Clearing the arrow yourself leaves that marker alone until you move it. Settings (the cog) > Features and alerts > Routes and travel > "Follow the map marker".
 

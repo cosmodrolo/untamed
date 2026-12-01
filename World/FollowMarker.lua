@@ -56,12 +56,39 @@ ns.FollowMarkerCheck = Check
 local ev = CreateFrame("Frame")
 pcall(ev.RegisterEvent, ev, "USER_WAYPOINT_UPDATED")
 pcall(ev.RegisterEvent, ev, "PLAYER_ENTERING_WORLD")
-ev:SetScript("OnEvent", function() pcall(Check) end)
+local function Safe()
+  local ok, err = pcall(Check)
+  if not ok then ns.followMarkerError = tostring(err) end
+end
+ev:SetScript("OnEvent", Safe)
 -- (an event can arrive before the arrow exists, or be missed: look again now and then)
 local acc = 0
 ev:SetScript("OnUpdate", function(_, e)
   acc = acc + e
   if acc < 1 then return end
   acc = 0
-  pcall(Check)
+  Safe()
 end)
+
+-- /ut marker: what Untamed sees of the map marker, to find why the arrow isn't on it
+function ns.MarkerCommand()
+  local P = ns.Print
+  P("Follow the map marker: " .. (ns.db.followMarker == false and "off" or "on"))
+  local okH, has = pcall(C_Map.HasUserWaypoint)
+  P("Game marker: " .. (not okH and ("error " .. tostring(has)) or ns.IsSecret(has) and "secret" or tostring(has)))
+  local okP, point = pcall(C_Map.GetUserWaypoint)
+  if okP and type(point) == "table" then
+    local pos, x, y = point.position
+    if pos then if pos.GetXY then x, y = pos:GetXY() else x, y = pos.x, pos.y end end
+    local info = point.uiMapID and C_Map.GetMapInfo and C_Map.GetMapInfo(point.uiMapID)
+    P(string.format("  on map %s (%s) at %s, %s", tostring(point.uiMapID), info and info.name or "?",
+      ns.IsSecret(x) and "secret" or tostring(x), ns.IsSecret(y) and "secret" or tostring(y)))
+    P("  world position: " .. tostring(point.uiMapID and x and ns.ToWorld(point.uiMapID, x, y) or nil))
+  else
+    P("  no marker read" .. (okP and "" or (": " .. tostring(point))))
+  end
+  local t = ns.Arrow_Target and ns.Arrow_Target()
+  P("Arrow: " .. (t and ((t.label or "?") .. (t.fromMarker and " (the marker)" or t.fromRXP and " (RestedXP)" or "")) or "none"))
+  P("Last marker taken: " .. tostring(last) .. ", left alone: " .. tostring(dismissed))
+  if ns.followMarkerError then P("Last error: " .. ns.followMarkerError) end
+end

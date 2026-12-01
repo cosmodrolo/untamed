@@ -668,6 +668,8 @@ SlashCmdList.UNTAMED = function(msg)
     if ns.RangeCommand then ns.RangeCommand(msg:match("^range%s*(.*)$")) end
   elseif msg == "move" or msg:match("^move ") then
     if ns.MoveCommand then ns.MoveCommand(msg:match("^move%s*(.*)$")) end
+  elseif msg == "marker" then
+    if ns.MarkerCommand then ns.MarkerCommand() end
   elseif msg == "record" or msg:match("^record ") then
     if ns.RecordCommand then ns.RecordCommand(msg:match("^record%s*(.*)$")) end
   elseif msg == "gearcheck" then
@@ -743,6 +745,7 @@ SlashCmdList.UNTAMED = function(msg)
     ns.Print(L["/untamed want <beast name>  put a beast on your wishlist (again to take it off)   |  /untamed wishlist  open it"])
     ns.Print(L["/untamed move  move Untamed's windows (blue boxes; again to lock them)"])
     ns.Print(L["/untamed record  the walk recorder (on = everywhere, off, clear)"])
+    ns.Print(L["/untamed marker  what Untamed sees of the map marker"])
     ns.Print(L["/untamed gearcheck  note your worn and bag gear for a scoring check"])
     ns.Print(L["/untamed tour  a screenshot of every page (stop to end it)"])
   elseif msg == "" then
