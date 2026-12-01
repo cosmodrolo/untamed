@@ -416,6 +416,116 @@ blizz("blz:calendar", N"Calendar", "Interface\\Icons\\INV_Misc_Note_02", "GameTi
 blizz("blz:legacy", N"Legacy", "Interface\\Icons\\Achievement_General", "LegacyMicroButton", nil)
 blizz("blz:shop", N"Shop", "Interface\\Icons\\INV_Misc_Coin_17", "StoreMicroButton", nil)
 
+-- Profession cooldowns (Untamed 2.74.0, idea from OneForAll 6.6.0, own code): transmutes, Mooncloth, Salt Shaker and
+-- the like, for every character. Each character writes its own when it logs in and when a cooldown changes:
+-- UntamedKitDB.profCD[FLT.CharKey()] = { name =, class =, cds = { [key] = ready at (server time) } }
+local PROF_CD = {
+  { key = "transmute", name = N"Transmute", icon = "Interface\\Icons\\Trade_Alchemy",
+    spells = { 17187, 11479, 11480, 17559, 17560, 17561, 17562, 17563, 17564, 17565, 17566, 25146 } },
+  { key = "mooncloth", name = N"Mooncloth", icon = "Interface\\Icons\\INV_Fabric_Moonrag_01", spells = { 18560 } },
+  { key = "saltshaker", name = N"Salt Shaker", icon = "Interface\\Icons\\INV_Egg_05", item = 15846 },
+  { key = "snowmaster", name = N"Snowmaster 9000", icon = "Interface\\Icons\\INV_Misc_Gear_08", item = 17716 },
+}
+IB.PROF_CD = PROF_CD
+local function serverNow() return (GetServerTime and GetServerTime()) or (time and time()) or 0 end
+local function knows(id)
+  if IsPlayerSpell and call(IsPlayerSpell, id) then return true end
+  if IsSpellKnown and call(IsSpellKnown, id) then return true end
+end
+local function spellCD(id)
+  if C_Spell and C_Spell.GetSpellCooldown then
+    local i = call(C_Spell.GetSpellCooldown, id)
+    if type(i) == "table" then return i.startTime, i.duration end
+  end
+  return call(GetSpellCooldown, id)
+end
+-- seconds until ready from a start / duration pair (0 = ready, nil = unreadable, for example secret)
+local function leftOf(start, dur)
+  local ok, left = pcall(function()
+    if not (start and dur) or dur <= 1.5 or start <= 0 then return 0 end
+    return math.max(0, start + dur - GetTime())
+  end)
+  if ok then return left end
+end
+function IB.RecordProfCD()
+  if type(UntamedKitDB) ~= "table" or not FLT.CharKey then return end
+  local cds, now = {}, serverNow()
+  for _, c in ipairs(PROF_CD) do
+    local left
+    if c.spells then
+      for _, id in ipairs(c.spells) do
+        if knows(id) then left = leftOf(spellCD(id)); if left then break end end
+      end
+    elseif c.item and (call((C_Item and C_Item.GetItemCount) or GetItemCount, c.item) or 0) > 0 then
+      left = leftOf(call(C_Container and C_Container.GetItemCooldown or GetItemCooldown, c.item))
+    end
+    if left then cds[c.key] = floor(now + left) end
+  end
+  local key = FLT.CharKey()
+  if not key then return end
+  UntamedKitDB.profCD = UntamedKitDB.profCD or {}
+  if next(cds) then
+    local _, cls = call(UnitClass, "player")
+    UntamedKitDB.profCD[key] = { name = call(UnitName, "player"), class = cls, realm = call(GetRealmName), cds = cds }
+  else
+    UntamedKitDB.profCD[key] = nil
+  end
+end
+local function profCDList()
+  local out, now = {}, serverNow()
+  local t = type(UntamedKitDB) == "table" and UntamedKitDB.profCD or nil
+  for _, ch in pairs(t or {}) do
+    if type(ch) == "table" and type(ch.cds) == "table" then
+      for _, c in ipairs(PROF_CD) do
+        local at = tonumber(ch.cds[c.key])
+        if at then out[#out + 1] = { who = ch.name or "?", class = ch.class, what = c, left = math.max(0, at - now) } end
+      end
+    end
+  end
+  table.sort(out, function(a, b) if a.left ~= b.left then return a.left < b.left end return a.who < b.who end)
+  return out
+end
+IB.ProfCDList = profCDList
+local function span(s)
+  if s <= 0 then return "|cff40ff40" .. L["Ready"] .. "|r" end
+  if s >= 86400 then return fmt("%dd %dh", floor(s / 86400), floor(s % 86400 / 3600)) end
+  if s >= 3600 then return fmt("%dh %dm", floor(s / 3600), floor(s % 3600 / 60)) end
+  return fmt("%dm", math.max(1, floor(s / 60)))
+end
+add({ key = "profcd", label = N"Profession cooldowns", icon = "Interface\\Icons\\Trade_Alchemy", tick = true,
+  events = { "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN", "TRADE_SKILL_UPDATE" },
+  text = function()
+    local list = profCDList()
+    if #list == 0 then return grey(L["None"]) end
+    local ready = 0
+    for _, e in ipairs(list) do if e.left <= 0 then ready = ready + 1 end end
+    if ready > 0 then return "|cff40ff40" .. fmt(L["%d ready"], ready) .. "|r" end
+    return span(list[1].left)
+  end,
+  tip = function(tt)
+    local list = profCDList()
+    if #list == 0 then tt:AddLine(L["No character with a profession cooldown yet. Log in on each one once."], 0.8, 0.8, 0.8, true) end
+    for _, e in ipairs(list) do
+      local cc = RAID_CLASS_COLORS and e.class and RAID_CLASS_COLORS[e.class]
+      local who = cc and fmt("|cff%02x%02x%02x%s|r", floor(cc.r * 255), floor(cc.g * 255), floor(cc.b * 255), e.who) or e.who
+      tt:AddDoubleLine(who .. ": " .. L[e.what.name], span(e.left), 1, 1, 1, 1, 1, 1)
+    end
+  end })
+do -- the recorder runs on every character, bar on or off, so the list knows all of them
+  local f = CreateFrame("Frame")
+  local pending = false
+  local function later()
+    if pending then return end
+    pending = true
+    if C_Timer and C_Timer.After then C_Timer.After(1, function() pending = false; pcall(IB.RecordProfCD) end)
+    else pending = false; pcall(IB.RecordProfCD) end
+  end
+  for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN", "TRADE_SKILL_UPDATE", "SKILL_LINES_CHANGED" }) do
+    pcall(f.RegisterEvent, f, ev)
+  end
+  f:SetScript("OnEvent", later)
+end
+
 add({ key = "mail", label = N"New mail", icon = "Interface\\Icons\\INV_Letter_01", events = { "UPDATE_PENDING_MAIL", "MAIL_CLOSED" },
   text = function() return call(HasNewMail) and ("|cff40ff40" .. L["New mail"] .. "|r") or grey(L["No mail"]) end,
   tip = function(tt)

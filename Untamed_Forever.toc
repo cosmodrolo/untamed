@@ -42,6 +42,7 @@ Core\Geo.lua
 Map\MapPins.lua
 Map\Minimap.lua
 Map\Arrow.lua
+Map\MapFog.lua
 Core\Alerts.lua
 Pets\PetCare.lua
 Pets\Leveling.lua
@@ -105,6 +106,7 @@ Kit\Data.lua
 Kit\ExtraData.lua
 Kit\Data\ZoneLevels.lua
 Kit\Data\Smelting.lua
+Kit\Data\MapOverlays.lua
 Kit\Core.lua
 Kit\QoL.lua
 Kit\BagSort.lua

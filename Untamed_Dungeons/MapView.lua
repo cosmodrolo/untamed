@@ -98,6 +98,7 @@ function D.NewMapView(parent)
   me.arrow:SetAllPoints(); me.arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
 
   local tex, nTex, items, pins = {}, 0, {}, {}
+  local lines, nLine, segs = {}, 0, {} -- the dungeon path (Data\Routes.lua): segs[i] = { line, u1, v1, u2, v2, kind }
   local mask, map, data
   local zoom, ox, oy, follow = 1, 0, 0, false
   local pinScale = 1
@@ -142,9 +143,43 @@ function D.NewMapView(parent)
         end
       end
     end
+    local thick = math.max(1.5, 3.5 * pinScale)
+    for _, sg in ipairs(segs) do
+      local ln = sg[1]
+      local x1, y1 = ToScreen(sg[2], sg[3], k)
+      local x2, y2 = ToScreen(sg[4], sg[5], k)
+      ln:SetStartPoint("TOPLEFT", vp, w / 2 + x1, -h / 2 + y1)
+      ln:SetEndPoint("TOPLEFT", vp, w / 2 + x2, -h / 2 + y2)
+      ln:SetThickness(sg[6] == 1 and thick or thick * 0.7)
+    end
     PlaceMe()
   end
   f.Layout = Layout
+
+  -- the way through the dungeon (Forever Dungeon Routes by Checkov23, MIT): gold the main way, blue a side way
+  local function DrawPath(name)
+    for i = 1, nLine do lines[i]:Hide() end
+    nLine, segs = 0, {}
+    local r = D.ROUTES and D.ROUTES[name]
+    if not r or ns.db.dungeonPath == false or not canvas.CreateLine then return 0 end
+    for _, path in ipairs(r) do
+      local kind = path[1]
+      for i = 2, #path - 3, 2 do
+        local u1, v1, u2, v2 = path[i], path[i + 1], path[i + 2], path[i + 3]
+        if u1 ~= u2 or v1 ~= v2 then
+          nLine = nLine + 1
+          local ln = lines[nLine]
+          if not ln then ln = canvas:CreateLine(nil, "OVERLAY", nil, 6); lines[nLine] = ln end
+          if kind == 1 then ln:SetColorTexture(1, 0.78, 0.2, 0.85) else ln:SetColorTexture(0.55, 0.75, 1, 0.75) end
+          ln:Show()
+          segs[#segs + 1] = { ln, u1, v1, u2, v2, kind }
+        end
+      end
+    end
+    return nLine
+  end
+  function f:PathShown() return nLine > 0 end
+  function f:RedrawPath() if f.name and map and not map.picture then DrawPath(f.name); Layout() end end
 
   local function NextTexture(image, layer, sub)
     nTex = nTex + 1
@@ -282,6 +317,7 @@ function D.NewMapView(parent)
     for _, p in ipairs(pins) do p:Hide() end
     if f.pinTip then f.pinTip:Hide() end
     nTex, items = 0, {}
+    DrawPath(nil)
     zoom, ox, oy = 1, 0, 0
     if not m then f.note:SetText(L["No room map for this dungeon yet."]) return end
     if m.picture then
@@ -346,6 +382,9 @@ function D.NewMapView(parent)
       p:Show()
     end
     f.note:SetText(#(m.bosses or {}) == 0 and L["Boss positions aren't known yet for this dungeon."] or "")
+    if DrawPath(name) > 0 and D.ROUTES[name].approx then
+      f.note:SetText(L["The path is approximate in this dungeon."])
+    end
     me:Hide(); me.u, me.v = nil, nil
     Layout()
     if f.OnMapChanged then f.OnMapChanged(name) end

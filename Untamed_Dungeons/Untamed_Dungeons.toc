@@ -12,6 +12,7 @@
 Data\Maps.lua
 Data\Pictures.lua
 Data\Anchors.lua
+Data\Routes.lua
 Locator.lua
 MapView.lua
 Page.lua

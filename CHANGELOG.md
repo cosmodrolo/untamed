@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.74.0
+- Info bar: new element "Profession cooldowns" (right-click the bar to add it). Transmutes, Mooncloth, the Salt Shaker and the Snowmaster 9000 for all your characters: how many are ready, or how long until the next one; the tooltip lists each character's cooldowns. Each character is added the first time it logs in with this version.
+- World map: unexplored parts of the map can be shown, plain or with a colour tint so you can see where you haven't been (Settings > Map and minimap > "Unexplored parts of the map"; off by default). The overlay pictures are OneForAll's list from the Forever client. Drawn on Untamed's own layer, nothing inside the game's map.
+- Dungeon map: the way through each dungeon as a line (gold the main way, blue a side way), from Forever Dungeon Routes by Checkov23 (MIT), as OneForAll 6.6.0 converted it. "Path" on the map's toolbar turns it off. Hall of Thanes, Ruins of Lordaeron, Excavation Site and City of Dalaran paths are approximate. Blackfathom Deeps and the drawn Forever maps have no path (their pictures use other coordinates).
+- (OneForAll's fix for your position in dungeons high above the flight masters, like Hall of Thanes, was already in Untamed: it tries starting heights above and below.)
+
 ## v2.73.0
 - Flight timer: a Stop button on the bar lands you at the next flight master on the way (the game's own "Request Stop"; the idea from OneForAll).
 - Restock your own list: Settings > Restock list. Any items this character keeps in its bags (food, drink, potions, reagents...) with the amount to keep; "Add something from your bags" picks them. At every merchant that sells one for gold, Untamed buys what's missing when the window opens (hold Shift to skip), or press Restock. Works on every class, not only hunters. Ammo and pet food stay as before.

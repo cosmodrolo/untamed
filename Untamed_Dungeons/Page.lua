@@ -33,6 +33,8 @@ local function Build(panel)
   tb:Button(L["Fit"], 50, function() view:Fit() end)
   tb:Check(L["Follow me"], function() return view and view:Following() end, function(v) view:SetFollow(v) end,
     L["Keep your arrow in the middle of the map."])
+  tb:Check(L["Path"], function() return ns.db.dungeonPath ~= false end, function(v) ns.db.dungeonPath = v and true or false; if view.RedrawPath then view:RedrawPath() end; if D.MiniRedraw then D.MiniRedraw() end end,
+    L["The way through the dungeon: gold the main way, blue a side way. From Forever Dungeon Routes by Checkov23 (MIT)."])
   tb:Button(L["Small window"], 110, function() if D.MiniToggle then D.MiniToggle(true) end end)
   tb:Row()
   tb:Dropdown(170, function()
@@ -131,6 +133,7 @@ local function MakeMini()
   grip:SetScript("OnMouseDown", function() mini:StartSizing("BOTTOMRIGHT") end)
   grip:SetScript("OnMouseUp", function() mini:StopMovingOrSizing(); SavePos(); mini.view.Layout() end)
   mini.view = D.NewMapView(mini)
+  D.MiniRedraw = function() if mini.view.RedrawPath then mini.view:RedrawPath() end end
   mini.view:SetPoint("TOPLEFT", 5, -26); mini.view:SetPoint("BOTTOMRIGHT", -5, 5)
   mini.view.autoWing = true
   mini.view.OnMapChanged = function(name)
