@@ -422,6 +422,7 @@ L["Fly: "] = true
 L["Flying to %s"] = true
 L["Follow RestedXP's arrow"] = true
 L["Follow me"] = true
+L["Follow the map marker"] = true
 L["Food for your pet"] = true
 L["Food in your bags it will eat"] = true
 L["For %d to %d"] = true
@@ -586,6 +587,7 @@ L["Many hunters skip this while leveling to save gold and buy it later if they n
 L["Map and minimap"] = true
 L["Map focus: "] = true
 L["Map layouts: Forever Simple World Map by Tarolg (MIT). Mouse wheel zooms, drag moves."] = true
+L["Map marker (%s)"] = true
 L["Marksmanship"] = true
 L["Marksmanship with a pet"] = true
 L["Materials for all of them:"] = true
@@ -1233,6 +1235,7 @@ L["When a quest lets you pick a reward, a small box beside the quest window says
 L["When a route uses a flight or a boat, list its steps in chat once. /ut route shows them any time."] = true
 L["When an upgrade for you drops in a group, Untamed says so."] = true
 L["When the arrow points somewhere, find a way there on foot: around mountains, along roads. The arrow leads you along it. Off: the arrow points straight there."] = true
+L["When you place the game's map marker (OpenMap's Marker button, or the left stick on the controller map), the arrow points there with a route. It takes over from a RestedXP step until the marker is gone."] = true
 L["When you tame a beast, Untamed notes the abilities it really had. Export that to share corrections."] = true
 L["When you're done learning, abandon the last tamed beast and collect your pet here."] = true
 L["When your Hearthstone (or a mage's or druid's teleport) gets you there sooner, the route starts with it. Untamed learns where your Hearthstone takes you when you set it at an inn or use it once."] = true
