@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.75.1
+- The map marker is followed: place the game's map marker (OpenMap's Marker button, the left stick on the controller map, or Blizzard's map) and Untamed's arrow points there with a route, flights and boats included. A new marker takes over from a RestedXP step; taking the marker off clears that arrow and RestedXP comes back. Clearing the arrow yourself leaves that marker alone until you move it. Settings (the cog) > Features and alerts > Routes and travel > "Follow the map marker".
+
 ## v2.75.0
 - The window is laid out by what things are for:
   - New **Bags** tab: Supplies (ammo, quivers, pet food; was on the Gear tab), Restock list and Leftover quest items (were in Settings: they're tools, not switches).

@@ -69,6 +69,7 @@ World\QuestJunk.lua
 World\Hearth.lua
 World\FlightTimer.lua
 World\FollowRXP.lua
+World\FollowMarker.lua
 Map\OpenMap.lua
 Core\Doctor.lua
 Hunter\Character.lua
