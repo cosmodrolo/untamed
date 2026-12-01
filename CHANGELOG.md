@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.75.3
+- /ut marker also shows the marker's and your own position in the world, and the route's state (searching, a line, or why there's none), to find why a route to a marker in Eastern Plaguelands said "no way there on foot".
+
 ## v2.75.2
 - /ut marker: shows what Untamed sees of the game's map marker (where it is, whether it can be placed in the world, what the arrow follows and any error), to find why the arrow didn't go to a marker.
 

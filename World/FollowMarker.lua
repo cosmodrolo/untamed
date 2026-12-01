@@ -83,12 +83,26 @@ function ns.MarkerCommand()
     local info = point.uiMapID and C_Map.GetMapInfo and C_Map.GetMapInfo(point.uiMapID)
     P(string.format("  on map %s (%s) at %s, %s", tostring(point.uiMapID), info and info.name or "?",
       ns.IsSecret(x) and "secret" or tostring(x), ns.IsSecret(y) and "secret" or tostring(y)))
-    P("  world position: " .. tostring(point.uiMapID and x and ns.ToWorld(point.uiMapID, x, y) or nil))
+    local okW, cont, v = pcall(C_Map.GetWorldPosFromMapPos, point.uiMapID, CreateVector2D(x, y))
+    if okW and v then
+      local wx, wy = v:GetXY()
+      P(string.format("  world: continent %s, %.1f, %.1f", tostring(cont), wx, wy))
+    else
+      P("  world: none")
+    end
   else
     P("  no marker read" .. (okP and "" or (": " .. tostring(point))))
   end
   local t = ns.Arrow_Target and ns.Arrow_Target()
   P("Arrow: " .. (t and ((t.label or "?") .. (t.fromMarker and " (the marker)" or t.fromRXP and " (RestedXP)" or "")) or "none"))
+  local okU, ua, ub, _, inst = pcall(UnitPosition, "player")
+  if okU and type(ua) == "number" and not ns.IsSecret(ua) and not ns.IsSecret(ub) then
+    P(string.format("You: continent %s, %.1f, %.1f", tostring(inst), ua, ub))
+  end
+  if ns.Routes and ns.Routes.Status then
+    local st, why = ns.Routes.Status()
+    P("Route: " .. tostring(st) .. (why and (" (" .. why .. ")") or ""))
+  end
   P("Last marker taken: " .. tostring(last) .. ", left alone: " .. tostring(dismissed))
   if ns.followMarkerError then P("Last error: " .. ns.followMarkerError) end
 end
