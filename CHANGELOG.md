@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.74.3
+- Flight timer: a /reload (or logging back in) in the air keeps the timer. The flight, its destination and when it took off are kept with the character, and the bar picks up where it was, Stop button and all. A flight saved longer ago than it could last is ignored.
+
 ## v2.74.2
 - Trips: the Hearthstone no longer sends you the long way round. Bound in Ironforge at Cenarion Hold, going to Winterspring, the trip said "Hearthstone to Ironforge" then the boat from Menethil, because the walk from Ironforge to Menethil Harbor was never measured and counted as a straight 1.2k yd line through the mountain. Now the walks out of your Hearthstone's landing are measured like any other; landing in Ironforge or Undercity (built under the ground, where the walking terrain is the mountain or the field above), only the city's own flight master and the tram are walked to.
 - Trips: the Hearthstone (an hour's cooldown) is only used when it gets you there at least 3 minutes and a quarter of the trip sooner than the best trip without it. The Winterspring trip is the flight to Everlook again.

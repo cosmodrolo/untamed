@@ -80,6 +80,7 @@ local function Build()
     if not (flight and TaxiRequestEarlyLanding) then return end
     TaxiRequestEarlyLanding()
     flight.stopping = true
+    if ns.FlightTimerSave then ns.FlightTimerSave() end
     Show()
   end)
   bar.stop:SetPoint("RIGHT", -4, 0)
@@ -117,19 +118,47 @@ Show = function()
   bar:Show()
 end
 
+-- The flight is kept in the character's saved data (2.74.3), so a /reload or a relog in the air picks it up again:
+-- ns.cdb.flightNow = { from, to, name, total, timed, stopping, began = server time it took off }
+local function ServerNow() return GetServerTime and GetServerTime() or nil end
+local function Save()
+  if not ns.cdb then return end
+  local f, now = flight, ServerNow()
+  if not (f and now) then ns.cdb.flightNow = nil return end
+  ns.cdb.flightNow = { from = f.from, to = f.to, name = f.name, total = f.total, timed = f.timed, stopping = f.stopping,
+    began = math.floor(now - (GetTime() - f.start) + 0.5) }
+end
+ns.FlightTimerSave = Save
+
+local function Resume()
+  local saved, now = ns.cdb and ns.cdb.flightNow, ServerNow()
+  if type(saved) ~= "table" or not (now and saved.began) then return end
+  local ago = now - saved.began
+  -- a saved flight longer ago than it could last is a stale one (logged out on the ground, the game crashed...)
+  if ago < 0 or ago > math.max((saved.total or 0) + 120, 60 * 60) then return end
+  return { from = saved.from, to = saved.to, name = saved.name or L["your flight's end"], total = saved.total,
+    timed = saved.timed, stopping = saved.stopping, start = GetTime() - ago }
+end
+
 local function Start()
   local p = pending
   pending = nil
-  if not (p and p.to) then flight = { name = L["your flight's end"], start = GetTime() } return end
+  if not (p and p.to) then
+    flight = Resume() or { name = L["your flight's end"], start = GetTime() }
+    Save()
+    return
+  end
   local total, timed
   if p.from then total, timed = Duration(p.from, p.to) end
   flight = { from = p.from, to = p.to, name = NodeName(p.to), start = GetTime(), total = total, timed = timed }
+  Save()
 end
 
 -- landed: a whole flight to the flight master it was for is kept as that flight's time
 local function Land()
   local f = flight
   flight = nil
+  if ns.cdb then ns.cdb.flightNow = nil end
   if bar then bar:Hide() end
   if not (f and f.from and f.to) then return end
   local took = GetTime() - f.start
