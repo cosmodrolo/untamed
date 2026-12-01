@@ -210,8 +210,16 @@ for name, args, want in TRIPS:
     if not ok: bad += 1
     print("%-26s %s  [%d frames, %.1fs]%s" % (name, res, frames, time.time() - t, "" if ok else "   <-- expected " + ", ".join(want)))
 G.HEARTH(False)
-# a boat Untamed has timed: the trip waits for its real departure
+# bound in Ironforge, at Cenarion Hold going to Winterspring, a boat about to leave (2.74.2): hearthing to
+# Ironforge, flying to Menethil, the boat and a flight saved 2 minutes of 18; the plain flight wins
 G.TIMED(True)
+lua.execute('BAGS[6948] = 1; UntamedNS.HearthSpot = function() return { name = "Ironforge", map = 0, x = -4841.8, y = -859.8 } end')
+res, frames = G.PLAN(1, -6761.8, 772.0, 1, 4888, -4593, "Vi'el")
+ok = res.startswith("18 min: Fly to Everlook")
+if not ok: bad += 1
+print("%-26s %s%s" % ("Hearth IF: Silithus -> WS", res, "" if ok else "   <-- expected the flight to Everlook"))
+G.HEARTH(False)
+# a boat Untamed has timed: the trip waits for its real departure
 res, frames = G.PLAN(0, -3792, -783, 1, -4370, 3340, "Feathermoon")
 ok = "(leaves in" in res or "Take the boat to Theramore, " in res
 print("%-26s %s%s" % ("timed: Menethil -> Feathermoon", res, "" if ok else "   <-- expected a timed boat"))

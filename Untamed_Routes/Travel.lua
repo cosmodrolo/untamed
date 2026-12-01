@@ -104,12 +104,12 @@ local function CastTime(t)
   end
   return t.cast or 10000
 end
-function Travel.Teleports(now)
+function Travel.Teleports(now, noHearth)
   local places, ready = {}, {}
   if ns.db.routeHearth == false then return places, ready end
   local hearth = ns.HearthSpot and ns.HearthSpot()
   for _, t in ipairs(R.Teleports or EMPTY) do
-    local to = t.to or (t.bind and hearth)
+    local to = t.to or (t.bind and not noHearth and hearth)
     if to and Known(t) then
       places[#places + 1] = { map = to.map, x = to.x, y = to.y, z = to.z, label = t.bind and hearth and hearth.name or nil,
         bind = t.bind, spell = t.spell, item = t.item, cast = CastTime(t) }
@@ -164,14 +164,49 @@ end
 -- shorter than a straight line and no nearer than the search has reached. As soon as the best trip it finds uses
 -- only walks that are measured, nothing still unmeasured can beat it: that is the answer, and the searches stop.
 local CONSIDER_EVERY = 0.1   -- seconds between asking the planner while the searches run
+-- Cities built under the ground, where the walking terrain (outdoor ground only) runs over the top
+local UNDERGROUND = {
+  { map = 0, x = -4890, y = -980, r = 420 },  -- Ironforge
+  { map = 0, x = 1600, y = 240, r = 260 },    -- Undercity
+}
+function Travel.Underground(p)
+  for _, c in ipairs(UNDERGROUND) do
+    if p.map == c.map and (p.x - c.x) ^ 2 + (p.y - c.y) ^ 2 <= c.r * c.r then return c.r * 1.2 end
+  end
+end
+
+local planOnce
+-- The Hearthstone has an hour's cooldown: a trip spends it only when it gets you there at least 3 minutes and a quarter
+-- of the trip sooner than the best trip without it (2.74.2; 2 minutes off 18 through a hearth, a flight, a boat and
+-- another flight wasn't worth it).
+local HEARTH_WORTH_MS, HEARTH_WORTH_SHARE = 3 * 60 * 1000, 0.25
+local function UsesHearth(plan)
+  for _, leg in ipairs(plan and plan.legs or EMPTY) do
+    if leg.mode == "teleport" and leg.teleport and leg.teleport.bind then return true end
+  end
+end
 function Travel.Plan(from, to, done)
+  planOnce(from, to, function(plan, options, why)
+    if not UsesHearth(plan) then return done(plan, options, why) end
+    planOnce(from, to, function(plain, plainOptions, plainWhy)
+      local gain = plain and plain.arrive and plan.arrive and (plain.arrive - plainOptions.now) - (plan.arrive - options.now)
+      local plainTime = plain and plain.arrive and plain.arrive - plainOptions.now
+      if plain and gain and (gain < HEARTH_WORTH_MS or gain < (plainTime or 0) * HEARTH_WORTH_SHARE) then
+        return done(plain, plainOptions, plainWhy)
+      end
+      done(plan, options, why)
+    end, true)
+  end)
+end
+
+planOnce = function(from, to, done, noHearth)
   Travel.Cancel()
   local my = seq
   local faction = UnitFactionGroup and UnitFactionGroup("player") or nil
   local class = UnitClass and select(2, UnitClass("player")) or nil
   local Timetable = R.Timetable
   local clock = Timetable and Timetable.NowMs or function() return GetTime() * 1000 end
-  local teleports, teleportReady = Travel.Teleports(clock())
+  local teleports, teleportReady = Travel.Teleports(clock(), noHearth)
   local anchors = Timetable and Timetable.Anchors() or EMPTY
   local places = Planner.Places({ docks = R.Docks, taxiNodes = R.TaxiNodes, portals = R.Portals, faction = faction, class = class,
     teleports = teleports })
@@ -235,11 +270,13 @@ function Travel.Plan(from, to, done)
   end
 
   -- every place on the point's continent, measured in one search: from the point out, or (reverse) from them to it
-  local function Batch(point, reverse, also)
+  local function Batch(point, reverse, also, within)
     if not Path.HasData(point.map) then return end
     local targets = {}
     for _, place in ipairs(places) do
-      if place.map == point.map then targets[#targets + 1] = place end
+      if place.map == point.map and (not within or (place.x - point.x) ^ 2 + (place.y - point.y) ^ 2 <= within * within) then
+        targets[#targets + 1] = place
+      end
     end
     if also then targets[#targets + 1] = also end
     exact[point.map] = true
@@ -260,6 +297,14 @@ function Travel.Plan(from, to, done)
 
   Batch(from, false, from.map == to.map and to or nil)
   Batch(to, true)
+  -- The Hearthstone lands wherever you bound, so it has no walks baked ahead like the fixed teleports: measure the
+  -- walks out of its landing too (2.74.2). Unmeasured, the planner took a straight line, and from Ironforge that went
+  -- through the mountain to Menethil Harbor in 1.2k yd.
+  -- Landing inside a city under the ground (Ironforge, Undercity), the terrain is the mountain or the field above it:
+  -- from there only the city's own places (its flight master, the tram) are walked to.
+  for _, t in ipairs(teleports) do
+    if t.bind then Batch(t, false, nil, Travel.Underground(t)) end
+  end
   if #batches == 0 then C_Timer.After(0, function() Consider(true) end) end
 end
 
