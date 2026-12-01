@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.74.5
+- Every /ut command run once in the test setup: /ut doctor no longer stops with an error when the game gives no minimap marks list.
+- /ut help no longer lists /ut runs (the dungeon tracker was removed in 2.71.0); /ut help all now lists /ut move, /ut record, /ut gearcheck and /ut tour. The Kit's leftover /ofa tracker and /ofa share commands are gone, and /ofa mem reads Untamed's memory (it asked for an add-on that no longer exists).
+
 ## v2.74.4
 - Full check: every page of every tab (33) opened with all modules loaded, no errors; your in-game error logs have no Untamed errors from current versions (the last ones, the damage meter's at 17:00 and older, are all fixed).
 - Restock: a long buy no longer counts on money the game hasn't taken yet (the money shown only drops once the purchases arrive), so it stops at what you can really pay for.

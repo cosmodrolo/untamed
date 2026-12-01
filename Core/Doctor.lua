@@ -116,7 +116,7 @@ function ns.Doctor()
   local pc = ns.PlayerWorld and ns.PlayerWorld()
   Line(pc ~= nil, "Your world position", pc and "ok" or "not given (indoors?)")
   local okV, list = Try(C_VignetteInfo and C_VignetteInfo.GetVignettes)
-  Line(okV, "Minimap marks (rares)", okV and (#list .. " right now") or list)
+  Line(okV, "Minimap marks (rares)", okV and ((type(list) == "table" and #list or 0) .. " right now") or list)
   local okS = Try(UnitExists, "softinteract")
   Line(okS, "Interact target (chest right here)")
 

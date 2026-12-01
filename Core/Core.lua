@@ -713,7 +713,6 @@ SlashCmdList.UNTAMED = function(msg)
     ns.Print(L["/ut clear  clear the arrow and the map focus"])
     ns.Print(L["/ut hud move  drag the display under your character"])
     ns.Print(L["/ut meter  your pet's share of your damage (new = new session, move, lock, size 120, reset, off, on)"])
-    ns.Print(L["/ut runs  the dungeon tracker (in a dungeon), or your runs (reset: back to its place)"])
     ns.Print(L["/ut rxp  the arrow follows RestedXP's destination, or stops"])
     ns.Print(L["/ut dmg  the damage meter (history, pvp, taken, heal, group, total, last, compact, reset world|dungeon|all)"])
     ns.Print(L["/ut kit  the Kit window (OneForAll's armory, professions, books and extras; also /ofa)"])
@@ -742,6 +741,10 @@ SlashCmdList.UNTAMED = function(msg)
     ns.Print(L["/untamed tamedfrom <beast>  which beast the pet that's out was tamed from"])
     ns.Print(L["/untamed range  the range meter (off, on, alerts, always)"])
     ns.Print(L["/untamed want <beast name>  put a beast on your wishlist (again to take it off)   |  /untamed wishlist  open it"])
+    ns.Print(L["/untamed move  move Untamed's windows (blue boxes; again to lock them)"])
+    ns.Print(L["/untamed record  the walk recorder (on = everywhere, off, clear)"])
+    ns.Print(L["/untamed gearcheck  note your worn and bag gear for a scoring check"])
+    ns.Print(L["/untamed tour  a screenshot of every page (stop to end it)"])
   elseif msg == "" then
     if ns.UI_Toggle then ns.UI_Toggle() end
   else

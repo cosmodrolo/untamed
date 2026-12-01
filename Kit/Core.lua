@@ -345,10 +345,6 @@ SlashCmdList.UNTAMEDKIT = function(cmd)
     FLT:Refresh()
   elseif cmd == "craft" then
     if FLT.CraftList then FLT.CraftList.Toggle() end
-  elseif cmd == "tracker" then
-    if FLT.RunTracker then FLT.RunTracker.Toggle() end
-  elseif cmd == "tracker test" then
-    if FLT.RunTracker then FLT.RunTracker.Test() end
   elseif cmd == "where" then
     -- Prints the current map and coordinates, to correct map pins in the data.
     local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
@@ -369,25 +365,15 @@ SlashCmdList.UNTAMEDKIT = function(cmd)
   elseif cmd == "tabs reset" then
     if FLT.UI and FLT.UI.ResetTabs then FLT.UI.ResetTabs() end
     msg(L["Tab selection reset to the defaults for this character."])
-  elseif cmd == "share test" then
-    if FLT.QuestShareTest then FLT:QuestShareTest() end
   elseif cmd == "questmarks test" then
     if FLT.QuestMarks then FLT.QuestMarks.Test() end
   elseif cmd == "chathistory" then
     if FLT.QoL and FLT.QoL.ChatHistoryInfo then FLT.QoL.ChatHistoryInfo() end
-  elseif cmd == "share" then
-    if FLT.OpenQuestShare then FLT:OpenQuestShare() end
-  elseif cmd == "share on" or cmd == "share off" then
-    if FLT.SetQuestShareOption then FLT:SetQuestShareOption("popup", cmd == "share on") end
-    msg(cmd == "share on" and L["Quest share popup enabled."] or L["Quest share popup disabled. /ofa share still opens it manually."])
-  elseif cmd == "share emote on" or cmd == "share emote off" then
-    if FLT.SetQuestShareOption then FLT:SetQuestShareOption("emote", cmd == "share emote on") end
-    msg(cmd == "share emote on" and L["Share emote enabled."] or L["Share emote disabled."])
   elseif cmd == "mem" then
     -- memory check: the number includes garbage that Lua has not freed yet
     local get = (C_AddOns and C_AddOns.GetAddOnMemoryUsage) or GetAddOnMemoryUsage
     if UpdateAddOnMemoryUsage then UpdateAddOnMemoryUsage() end
-    local kb = get and get("UntamedKit")
+    local kb = get and get("Untamed")
     if kb then msg(string.format(L["Memory: %.1f MB (includes garbage the game has not cleaned up yet)."], kb / 1024)) end
   elseif cmd == "cpu" or cmd == "cpu reset" then
     -- which of our files use the CPU (6.2.17-beta54; only with /console scriptProfile 1 and a /reload, see Profiler.lua)

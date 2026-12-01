@@ -172,7 +172,7 @@ local SECTIONS = {
         after = function(v) if ns.PadCommand then ns.PadCommand(v and "on" or "off") end end },
       { "choose", L["Look of the window"], "theme", ThemeChoices(), "savage",
         after = function() ns.Print(C.GOLD .. L["Type /reload to see the new look."] .. "|r") end },
-      { "button", L["Move Untamed's windows"], function() if ns.MoveCommand then ns.MoveCommand() end end, L["A blue box over every Untamed window on the screen (the arrow, the dungeon tracker, the meters, the alerts...): drag one to move it, mouse wheel to make it bigger or smaller, right-click for its own place again. Also /ut move; /ut move reset puts them all back."] },
+      { "button", L["Move Untamed's windows"], function() if ns.MoveCommand then ns.MoveCommand() end end, L["A blue box over every Untamed window on the screen (the arrow, the meters, the alerts...): drag one to move it, mouse wheel to make it bigger or smaller, right-click for its own place again. Also /ut move; /ut move reset puts them all back."] },
       { "button", L["Reset this window's size"], function() if ns.UI_ResetWindow then ns.UI_ResetWindow() end end, L["Back to its starting size, in the middle of the screen. Also /ut window reset."] },
     } },
   { key = "display", title = L["Under your character"], icon = "Ability_Hunter_SniperShot",
