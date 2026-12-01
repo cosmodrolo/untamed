@@ -78,15 +78,19 @@ L["/untamed books  library books   |  /untamed book  arrow to the nearest one yo
 L["/untamed chests  chest spots on the map (on, off, minimap)   |  /untamed scan  what the game marks on your minimap"] = true
 L["/untamed clear  clear map focus and the navigation arrow   |  /untamed spot  arrow to the next spawn spot"] = true
 L["/untamed doctor  self-check: what the game answers for each part of Untamed"] = true
+L["/untamed gearcheck  note your worn and bag gear for a scoring check"] = true
 L["/untamed hud  the hunter display under your character (move, lock, reset, scale 1.2, off, on)"] = true
 L["/untamed loot  the dungeon loot card (move, lock, size 80, reset, stay, need, off, on)"] = true
 L["/untamed mem  how much memory Untamed is using"] = true
+L["/untamed move  move Untamed's windows (blue boxes; again to lock them)"] = true
 L["/untamed pad on | off  the controller in Untamed's window"] = true
 L["/untamed range  the range meter (off, on, alerts, always)"] = true
+L["/untamed record  the walk recorder (on = everywhere, off, clear)"] = true
 L["/untamed recorded  what Untamed has noted as you play"] = true
 L["/untamed search <text>  (or /ut s <text>)  find any item, NPC or beast and where to get it"] = true
 L["/untamed talents debug  what the talent window reports, for bug reports"] = true
 L["/untamed tamedfrom <beast>  which beast the pet that's out was tamed from"] = true
+L["/untamed tour  a screenshot of every page (stop to end it)"] = true
 L["/untamed want <beast name>  put a beast on your wishlist (again to take it off)   |  /untamed wishlist  open it"] = true
 L["/untamed worn  every item you wear with its score and rank"] = true
 L["/untamed zone  what your pet can learn in this zone   |  /untamed next  skip to the next route stop"] = true
@@ -102,7 +106,6 @@ L["/ut kit  the Kit window (OneForAll's armory, professions, books and extras; a
 L["/ut meter  your pet's share of your damage (new = new session, move, lock, size 120, reset, off, on)"] = true
 L["/ut pad on | off: the controller in Untamed's window. Now: "] = true
 L["/ut range off, on, alerts (only when too close or too far), always  (/ut hud move moves it)"] = true
-L["/ut runs  the dungeon tracker (in a dungeon), or your runs (reset: back to its place)"] = true
 L["/ut rxp  the arrow follows RestedXP's destination, or stops"] = true
 L["/ut s <name>  find any item, NPC or beast and where to get it"] = true
 L["/ut want <beast name>, for example /ut want broken tooth"] = true
@@ -110,7 +113,7 @@ L["/ut want <beast>  put a beast on your wishlist (again to take it off)"] = tru
 L["/ut window reset  the window back to its starting size and place"] = true
 L["/ut zone  what your pet can learn in this zone"] = true
 L["6 to 10 levels from now."] = true
-L["A blue box over every Untamed window on the screen (the arrow, the dungeon tracker, the meters, the alerts...): drag one to move it, mouse wheel to make it bigger or smaller, right-click for its own place again. Also /ut move; /ut move reset puts them all back."] = true
+L["A blue box over every Untamed window on the screen (the arrow, the meters, the alerts...): drag one to move it, mouse wheel to make it bigger or smaller, right-click for its own place again. Also /ut move; /ut move reset puts them all back."] = true
 L["A chat line listing the new spell ranks your level unlocked."] = true
 L["A chat line saying where to spend the point you just earned."] = true
 L["A chat line when you enter a zone with beasts that teach your pet something new."] = true
