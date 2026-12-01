@@ -81,6 +81,7 @@ L["/untamed doctor  self-check: what the game answers for each part of Untamed"]
 L["/untamed gearcheck  note your worn and bag gear for a scoring check"] = true
 L["/untamed hud  the hunter display under your character (move, lock, reset, scale 1.2, off, on)"] = true
 L["/untamed loot  the dungeon loot card (move, lock, size 80, reset, stay, need, off, on)"] = true
+L["/untamed marker  what Untamed sees of the map marker"] = true
 L["/untamed mem  how much memory Untamed is using"] = true
 L["/untamed move  move Untamed's windows (blue boxes; again to lock them)"] = true
 L["/untamed pad on | off  the controller in Untamed's window"] = true
