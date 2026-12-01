@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.74.6
+- The quest XP marker on the experience bar: no error if the bar it found isn't ready yet. (Found by firing 25 everyday events, merchant, flight map, quest, loot, combat, bags, trainer, auction house, mail, bank and more, for an Alliance and a Horde hunter with every module loaded; nothing else came up.)
+
 ## v2.74.5
 - Every /ut command run once in the test setup: /ut doctor no longer stops with an error when the game gives no minimap marks list.
 - /ut help no longer lists /ut runs (the dungeon tracker was removed in 2.71.0); /ut help all now lists /ut move, /ut record, /ut gearcheck and /ut tour. The Kit's leftover /ofa tracker and /ofa share commands are gone, and /ofa mem reads Untamed's memory (it asked for an add-on that no longer exists).

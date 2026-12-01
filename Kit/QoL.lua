@@ -2063,7 +2063,8 @@ local function updateXP()
   local bar, holder = findXPBar()
   if not bar then return end
   if not xpMarker then
-    xpMarker = bar:CreateTexture(nil, "ARTWORK", nil, 2)
+    xpMarker = bar.CreateTexture and bar:CreateTexture(nil, "ARTWORK", nil, 2)
+    if not xpMarker then return end
     xpMarker:SetColorTexture(1, 0.82, 0.25, 0.45)
     -- the pointed end, like the bar's own end (user 11.11. 23:13: "am Ende abrunden")
     xpCap = bar:CreateTexture(nil, "ARTWORK", nil, 2)
