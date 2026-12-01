@@ -1,4 +1,4 @@
--- Untamed Professions: the Professions page (World tab).
+-- Untamed Professions: the Professions page (Professions tab, since 2.75.0).
 -- Everything about your recipes comes from the game itself, read by Untamed when you open a profession or talk to
 -- a trainer (World/ProfRecorder.lua): the colour a recipe has for you, what it takes, what a trainer asks.
 -- Prices: a vendor's price when vendors sell the material, else Auctionator's last price for it.

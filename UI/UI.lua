@@ -1117,6 +1117,8 @@ local SECTIONS = {
   { key = "pets",     title = L["My Pets"],  icon = "Ability_Hunter_BeastCall" },
   { key = "hunter",   title = L["Hunter"],   icon = "Ability_Hunter_RunningShot" },
   { key = "gear",     title = L["Gear"],     icon = "INV_Weapon_Bow_07" },
+  { key = "bags",     title = L["Bags"],     icon = "INV_Misc_Bag_10" },
+  { key = "crafting", title = L["Professions"], icon = "Trade_BlackSmithing" },
   { key = "world",    title = L["World"],    icon = "INV_Misc_Map_01" },
 }
 local SECTION_OF = {
@@ -1124,10 +1126,11 @@ local SECTION_OF = {
   browse = { "bestiary", 1 }, recommend = { "bestiary", 2 }, rares = { "bestiary", 3 }, plan = { "bestiary", 4 },
   abilities = { "pets", 1 }, builds = { "pets", 2 }, care = { "pets", 3 }, stable = { "pets", 4 },
   spells = { "hunter", 1 }, talents = { "hunter", 2 }, rotation = { "hunter", 3 }, quests = { "hunter", 4 },
-  gear = { "gear", 1 }, wishlist = { "gear", 2 }, dungeons = { "gear", 3 }, reputation = { "gear", 4 }, supplies = { "gear", 5 },
+  gear = { "gear", 1 }, wishlist = { "gear", 2 }, dungeons = { "gear", 3 }, reputation = { "gear", 4 },
+  -- (2.75.0: what you carry got its own tab; it was split between Gear and the settings)
+  supplies = { "bags", 1 }, restock = { "bags", 2 }, questjunk = { "bags", 3 },
   books = { "world", 1 }, search = { "world", 2 },
   settings = { "settings", 1 }, window = { "settings", 2 }, rolls = { "settings", 4 }, meter = { "settings", 5 },
-  restock = { "settings", 6 }, questjunk = { "settings", 7 },
   meterhist = { "hunter", 5 },
 }
 -- (2.45-2.48: pages the Kit's Armory, Talents and Books replaced. Since 2.49 those are gone from the Kit and

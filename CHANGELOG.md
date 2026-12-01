@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.75.0
+- The window is laid out by what things are for:
+  - New **Bags** tab: Supplies (ammo, quivers, pet food; was on the Gear tab), Restock list and Leftover quest items (were in Settings: they're tools, not switches).
+  - New **Professions** tab: the Professions page (was on the World tab).
+  - Gear: the "Gear" page is called **Upgrades** now (it was easy to mix up with the tab and the Gear Plan), and "Dungeons" is **Dungeon loot** (so it isn't confused with World > Dungeon Map).
+  - World: Dungeon Map, Library books, Search.
+  - Settings (the cog) holds only settings now: Features and alerts, Window and info bar, Graphics, Loot roll window, Damage meter.
+- Features and alerts, regrouped: "Map and minimap" is only what's drawn on the maps; the route, flight, boat, Hearthstone, RestedXP, flight timer and walk recorder switches have their own **Routes and travel** group. "Pet care" is only the pet; ammo, pet food, restocking and the marks on bag items (upgrade arrows, locks, coins) are a new **Bags and supplies** group, with a new switch for buying your own restock list at merchants (it had none).
+
 ## v2.74.6
 - The quest XP marker on the experience bar: no error if the bar it found isn't ready yet. (Found by firing 25 everyday events, merchant, flight map, quest, loot, combat, bags, trainer, auction house, mail, bank and more, for an Alliance and a Horde hunter with every module loaded; nothing else came up.)
 

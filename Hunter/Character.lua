@@ -1329,7 +1329,7 @@ do
     list:Set(rows)
     j:Rows(keys, order)
   end
-  ns.RegisterTab("gear", L["Gear"], Build, Refresh)
+  ns.RegisterTab("gear", L["Upgrades"], Build, Refresh)
 end
 
 -- Upgrade alerts: when you level up, and when you arrive in a zone with a vendor selling an upgrade.

@@ -5,7 +5,7 @@ local C = ns.C
 -- Restock: a button beside the vendor window that tops up ammo and pet food.
 -- Buys the best ammo for your weapon and the best food your pet eats that this vendor sells.
 -- Since 2.72.0 also your own list (any character, any class): UntamedCharDB.restock = { [itemID] = amount to keep },
--- edited on Settings > Restock list; any merchant that sells one for gold tops it up (the idea from OneForAll 6.5.0).
+-- edited on Bags > Restock list; any merchant that sells one for gold tops it up (the idea from OneForAll 6.5.0).
 -- The button is Untamed's own frame on UIParent, placed beside the vendor window by reading where that is (before
 -- 2.72.0 it was made inside MerchantFrame, which the gamepad UI doesn't forgive).
 
@@ -227,7 +227,7 @@ local function UpdateButton()
         lines[2] = at == 0 and string.format(L["Fills your quiver or ammo pouch and tops up pet food to %d. Change these in Untamed Settings."], ns.db.foodTarget or 20)
           or string.format(L["Tops up ammo to %d and pet food to %d. Change these in Untamed Settings."], at, ns.db.foodTarget or 20)
       end
-      lines[#lines + 1] = L["Your own list: Settings > Restock list."]
+      lines[#lines + 1] = L["Your own list: Bags > Restock list."]
       for _, p in ipairs(plan) do
         local name = GetMerchantItemInfo and GetMerchantItemInfo(p.index) or p.id
         lines[#lines + 1] = C.GREEN .. string.format(L["Will buy %d %s"], p.want, name) .. "|r"
@@ -282,7 +282,7 @@ end)
 ns.RestockTest = { Plan = Plan }
 
 ---------------------------------------------------------------------------
--- Settings > Restock list (2.72.0): your list, one row per item (keep -/+, remove), and "Add from your bags"
+-- Bags > Restock list (2.72.0, its own tab since 2.75.0): your list, one row per item (keep -/+, remove), and "Add from your bags"
 -- (food, drink, potions, reagents and other things a merchant might sell).
 ---------------------------------------------------------------------------
 local page, rows, pick, picking = nil, {}, {}, false

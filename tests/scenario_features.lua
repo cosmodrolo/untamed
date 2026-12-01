@@ -171,14 +171,14 @@ BOUGHT = {}
 ns.Restock()
 check(#BOUGHT == 5, "restock buys 5 stacks of 200 for 1000 arrows (" .. #BOUGHT .. ")")
 
--- The window: six sections, every page in exactly one, and the controller's step picker
+-- The window: eight sections, every page in exactly one, and the controller's step picker
 do
   ns.db.lastPage = nil
   ns.UI_Show("home")
   local secs, curSec, curTab = ns.UI_Sections()
   local n, seen = 0, {}
   for _, sec in ipairs(secs) do for _, k in ipairs(sec[2]) do n = n + 1; seen[k] = true end end
-  check(#secs == 6 and curSec == "today" and curTab == "home", "six sections, Home opens in Today (" .. tostring(curSec) .. ")")
+  check(#secs == 8 and curSec == "today" and curTab == "home", "eight sections, Home opens in Today (" .. tostring(curSec) .. ")")
   check(n >= 19 and seen.browse and seen.abilities and seen.books and seen.gear, "every page sits in a section (" .. n .. ")")
   ns.UI_StepSection(1)
   local _, s2, t2 = ns.UI_Sections()

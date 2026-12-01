@@ -13,7 +13,7 @@ ns.RegisterModulePage("gearsets", "Untamed_Gear", L["Sets"], "gear", 0.6, "INV_C
 ns.RegisterModulePage("dungeonmap", "Untamed_Dungeons", L["Dungeon Map"], "world", 0.5, "INV_Misc_Map02",
   L["Rooms, bosses and the entrance of each dungeon, and where you are inside"])
 
-ns.RegisterModulePage("professions", "Untamed_Professions", L["Professions"], "world", 0.6, "Trade_BlackSmithing",
+ns.RegisterModulePage("professions", "Untamed_Professions", L["Professions"], "crafting", 0.6, "Trade_BlackSmithing",
   L["Your leveling plan to the top, what each recipe takes and costs, and where the trainers are"])
 
 -- load a module now (for its slash commands and windows); true when it's loaded

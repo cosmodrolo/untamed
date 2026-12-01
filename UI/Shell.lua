@@ -3,7 +3,7 @@ local L = ns.L
 
 -- The window (since 2.49): one window in the Kit's look (Kit/: OneForAll's window, widgets, settings, info bar and
 -- everyday extras, by Smoergi, GPL-3.0-or-later; ours to change since 2.49, no longer synced). Its tab bar holds
--- Untamed's sections (Today, Bestiary, My Pets, Hunter, Gear, World) next to the Kit's Quality of Life and settings,
+-- Untamed's sections (Today, Bestiary, My Pets, Hunter, Gear, Bags, Professions, World) next to the Kit's Quality of Life and settings,
 -- and the modules that load on demand (Gear, Dungeons, Professions) add theirs the same way (ns.Shell.AddTab).
 -- Each Untamed tab has the Kit's side list on the left (emblem, title, one entry per page) with the section's pages;
 -- the pages themselves are Untamed's one frame, moved into whichever tab is open. The Kit's controller support
@@ -18,7 +18,7 @@ local UI = K.UI
 ns.Shell = {}
 local NAV_TOP, BODY_X = -74, 178
 local EMBLEM = { today = "emblem_qol", bestiary = "emblem_pets", pets = "emblem_pets", hunter = "emblem_talents",
-  gear = "emblem_armory", world = "emblem_books", settings = "emblem_settings" }
+  gear = "emblem_armory", bags = "emblem_qol", crafting = "emblem_professions", world = "emblem_books", settings = "emblem_settings" }
 local navButtons = {}   -- page key -> its side list entry (one list per tab)
 local panels = {}       -- section -> its tab's panel
 local current           -- the section whose tab is open

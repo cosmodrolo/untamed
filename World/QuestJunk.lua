@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 
 ---------------------------------------------------------------------------
--- Settings > Leftover quest items (2.72.0, the idea from OneForAll 6.5.0): quest items in your bags that no quest of
+-- Bags > Leftover quest items (2.72.0, the idea from OneForAll 6.5.0): quest items in your bags that no quest of
 -- yours needs any more. The game itself says which quest an item is for: an item a quest in your log still needs has
 -- that quest's title and objective lines in its tooltip (tooltip line types QuestTitle and QuestObjective). So a
 -- quest item (item class 12) with neither, that doesn't start a quest (C_Container.GetContainerItemQuestInfo), is

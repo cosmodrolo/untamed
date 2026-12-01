@@ -156,5 +156,5 @@ do
     end
     j:SetItemRows(rows)
   end
-  ns.RegisterTab("dungeons", L["Dungeons"], Build, Refresh)
+  ns.RegisterTab("dungeons", L["Dungeon loot"], Build, Refresh)
 end
